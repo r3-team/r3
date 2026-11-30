@@ -22,6 +22,9 @@ type Api struct {
 	VerboseDef bool        `json:"verboseDef"` // default input/output option, verbose shows relation indexes and attribute names
 	Version    int         `json:"version"`
 }
+type ArgumentJs struct {
+	JoinIndexRecordId pgtype.Int4 `json:"joinIndexRecordId"` // argument provides record ID from join index
+}
 type Article struct {
 	Id       uuid.UUID  `json:"id"`
 	ModuleId uuid.UUID  `json:"moduleId"`
@@ -117,9 +120,10 @@ type Column struct {
 	Styles   []string    `json:"styles"`   // alignEnd, alignMid, bold, clipboard, hide, italic, vertical, wrap
 
 	// action options
-	JsFunctionId pgtype.UUID `json:"jsFunctionId"` // JS function to execute
-	OpenDoc      OpenDoc     `json:"openDoc"`      // document to open
-	OpenForm     OpenForm    `json:"openForm"`     // form to open
+	ArgumentsJs  []ArgumentJs `json:"argumentsJs"`  // arguments provided to JS function to execute
+	JsFunctionId pgtype.UUID  `json:"jsFunctionId"` // JS function to execute
+	OpenDoc      OpenDoc      `json:"openDoc"`      // document to open
+	OpenForm     OpenForm     `json:"openForm"`     // form to open
 
 	// legacy
 	BatchVertical bool `json:"batchVertical"`

@@ -31,8 +31,9 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 	}
 
 	rows, err := tx.Query(ctx, fmt.Sprintf(`
-		SELECT id, content, pg_function_id_call, attribute_id, index, batch, basis, length, display,
-			group_by, aggregator, scalar_function, distincted, hidden, on_mobile, styles
+		SELECT id, content, js_function_id_call, pg_function_id_call, attribute_id,
+			index, batch, basis, length, display, group_by, aggregator, scalar_function,
+			distincted, hidden, on_mobile, styles
 		FROM app.column
 		WHERE %s_id = $1
 		ORDER BY position ASC
@@ -45,9 +46,9 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 	columns := make([]types.Column, 0)
 	for rows.Next() {
 		var c types.Column
-		if err := rows.Scan(&c.Id, &c.Content, &c.PgFunctionId, &c.AttributeId, &c.Index, &c.Batch,
-			&c.Basis, &c.Length, &c.Display, &c.GroupBy, &c.Aggregator, &c.Scalar, &c.Distincted,
-			&c.Hidden, &c.OnMobile, &c.Styles); err != nil {
+		if err := rows.Scan(&c.Id, &c.Content, &c.JsFunctionId, &c.PgFunctionId, &c.AttributeId,
+			&c.Index, &c.Batch, &c.Basis, &c.Length, &c.Display, &c.GroupBy, &c.Aggregator, &c.Scalar,
+			&c.Distincted, &c.Hidden, &c.OnMobile, &c.Styles); err != nil {
 
 			return nil, err
 		}
@@ -81,13 +82,14 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 			}
 		}
 
-		if c.PgFunctionId.Valid || c.Scalar.Valid {
-			c.Arguments, err = getArguments_tx(ctx, tx, c.Id)
+		if c.PgFunctionId.Valid || c.Scalar.Valid || c.JsFunctionId.Valid {
+			c.Arguments, c.ArgumentsJs, err = getArguments_tx(ctx, tx, c.Id)
 			if err != nil {
 				return nil, err
 			}
 		} else {
 			c.Arguments = make([]types.DataGetArg, 0)
+			c.ArgumentsJs = make([]types.ArgumentJs, 0)
 		}
 		columns[i] = c
 	}
@@ -130,23 +132,31 @@ func Set_bt(bt *pgx.Batch, entity types.DbSchemaApp, entityId uuid.UUID, onlyCre
 
 		bt.Queue(fmt.Sprintf(`
 			INSERT INTO app.column (
-				id, %s_id, content, pg_function_id_call, attribute_id, index, position, batch, basis, length, display,
-				group_by, aggregator, scalar_function, distincted, hidden, on_mobile, styles
+				id, %s_id, content, js_function_id_call, pg_function_id_call, attribute_id,
+				index, position, batch, basis, length, display, group_by, aggregator, scalar_function,
+				distincted, hidden, on_mobile, styles
 			)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
 			ON CONFLICT (id)
-			DO UPDATE SET content = $3, pg_function_id_call = $4, attribute_id = $5, index = $6, position = $7, batch = $8,
-				basis = $9, length = $10, display = $11, group_by = $12, aggregator = $13, scalar_function = $14, distincted = $15,
-				hidden = $16, on_mobile = $17, styles = $18
-		`, entity), c.Id, entityId, c.Content, c.PgFunctionId, c.AttributeId, c.Index, position, c.Batch, c.Basis,
-			c.Length, c.Display, c.GroupBy, c.Aggregator, c.Scalar, c.Distincted, c.Hidden, c.OnMobile, c.Styles)
+			DO UPDATE SET content = $3, js_function_id_call = $4, pg_function_id_call = $5, attribute_id = $6,
+				index = $7, position = $8, batch = $9, basis = $10, length = $11, display = $12, group_by = $13,
+				aggregator = $14, scalar_function = $15, distincted = $16, hidden = $17, on_mobile = $18,
+				styles = $19
+		`, entity), c.Id, entityId, c.Content, c.JsFunctionId, c.PgFunctionId, c.AttributeId,
+			c.Index, position, c.Batch, c.Basis, c.Length, c.Display, c.GroupBy, c.Aggregator, c.Scalar,
+			c.Distincted, c.Hidden, c.OnMobile, c.Styles)
 
 		switch c.Content {
 		case constants.DbColumnContentQuery:
 			query.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, 0, 0, 0, c.Query)
 		case constants.DbColumnContentFncPg, constants.DbColumnContentFncScalar:
-			setArguments_bt(bt, c.Id, onlyCreate, c.Arguments)
+			setArguments_bt(bt, c.Id, onlyCreate, c.Arguments, []types.ArgumentJs{})
 		}
+
+		if c.JsFunctionId.Valid {
+			setArguments_bt(bt, c.Id, onlyCreate, []types.DataGetArg{}, c.ArgumentsJs)
+		}
+
 		if c.Display == "action" {
 			openDoc.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, c.OpenDoc)
 			openForm.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, c.OpenForm, pgtype.Text{})

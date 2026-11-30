@@ -96,6 +96,9 @@ const (
 	DbColumnContentFncPg     types.DbSchemaAppColumnContent = "fnc_pg"
 	DbColumnContentFncScalar types.DbSchemaAppColumnContent = "fnc_scalar"
 	DbColumnContentQuery     types.DbSchemaAppColumnContent = "query"
+
+	DbColumnArgumentContentAction     types.DbColumnArgumentContent = "action"
+	DbColumnArgumentContentExpression types.DbColumnArgumentContent = "expression"
 )
 
 var (

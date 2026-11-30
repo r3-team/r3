@@ -14,6 +14,7 @@ import MyBuilderCollectionInput from './builderCollectionInput.js';
 import MyBuilderFieldOptionsChart from './builderFieldOptionsChart.js';
 import MyBuilderFieldOptionsMapLayerData from './builderFieldOptionsMapLayerData.js';
 import MyBuilderIconInput from './builderIconInput.js';
+import MyBuilderJsFunctionInput from './builderJsFunctionInput.js';
 import MyBuilderOpenDoc from './builderOpenDoc.js';
 import MyBuilderOpenForm from './builderOpenForm.js';
 
@@ -21,8 +22,8 @@ export default {
 	name: 'my-builder-field-options',
 	components: {
 		MyBuilderCaption, MyBuilderCollectionInput, MyBuilderFieldOptionsChart,
-		MyBuilderFieldOptionsMapLayerData, MyBuilderIconInput, MyBuilderOpenDoc,
-		MyBuilderOpenForm
+		MyBuilderFieldOptionsMapLayerData, MyBuilderIconInput, MyBuilderJsFunctionInput,
+		MyBuilderOpenDoc, MyBuilderOpenForm
 	},
 	template: `<div class="builder-field-options">
 		<table class="generic-table-vertical default-inputs">
@@ -1134,27 +1135,13 @@ export default {
 					<td v-if="isData">{{ capApp.jsFunctionData }}</td>
 					<td>
 						<div class="row gap">
-							<select
-								@input="setNull('jsFunctionId',$event.target.value)"
-								:disabled="readonly"
-								:value="field.jsFunctionId"
-							>
-								<option value="">-</option>
-								<option v-for="fnc in module.jsFunctions.filter(v => v.formId === formId)" :value="fnc.id">
-									{{ fnc.name }}
-								</option>
-								<option v-for="fnc in module.jsFunctions.filter(v => v.formId === null)" :value="fnc.id">
-									{{ '[' + capGen.global + '] ' + fnc.name }}
-								</option>
-								<optgroup
-									v-for="mod in getDependentModules(module).filter(v => v.id !== module.id && v.jsFunctions.length !== 0)"
-									:label="mod.name"
-								>
-									<option v-for="fnc in mod.jsFunctions.filter(v => v.formId === null)" :value="fnc.id">
-										{{ '[' + capGen.global + '] ' + fnc.name }}
-									</option>
-								</optgroup>
-							</select>
+							<my-builder-js-function-input
+								@update:modelValue="set('jsFunctionId',$event)"
+								:formId
+								:module
+								:modelValue="field.jsFunctionId"
+								:readonly
+							/>
 							<my-button image="add.png"
 								v-if="field.jsFunctionId === null"
 								@trigger="$emit('createNew','jsFunction',{formId})"

@@ -10,7 +10,9 @@ import { getCaptionByIndexAttributeId } from '../shared/query.js';
 
 import MyBuilderAggregatorInput from './builderAggregatorInput.js';
 import MyBuilderCaption from './builderCaption.js';
-import MyBuilderColumnArguments from './builderColumnArguments.js';
+import MyBuilderColumnArgumentsAction from './builderColumnArgumentsAction.js';
+import MyBuilderColumnArgumentsExpression from './builderColumnArgumentsExpression.js';
+import MyBuilderJsFunctionInput from './builderJsFunctionInput.js';
 import MyBuilderOpenDoc from './builderOpenDoc.js';
 import MyBuilderOpenForm from './builderOpenForm.js';
 import MyBuilderQuery from './builderQuery.js';
@@ -18,8 +20,9 @@ import MyBuilderQuery from './builderQuery.js';
 export default {
 	name: 'my-builder-column-options',
 	components: {
-		MyBuilderAggregatorInput, MyBuilderCaption, MyBuilderColumnArguments,
-		MyBuilderOpenDoc, MyBuilderOpenForm, MyBuilderQuery, MyInputDecimal
+		MyBuilderAggregatorInput, MyBuilderCaption, MyBuilderColumnArgumentsAction,
+		MyBuilderColumnArgumentsExpression, MyBuilderJsFunctionInput, MyBuilderOpenDoc,
+		MyBuilderOpenForm, MyBuilderQuery, MyInputDecimal
 	},
 	template: `<div class="top lower">
 		<div class="area">
@@ -234,31 +237,79 @@ export default {
 					</td>
 				</tr>
 			</template>
-			<tr v-if="isAction">
-				<td>{{ capGen.openForm }}</td>
-				<td>
-					<my-builder-open-form
-						@update:modelValue="set('openForm',$event)"
-						:joinsIndexMapField
-						:modelValue="column.openForm"
-						:module
-						:readonly
-					/>
-				</td>
-			</tr>
-			<tr v-if="isAction">
-				<td>{{ capGen.button.pdfCreate }}</td>
-				<td>
-					<my-builder-open-doc
-						@update:modelValue="set('openDoc',$event)"
-						:dataFields="[]"
-						:joinsIndexMap="joinsIndexMapField"
-						:modelValue="column.openDoc"
-						:module
-						:readonly
-					/>
-				</td>
-			</tr>
+			<template v-if="isAction">
+				<tr>
+					<td>{{ capGen.functionFrontend }}</td>
+					<td>
+						<div class="row gap">
+							<my-builder-js-function-input
+								@update:modelValue="set('jsFunctionId',$event)"
+								:formId
+								:module
+								:modelValue="column.jsFunctionId"
+								:readonly
+							/>
+							<my-button image="add.png"
+								v-if="column.jsFunctionId === null"
+								@trigger="$emit('createNew','jsFunction',{formId})"
+								:active="!readonly"
+								:captionTitle="capGen.button.new"
+							/>
+							<my-button image="open.png"
+								v-if="column.jsFunctionId !== null"
+								@trigger="$router.push('/builder/js-function/'+column.jsFunctionId)"
+								:captionTitle="capGen.button.open"
+							/>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td>{{ capGen.openForm }}</td>
+					<td>
+						<my-builder-open-form
+							@update:modelValue="set('openForm',$event)"
+							:joinsIndexMapField
+							:modelValue="column.openForm"
+							:module
+							:readonly
+						/>
+					</td>
+				</tr>
+				<tr>
+					<td>{{ capGen.button.pdfCreate }}</td>
+					<td>
+						<my-builder-open-doc
+							@update:modelValue="set('openDoc',$event)"
+							:dataFields="[]"
+							:joinsIndexMap="joinsIndexMapField"
+							:modelValue="column.openDoc"
+							:module
+							:readonly
+						/>
+					</td>
+				</tr>
+				<tr v-if="isWithArgsAction">
+					<td>
+						<div class="column gap">
+							<span>{{ capGen.arguments }}</span>
+							<my-button image="add.png"
+								@trigger="addArgumentJs"
+								:active="!readonly"
+								:caption="capGen.button.add"
+								:naked="true"
+							/>
+						</div>
+					</td>
+					<td>
+						<my-builder-column-arguments-action
+							@update:modelValue="set('argumentsJs',$event)"
+							:joinsParents
+							:modelValue="column.argumentsJs"
+							:readonly
+						/>
+					</td>
+				</tr>
+			</template>
 			<tr>
 				<td colspan="999"><b>{{ capGen.dataAccess }}</b></td>
 			</tr>
@@ -333,7 +384,7 @@ export default {
 					</select>
 				</td>
 			</tr>
-			<tr v-if="isWithArgs">
+			<tr v-if="isWithArgsExpression">
 				<td>
 					<div class="column gap">
 						<span v-if="isFncScalar">{{ capGen.values }}</span>
@@ -347,7 +398,7 @@ export default {
 					</div>
 				</td>
 				<td>
-					<my-builder-column-arguments
+					<my-builder-column-arguments-expression
 						@update:modelValue="set('arguments',$event)"
 						:joinsParents
 						:modelValue="column.arguments"
@@ -465,6 +516,7 @@ export default {
 		isDatetime: s => s.isInteger && s.attribute.contentUse === 'datetime',
 		isDrawing: s => s.isStringAttribute && s.attribute.contentUse === 'drawing',
 		isFiles: s => s.attribute !== false && s.isAttributeFiles(s.attribute.content),
+		isFncAction: s => s.isAction && s.column.jsFunctionId !== null,
 		isFncPg: s => s.column.content === 'fnc_pg',
 		isFncScalar: s => s.column.content === 'fnc_scalar',
 		isInteger: s => s.attribute !== false && s.isAttributeInteger(s.attribute.content),
@@ -475,7 +527,8 @@ export default {
 		isTextarea: s => s.isStringAttribute && s.attribute.contentUse === 'textarea',
 		isTime: s => s.isInteger && s.attribute.contentUse === 'time',
 		isUuid: s => s.attribute !== false && s.isAttributeUuid(s.attribute.content),
-		isWithArgs: s => s.isFncScalar || s.isFncPg,
+		isWithArgsAction: s => s.isFncAction,
+		isWithArgsExpression: s => s.isFncScalar || s.isFncPg,
 
 		// stores
 		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
@@ -500,12 +553,13 @@ export default {
 		// actions
 		addArgument() {
 			const v = JSON.parse(JSON.stringify(this.column.arguments));
-			v.push({
-				attributeIndex: 0,
-				attributeId: null,
-				value: null
-			});
+			v.push({ attributeIndex: 0, attributeId: null, value: null });
 			this.$emit('set', 'arguments', v);
+		},
+		addArgumentJs() {
+			const v = JSON.parse(JSON.stringify(this.column.argumentsJs));
+			v.push({ joinIndexRecordId: 0, });
+			this.$emit('set', 'argumentsJs', v);
 		},
 		set(name, val) {
 			if (val === '') val = null;

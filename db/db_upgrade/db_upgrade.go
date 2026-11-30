@@ -98,6 +98,7 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 	/*
 		ALTER TABLE instance.credential ALTER COLUMN algorithm         TYPE instance.encryption_algorithm USING algorithm::TEXT::instance.encryption_algorithm;
 		ALTER TABLE instance.credential ALTER COLUMN system_credential TYPE instance.system_credential    USING system_credential::TEXT::instance.system_credential;
+		ALTER TABLE app.column_argument ALTER COLUMN content           TYPE app.column_argument_content   USING content::TEXT::app.column_argument_content;
 	*/
 
 	"3.13": func(ctx context.Context, tx pgx.Tx) (string, error) {
@@ -250,6 +251,20 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			-- cluster events
 			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'ldapsChanged';
 			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'oauthClientsChanged';
+
+			-- JS functions in column actions
+			ALTER TABLE app.column ADD COLUMN js_function_id_call UUID;
+			ALTER TABLE app.column ADD CONSTRAINT js_function_id_call_fkey FOREIGN KEY (js_function_id_call)
+				REFERENCES app.js_function (id) MATCH SIMPLE
+				ON UPDATE NO ACTION
+				ON DELETE NO ACTION
+				DEFERRABLE INITIALLY DEFERRED;
+			CREATE INDEX IF NOT EXISTS fki_column_js_function_id_call_fkey ON app.column USING btree (js_function_id_call ASC NULLS LAST);
+
+			CREATE TYPE app.column_argument_content AS ENUM ('action','expression');
+			ALTER TABLE app.column_argument ADD   COLUMN content TEXT NOT NULL DEFAULT 'expression';
+			ALTER TABLE app.column_argument ALTER COLUMN content DROP DEFAULT;
+			ALTER TABLE app.column_argument ADD   COLUMN join_index_record_id SMALLINT;
 		`); err != nil {
 			return "", err
 		}

@@ -5,6 +5,7 @@ type AppVersionTarget string // target for version string (self, client)
 type CredentialsAlgorithm string
 type CredentialsSystem string
 type CredentialsTarget string
+type DbColumnArgumentContent string // DB entities for column argument content in app schema
 type DbMailAccountMode string
 type DbSchemaApp string                    // DB entities from app schema
 type DbSchemaAppAttributeContent string    // DB entities for attribute content in app schema
