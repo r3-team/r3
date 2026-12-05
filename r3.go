@@ -382,7 +382,7 @@ func (prg *program) execute(svc service.Service) {
 
 	// new instance, create new token secret for system
 	if isNewInstance {
-		if err := config_credential.CreateNewSystemCred(constants.CredentialsSystemTokenSecret); err != nil {
+		if err := config_credential.CreateSystem(constants.CredentialsSystemTokenSecret); err != nil {
 			prg.executeAborted(svc, fmt.Errorf("failed to generate token secret for JWT handling, %v", err))
 			return
 		}
@@ -569,12 +569,22 @@ func initSystem(ctx context.Context) error {
 		return fmt.Errorf("failed to set instance ID, %v", err)
 	}
 
-	// get token secret for client authentication
-	secret, err := config_credential.GetSystem_tx(ctx, tx, constants.CredentialsSystemTokenSecret)
+	// get JWT token secret for client authentication
+	jwtSecret, err := config_credential.GetSystem_tx(ctx, tx, constants.CredentialsSystemTokenSecret)
 	if err != nil {
-		return fmt.Errorf("failed to load token secret, %v", err)
+		// as system cannot start without a JWT token secret, we renew it if the old one cannot be loaded (regardless of reason)
+		// since token secret serves to validate existing JWT tokens, renewing it only causes premature token invalidation
+		// even if issue is resolved afterwards (example: credentials key recovered), a 2nd renewal of the token secret is not as bad as not being able to boot the system
+		log.Error(log.ContextServer, "renewing JWT token secret, because current one cannot be loaded", err)
+		if err := config_credential.CreateSystem_tx(ctx, tx, constants.CredentialsSystemTokenSecret); err != nil {
+			return fmt.Errorf("failed to renew JWT token secret, %v", err)
+		}
+		jwtSecret, err = config_credential.GetSystem_tx(ctx, tx, constants.CredentialsSystemTokenSecret)
+		if err != nil {
+			return fmt.Errorf("failed to load JWT token secret after renewing it, %v", err)
+		}
 	}
-	config.SetTokenSecret(secret)
+	config.SetTokenSecret(jwtSecret)
 
 	// setup cluster node with shared database
 	if err := cluster.StartNode_tx(ctx, tx); err != nil {

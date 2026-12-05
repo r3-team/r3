@@ -3,7 +3,10 @@ package config_credential
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"r3/config"
+	"r3/db"
+	"r3/tools"
 	"r3/tools/cryptAesGcm"
 	"r3/types"
 	"r3/types/constants"
@@ -12,10 +15,33 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// creates a new credential for the system
+func CreateSystem(systemCred types.CredentialsSystem) error {
+	ctx, ctxCanc := context.WithTimeout(context.Background(), db.CtxDefTimeoutSysTaskShort)
+	defer ctxCanc()
+
+	tx, err := db.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	if err := CreateSystem_tx(ctx, tx, systemCred); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+func CreateSystem_tx(ctx context.Context, tx pgx.Tx, systemCred types.CredentialsSystem) error {
+	min, max := 32, 48
+	cipherTextPlain := tools.RandStringRunes(rand.Intn(max-min+1) + min)
+
+	return SetSystem_tx(ctx, tx, systemCred, cipherTextPlain)
+}
+
 func GetSystem_tx(ctx context.Context, tx pgx.Tx, systemCred types.CredentialsSystem) (string, error) {
 	return getSystem_tx(ctx, tx, systemCred, config.File.CredentialsKey)
 }
-func GetSystemSecretNew_tx(ctx context.Context, tx pgx.Tx, systemCred types.CredentialsSystem) (string, error) {
+func GetSystemNew_tx(ctx context.Context, tx pgx.Tx, systemCred types.CredentialsSystem) (string, error) {
 	return getSystem_tx(ctx, tx, systemCred, config.File.CredentialsKeyNew)
 }
 

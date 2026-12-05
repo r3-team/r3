@@ -2,50 +2,28 @@ package config_credential
 
 import (
 	"context"
-	"math/rand"
 	"r3/config"
 	"r3/db"
 	"r3/log"
-	"r3/tools"
 	"r3/tools/cryptAesGcm"
-	"r3/types"
 	"r3/types/constants"
 
 	"github.com/gofrs/uuid/v5"
 	"github.com/jackc/pgx/v5"
 )
 
-type cred struct {
-	Id            uuid.UUID `json:"id"`
-	CipherTextEnc []byte    `json:"cipherTextEnc"`
-	SaltKdf       []byte    `json:"saltKdf"`
-	Nonce         []byte    `json:"nonce"`
-}
-
-func CreateNewSystemCred(systemCred types.CredentialsSystem) error {
-	ctx, ctxCanc := context.WithTimeout(context.Background(), db.CtxDefTimeoutSysTaskShort)
-	defer ctxCanc()
-
-	tx, err := db.Pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx)
-
-	min, max := 32, 48
-	cipherTextPlain := tools.RandStringRunes(rand.Intn(max-min+1) + min)
-
-	if err := SetSystem_tx(ctx, tx, systemCred, cipherTextPlain); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
-}
-
 func MigrateToNewKeyIfRequired() error {
 
 	if config.File.CredentialsKeyNew == "" {
 		// no change to apply
 		return nil
+	}
+
+	type cred struct {
+		Id            uuid.UUID `json:"id"`
+		CipherTextEnc []byte    `json:"cipherTextEnc"`
+		SaltKdf       []byte    `json:"saltKdf"`
+		Nonce         []byte    `json:"nonce"`
 	}
 
 	// check if new credentials key is already in use, by trying to read JWT token secret (not there yet for new instance - or encrypted with old key)
@@ -61,7 +39,7 @@ func MigrateToNewKeyIfRequired() error {
 	}
 	defer tx.Rollback(ctx)
 
-	if _, err := GetSystemSecretNew_tx(ctx, tx, constants.CredentialsSystemTokenSecret); err == nil {
+	if _, err := GetSystemNew_tx(ctx, tx, constants.CredentialsSystemTokenSecret); err == nil {
 		log.Info(log.ContextServer, "validated new credentials key already in use, updating current key in configuration file")
 		return config.ApplyCredentialsKeyNew()
 	}
