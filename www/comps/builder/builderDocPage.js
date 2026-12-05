@@ -1,39 +1,34 @@
+import MyInputDecimal from '../inputDecimal.js';
+
 import MyBuilderDocField from './builderDocField.js';
-import MyBuilderDocSets  from './builderDocSets.js';
-import MyInputDecimal    from '../inputDecimal.js';
-import {
-	MyBuilderDocHeaderFooter,
-	MyBuilderDocMarginPadding
-} from './builderDocInput.js';
+import { MyBuilderDocHeaderFooter, MyBuilderDocMarginPadding } from './builderDocInput.js';
+import MyBuilderDocSets from './builderDocSets.js';
 
 const pageSizeMapMm = {
-	'A1':    [594,841],
-	'A2':    [420,594],
-	'A3':    [297,420],
-	'A4':    [210,297],
-	'A5':    [148,210],
-	'A6':    [105,148],
-	'A7':    [74,105],
-	'Legal': [216,356],
-	'Letter':[216,279]
+	'A1': [594, 841],
+	'A2': [420, 594],
+	'A3': [297, 420],
+	'A4': [210, 297],
+	'A5': [148, 210],
+	'A6': [105, 148],
+	'A7': [74, 105],
+	'Legal': [216, 356],
+	'Letter': [216, 279]
 };
 
 export default {
-	name:'my-builder-doc-page',
-	components:{
-		MyBuilderDocField,
-		MyBuilderDocSets,
-		MyBuilderDocHeaderFooter,
-		MyBuilderDocMarginPadding,
-		MyInputDecimal
+	name: 'my-builder-doc-page',
+	components: {
+		MyBuilderDocField, MyBuilderDocSets, MyBuilderDocHeaderFooter,
+		MyBuilderDocMarginPadding, MyInputDecimal
 	},
 	provide() {
 		return {
-			dragData:this.dragData,
-			dragFieldIdSet:id => { this.dragData.fieldId = id }
+			dragData: this.dragData,
+			dragFieldIdSet: id => { this.dragData.fieldId = id }
 		};
 	},
-	template:`<div class="builder-doc-page" v-if="page !== false" @dragover.prevent @drop.stop="drop" @click.stop="$emit('setFieldIdOptions',null)" :class="{ clickable:fieldIdOptions !== null }">
+	template: `<div class="builder-doc-page" v-if="page !== false" @dragover.prevent @drop.stop="drop" @click.stop="$emit('setFieldIdOptions',null)" :class="{ clickable:fieldIdOptions !== null }">
 		<div class="builder-doc-page-outer" :style="stylePage">
 
 			<div class="builder-doc-padding-margin-hor" v-if="margin.t > 0" :style="styleMarginT"></div>
@@ -183,86 +178,86 @@ export default {
 			/>
 		</teleport>
 	</div>`,
-	props:{
-		builderLanguage:{ type:String,        required:true },
-		elmPageOptions: { required:true },
-		elmFieldOptions:{ required:true },
-		entityIdMapRef: { type:Object,        required:true },
-		fieldIdOptions: { type:[String,null], required:true },
-		joins:          { type:Array,         required:true },
-		modelValue:     { type:Object,        required:true },
-		moduleId:       { type:String,        required:true },
-		pages:          { type:Array,         required:true },
-		readonly:       { type:Boolean,       required:true },
-		zoom:           { type:Number,        required:true }
+	props: {
+		builderLanguage: { type: String, required: true },
+		elmPageOptions: { required: true },
+		elmFieldOptions: { required: true },
+		entityIdMapRef: { type: Object, required: true },
+		fieldIdOptions: { type: [String, null], required: true },
+		joins: { type: Array, required: true },
+		modelValue: { type: Object, required: true },
+		moduleId: { type: String, required: true },
+		pages: { type: Array, required: true },
+		readonly: { type: Boolean, required: true },
+		zoom: { type: Number, required: true }
 	},
-	emits:['move0','move1','setFieldIdOptions','update:modelValue'],
+	emits: ['move0', 'move1', 'setFieldIdOptions', 'update:modelValue'],
 	data() {
 		return {
-			dragData:{
-				fieldId:null // ID of field being dragged
+			dragData: {
+				fieldId: null // ID of field being dragged
 			}
 		};
 	},
-	computed:{
-		margin:s => {
-			let out = JSON.parse(JSON.stringify(s.page.margin));
-			if(s.footerInherit) out.b = s.getPageMarginById(s.page.footer.docPageIdInherit).b;
-			if(s.headerInherit) out.t = s.getPageMarginById(s.page.header.docPageIdInherit).t;
+	computed: {
+		margin: s => {
+			const out = JSON.parse(JSON.stringify(s.page.margin));
+			if (s.footerInherit) out.b = s.getPageMarginById(s.page.footer.docPageIdInherit).b;
+			if (s.headerInherit) out.t = s.getPageMarginById(s.page.header.docPageIdInherit).t;
 			return out;
 		},
 
 		// inputs
-		page:{ // this method updates obj directly
-			get()  { return this.modelValue; },
-			set(v) { this.$emit('update:modelValue',v); }
+		page: { // this method updates obj directly
+			get() { return this.modelValue; },
+			set(v) { this.$emit('update:modelValue', v); }
 		},
 
 		// simple
-		footer:       s => s.page.footer.active ? s.page.footer : false,
-		footerInherit:s => s.page.footer.docPageIdInherit !== null,
-		header:       s => s.page.header.active ? s.page.header : false,
-		headerInherit:s => s.page.header.docPageIdInherit !== null,
-		isPageFirst:  s => s.pages.findIndex(v => v.id === s.page.id) === 0,
-		isPageLast:   s => s.pages.findIndex(v => v.id === s.page.id) === s.pages.length -1,
-		pageSizeX:    s => s.getPageSize(true),
-		pageSizeY:    s => s.getPageSize(false),
-		pageSizes:    s => Object.keys(pageSizeMapMm),
-		styleBody:    s => `top:${s.margin.t*s.zoom}mm;right:${s.margin.r*s.zoom}mm;bottom:${s.margin.b*s.zoom}mm;left:${s.margin.l*s.zoom}mm`,
-		styleFooter:  s => `width:${s.pageSizeX*s.zoom}mm;bottom:0mm;left:0mm;height:${s.margin.b*s.zoom}mm`,
-		styleHeader:  s => `width:${s.pageSizeX*s.zoom}mm;top:0mm;left:0mm;height:${s.margin.t*s.zoom}mm`,
-		styleMarginT: s => `top:0mm;left:0mm;height:${s.margin.t*s.zoom}mm`,
-		styleMarginR: s => `top:0mm;right:0mm;width:${s.margin.r*s.zoom}mm`,
-		styleMarginB: s => `bottom:0mm;left:0mm;height:${s.margin.b*s.zoom}mm`,
-		styleMarginL: s => `top:0mm;left:0mm;width:${s.margin.l*s.zoom}mm`,
-		stylePage:    s => `width:${s.pageSizeX*s.zoom}mm;height:${s.pageSizeY*s.zoom}mm`,
+		footer: s => s.page.footer.active ? s.page.footer : false,
+		footerInherit: s => s.page.footer.docPageIdInherit !== null,
+		header: s => s.page.header.active ? s.page.header : false,
+		headerInherit: s => s.page.header.docPageIdInherit !== null,
+		isPageFirst: s => s.pages.findIndex(v => v.id === s.page.id) === 0,
+		isPageLast: s => s.pages.findIndex(v => v.id === s.page.id) === s.pages.length - 1,
+		pageSizeX: s => s.getPageSize(true),
+		pageSizeY: s => s.getPageSize(false),
+		pageSizes: s => Object.keys(pageSizeMapMm),
+		styleBody: s => `top:${s.margin.t * s.zoom}mm;right:${s.margin.r * s.zoom}mm;bottom:${s.margin.b * s.zoom}mm;left:${s.margin.l * s.zoom}mm`,
+		styleFooter: s => `width:${s.pageSizeX * s.zoom}mm;bottom:0mm;left:0mm;height:${s.margin.b * s.zoom}mm`,
+		styleHeader: s => `width:${s.pageSizeX * s.zoom}mm;top:0mm;left:0mm;height:${s.margin.t * s.zoom}mm`,
+		styleMarginT: s => `top:0mm;left:0mm;height:${s.margin.t * s.zoom}mm`,
+		styleMarginR: s => `top:0mm;right:0mm;width:${s.margin.r * s.zoom}mm`,
+		styleMarginB: s => `bottom:0mm;left:0mm;height:${s.margin.b * s.zoom}mm`,
+		styleMarginL: s => `top:0mm;left:0mm;width:${s.margin.l * s.zoom}mm`,
+		stylePage: s => `width:${s.pageSizeX * s.zoom}mm;height:${s.pageSizeY * s.zoom}mm`,
 
 		// stores
-		capApp:s => s.$store.getters.captions.builder.doc,
-		capGen:s => s.$store.getters.captions.generic
+		capApp: s => s.$store.getters.captions.builder.doc,
+		capGen: s => s.$store.getters.captions.generic
 	},
-	methods:{
+	methods: {
 		drop(e) {
-			if(e.dataTransfer.types.includes('doc-field')) {
+			if (e.dataTransfer.types.includes('doc-field')) {
 				const field = JSON.parse(e.dataTransfer.getData('application/json'));
-				if(field.id === this.fieldIdOptions)
-					this.$emit('setFieldIdOptions',null);
+				if (field.id === this.fieldIdOptions)
+					this.$emit('setFieldIdOptions', null);
 
 				this.dragData.fieldId = null;
 			}
 		},
 		getPageMarginById(id) {
 			const ind = this.pages.findIndex(v => v.id === id);
-			return ind === -1 ? {t:0,r:0,b:0,l:0} : this.pages[ind].margin;
+			return ind === -1 ? { t: 0, r: 0, b: 0, l: 0 } : this.pages[ind].margin;
 		},
 		getPageSize(isX) {
 			if (this.page.size !== null) {
 				const size = this.page.size;
-				if(isX) return this.page.orientation === 'portrait' ? pageSizeMapMm[size][0] : pageSizeMapMm[size][1];
-				else    return this.page.orientation === 'portrait' ? pageSizeMapMm[size][1] : pageSizeMapMm[size][0];
+				if (isX) return this.page.orientation === 'portrait' ? pageSizeMapMm[size][0] : pageSizeMapMm[size][1];
+				else return this.page.orientation === 'portrait' ? pageSizeMapMm[size][1] : pageSizeMapMm[size][0];
 			}
-			if(isX) return this.page.sizeCustomX === null ? 210 : this.page.sizeCustomX;
-			else    return this.page.sizeCustomY === null ? 297 : this.page.sizeCustomY;
+			if (isX) return this.page.sizeCustomX === null ? 210 : this.page.sizeCustomX;
+			else return this.page.sizeCustomY === null ? 297 : this.page.sizeCustomY;
 		}
 	}
 };

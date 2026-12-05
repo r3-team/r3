@@ -8,7 +8,8 @@ export default {
 			<my-label :caption="'#' + String(i)" />
 			<select v-model="a.joinIndexRecordId" :disabled="readonly">
 				<option value="">-</option>
-				<option v-for="j in joinsParents">{{ getItemTitleRelation(j.relationId,j.index) }}
+				<option v-for="j in joinsParent">
+					{{ getItemTitleRelation(j.relationId,j.index) }}
 				</option>
 			</select>
 
@@ -20,7 +21,7 @@ export default {
 		</div>
 	</div>`,
 	props: {
-		joinsParents: { type: Array, required: true },
+		joinsParent: { type: Array, required: true }, // joins of the parent (field) containing the column
 		modelValue: { type: Array, required: true },
 		readonly: { type: Boolean, required: true }
 	},

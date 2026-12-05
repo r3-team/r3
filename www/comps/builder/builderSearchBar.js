@@ -207,7 +207,7 @@ export default {
 				:column="columnShow"
 				:filtersDisable
 				:hasCaptions="true"
-				:joinsParents="[query.joins]"
+				:joinsParent="query.joins"
 				:moduleId="module.id"
 				:onlyData="false"
 				:readonly

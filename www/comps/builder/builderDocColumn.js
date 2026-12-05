@@ -169,7 +169,7 @@ export default {
 						<td>
 							<my-builder-column-arguments-expression
 								v-model="column.arguments"
-								:joinsParents="[joinsParent]"
+								:joinsParent
 								:readonly
 							/>
 						</td>
@@ -241,8 +241,8 @@ export default {
 		isDragPreview: { type: Boolean, required: true },
 		isDragSource: { type: Boolean, required: true },
 		isOptionsShow: { type: Boolean, required: true },
-		joins: { type: Array, required: true },
-		joinsParent: { type: Array, required: true },
+		joins: { type: Array, required: true }, // joins from the document
+		joinsParent: { type: Array, required: true }, // joins from the parent (field) containing the column
 		modelValue: { type: Object, required: true },
 		moduleId: { type: String, required: true },
 		readonly: { type: Boolean, required: true },

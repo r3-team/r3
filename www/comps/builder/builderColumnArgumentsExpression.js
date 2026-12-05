@@ -33,13 +33,13 @@ export default {
 		</div>
 	</div>`,
 	props: {
-		joinsParents: { type: Array, required: true },
+		joinsParent: { type: Array, required: true }, // joins of the parent (field) containing the column
 		modelValue: { type: Array, required: true },
 		readonly: { type: Boolean, required: true }
 	},
 	emits: ['update:modelValue'],
 	computed: {
-		indexAttributeIds: s => s.joinsParents.length === 0 ? [] : s.getIndexAttributeIdsByJoins(s.joinsParents[0], [], ['files']),
+		indexAttributeIds: s => s.getIndexAttributeIdsByJoins(s.joinsParent, [], ['files']),
 
 		// stores
 		capGen: s => s.$store.getters.captions.generic

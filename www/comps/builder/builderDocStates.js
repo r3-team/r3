@@ -1,9 +1,5 @@
 import MyFilters from '../filters.js';
-import {
-	getTemplateDocState,
-	getTemplateDocStateCondition,
-	getTemplateDocStateEffect
-} from '../shared/builderTemplate.js';
+import { getTemplateDocState, getTemplateDocStateCondition, getTemplateDocStateEffect } from '../shared/builderTemplate.js';
 
 const filtersDisable = [
 	'collection', 'field', 'fieldChanged', 'fieldValid', 'formChanged', 'formState', 'getter', 'globalSearch',

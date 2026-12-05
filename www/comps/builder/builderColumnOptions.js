@@ -303,7 +303,7 @@ export default {
 					<td>
 						<my-builder-column-arguments-action
 							@update:modelValue="set('argumentsJs',$event)"
-							:joinsParents
+							:joinsParent
 							:modelValue="column.argumentsJs"
 							:readonly
 						/>
@@ -325,7 +325,7 @@ export default {
 							:fieldIdMap
 							:filtersDisable
 							:formId
-							:joinsParents
+							:joinsParents="[joinsParent]"
 							:modelValue="query"
 							:moduleId
 							:readonly
@@ -400,7 +400,7 @@ export default {
 				<td>
 					<my-builder-column-arguments-expression
 						@update:modelValue="set('arguments',$event)"
-						:joinsParents
+						:joinsParent
 						:modelValue="column.arguments"
 						:readonly
 					/>
@@ -449,8 +449,8 @@ export default {
 		formId: { type: String, required: false, default: '' },
 		hasCaptions: { type: Boolean, required: true },
 		isInput: { type: Boolean, required: false, default: false },
+		joinsParent: { type: Array, required: false, default: [] }, // joins of the parent (field, API, collection, ...) containing the column
 		joinsIndexMapField: { type: Object, required: false, default: () => { return {} } },
-		joinsParents: { type: Array, required: false, default: [] },
 		moduleId: { type: String, required: true },
 		onlyData: { type: Boolean, required: true }, // no display/formatting options
 		readonly: { type: Boolean, required: true }

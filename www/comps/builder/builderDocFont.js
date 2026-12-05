@@ -1,28 +1,17 @@
 
-import MyInputColorWrap  from '../inputColorWrap.js';
+import MyInputColorWrap from '../inputColorWrap.js';
 import MyInputDateFormat from '../inputDateFormat.js';
-import MyInputDecimal    from '../inputDecimal.js';
-import MyInputNumberSep  from '../inputNumberSep.js';
-import {
-	MyBuilderDocFontAlign,
-	MyBuilderDocFontFamily,
-	MyBuilderDocFontLineFactor,
-	MyBuilderDocFontStyles
-} from './builderDocInput.js';
+import MyInputDecimal from '../inputDecimal.js';
+import MyInputNumberSep from '../inputNumberSep.js';
+import { MyBuilderDocFontAlign, MyBuilderDocFontFamily, MyBuilderDocFontLineFactor, MyBuilderDocFontStyles } from './builderDocInput.js';
 
 export default {
-	name:'my-builder-doc-font',
-	components:{
-		MyBuilderDocFontAlign,
-		MyBuilderDocFontFamily,
-		MyBuilderDocFontLineFactor,
-		MyBuilderDocFontStyles,
-		MyInputColorWrap,
-		MyInputDateFormat,
-		MyInputDecimal,
-		MyInputNumberSep
+	name: 'my-builder-doc-font',
+	components: {
+		MyBuilderDocFontAlign, MyBuilderDocFontFamily, MyBuilderDocFontLineFactor, MyBuilderDocFontStyles,
+		MyInputColorWrap, MyInputDateFormat, MyInputDecimal, MyInputNumberSep
 	},
-	template:`<tr>
+	template: `<tr>
 		<td>{{ capApp.family }}</td>
 		<td><my-builder-doc-font-family @update:modelValue="$emit('update:family',$event)" :modelValue="family" :readonly /></td>
 	</tr>
@@ -80,26 +69,26 @@ export default {
 			</div>
 		</td>
 	</tr>`,
-	props:{
-		align:       { type:String,  required:true },
-		boolFalse:   { type:String,  required:true },
-		boolTrue:    { type:String,  required:true },
-		color:       { type:[String,null], required:true },
-		dateFormat:  { type:String,  required:true },
-		family:      { type:String,  required:true },
-		lineFactor:  { type:Number,  required:true },
-		numberSepDec:{ type:String,  required:true },
-		numberSepTho:{ type:String,  required:true },
-		readonly:    { type:Boolean, required:true },
-		size:        { type:Number,  required:true },
-		style:       { type:String,  required:true }
+	props: {
+		align: { type: String, required: true },
+		boolFalse: { type: String, required: true },
+		boolTrue: { type: String, required: true },
+		color: { type: [String, null], required: true },
+		dateFormat: { type: String, required: true },
+		family: { type: String, required: true },
+		lineFactor: { type: Number, required: true },
+		numberSepDec: { type: String, required: true },
+		numberSepTho: { type: String, required: true },
+		readonly: { type: Boolean, required: true },
+		size: { type: Number, required: true },
+		style: { type: String, required: true }
 	},
-	emits:[
-		'update:align','update:boolFalse','update:boolTrue','update:color','update:dateFormat','update:family',
-		'update:lineFactor','update:numberSepDec','update:numberSepTho','update:size','update:style'
+	emits: [
+		'update:align', 'update:boolFalse', 'update:boolTrue', 'update:color', 'update:dateFormat', 'update:family',
+		'update:lineFactor', 'update:numberSepDec', 'update:numberSepTho', 'update:size', 'update:style'
 	],
-	computed:{
-		capApp:s => s.$store.getters.captions.builder.doc.font,
-		capGen:s => s.$store.getters.captions.generic
+	computed: {
+		capApp: s => s.$store.getters.captions.builder.doc.font,
+		capGen: s => s.$store.getters.captions.generic
 	}
 };

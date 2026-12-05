@@ -1,47 +1,28 @@
-import MyBuilderCaption    from './builderCaption.js';
+import MyInputColorWrap from '../inputColorWrap.js';
+import MyInputDecimal from '../inputDecimal.js';
+import MyInputRange from '../inputRange.js';
+
+import { isAttributeFiles, isAttributeRelationship } from '../shared/attribute.js';
+import { getDocColumnTitle, getDocFieldIcon, getDocFieldTitle } from '../shared/builderDoc.js';
+import { getTemplateDocColumn, getTemplateDocField, getTemplateQuery } from '../shared/builderTemplate.js';
+import { getColumnIcon } from '../shared/column.js';
+import { getUuidV4 } from '../shared/crypto.js';
+import { copyValueDialog } from '../shared/generic.js';
+
+import MyBuilderCaption from './builderCaption.js';
 import MyBuilderDocColumns from './builderDocColumns.js';
-import MyBuilderDocSets    from './builderDocSets.js';
-import MyBuilderQuery      from './builderQuery.js';
-import MyInputColorWrap    from '../inputColorWrap.js';
-import MyInputDecimal      from '../inputDecimal.js';
-import MyInputRange        from '../inputRange.js';
-import {getColumnIcon}     from '../shared/column.js';
-import {getUuidV4}         from '../shared/crypto.js';
-import {copyValueDialog}   from '../shared/generic.js';
-import {
-	isAttributeFiles,
-	isAttributeRelationship
-} from '../shared/attribute.js';
-import {
-	MyBuilderDocBorder,
-	MyBuilderDocMarginPadding
-} from './builderDocInput.js';
-import {
-	getDocColumnTitle,
-	getDocFieldIcon,
-	getDocFieldTitle
-} from '../shared/builderDoc.js';
-import {
-	getTemplateDocColumn,
-	getTemplateDocField,
-	getTemplateQuery
-} from '../shared/builderTemplate.js';
+import { MyBuilderDocBorder, MyBuilderDocMarginPadding } from './builderDocInput.js';
+import MyBuilderDocSets from './builderDocSets.js';
+import MyBuilderQuery from './builderQuery.js';
 
 export default {
-	name:'my-builder-doc-field',
-	components:{
-		MyBuilderCaption,
-		MyBuilderDocBorder,
-		MyBuilderDocColumns,
-		MyBuilderDocMarginPadding,
-		MyBuilderDocSets,
-		MyBuilderQuery,
-		MyInputColorWrap,
-		MyInputDecimal,
-		MyInputRange
+	name: 'my-builder-doc-field',
+	components: {
+		MyBuilderCaption, MyBuilderDocBorder, MyBuilderDocColumns, MyBuilderDocMarginPadding,
+		MyBuilderDocSets, MyBuilderQuery, MyInputColorWrap, MyInputDecimal, MyInputRange
 	},
-	inject:['dragData','dragFieldIdSet'],
-	template:`<div class="builder-doc-field" ref="field"
+	inject: ['dragData', 'dragFieldIdSet'],
+	template: `<div class="builder-doc-field" ref="field"
 		@click.stop
 		@dragenter="dragEnter"
 		@dragleave="dragLeave"
@@ -468,177 +449,177 @@ export default {
 			</template>
 		</teleport>
 	</div>`,
-	props:{
-		builderLanguage:{ type:String,        required:true },
-		elmOptions:     { required:true },
-		entityIdMapRef: { type:Object,        required:true },
-		fieldIdOptions: { type:[String,null], required:true },
-		gridParentSnap: { type:Number,        required:false, default:0 },
-		joins:          { type:Array,         required:true },
-		modelValue:     { type:Object,        required:true },
-		moduleId:       { type:String,        required:true },
-		parentSizeX:    { type:Number,        required:true },
-		parentSizeY:    { type:Number,        required:true },
-		isChildGrid:    { type:Boolean,       required:false, default:false },
-		isChildFlow:    { type:Boolean,       required:false, default:false },
-		isRoot:         { type:Boolean,       required:false, default:false },
-		readonly:       { type:Boolean,       required:true },
-		zoom:           { type:Number,        required:true }
+	props: {
+		builderLanguage: { type: String, required: true },
+		elmOptions: { required: true },
+		entityIdMapRef: { type: Object, required: true },
+		fieldIdOptions: { type: [String, null], required: true },
+		gridParentSnap: { type: Number, required: false, default: 0 },
+		joins: { type: Array, required: true },
+		modelValue: { type: Object, required: true },
+		moduleId: { type: String, required: true },
+		parentSizeX: { type: Number, required: true },
+		parentSizeY: { type: Number, required: true },
+		isChildGrid: { type: Boolean, required: false, default: false },
+		isChildFlow: { type: Boolean, required: false, default: false },
+		isRoot: { type: Boolean, required: false, default: false },
+		readonly: { type: Boolean, required: true },
+		zoom: { type: Number, required: true }
 	},
 	data() {
 		return {
-			beingDragged:false,
-			borderSizeEmpty:0.2, // default border size, if 0 is given but border is drawn
-			columnIdOptions:null,
-			dragType:'doc-field',
-			draggedInSameParent:false,
-			filtersDisable:[
-				'collection','field','fieldChanged','fieldValid','formChanged','formState',
-				'getter','globalSearch','javascript','recordMayCreate','recordMayDelete',
-				'recordMayUpdate','recordNew','variable'
+			beingDragged: false,
+			borderSizeEmpty: 0.2, // default border size, if 0 is given but border is drawn
+			columnIdOptions: null,
+			dragType: 'doc-field',
+			draggedInSameParent: false,
+			filtersDisable: [
+				'collection', 'field', 'fieldChanged', 'fieldValid', 'formChanged', 'formState',
+				'getter', 'globalSearch', 'javascript', 'recordMayCreate', 'recordMayDelete',
+				'recordMayUpdate', 'recordNew', 'variable'
 			],
-			gridFieldSizeMinX:0,
-			gridFieldSizeMinY:5,
-			tabTargetField:'properties',
-			tabTargetListArea:'body',
-			pixelToMm:25.4 / 96,
-			sizeXOnMousedown:0,  // to check whether element was resized
-			sizeYOnMousedown:0   // to check whether element was resized
+			gridFieldSizeMinX: 0,
+			gridFieldSizeMinY: 5,
+			tabTargetField: 'properties',
+			tabTargetListArea: 'body',
+			pixelToMm: 25.4 / 96,
+			sizeXOnMousedown: 0,  // to check whether element was resized
+			sizeYOnMousedown: 0   // to check whether element was resized
 		};
 	},
-	watch:{
+	watch: {
 		dragFieldId(v) {
-			if(v !== this.field.id)
+			if (v !== this.field.id)
 				this.dragPreviewRemove();
 		}
 	},
-	emits:['dragChildEnd','dragChildEnter','remove','setFieldIdOptions','setFieldIdOptionsParent','update:modelValue'],
-	computed:{
-		classFields:s => {
+	emits: ['dragChildEnd', 'dragChildEnter', 'remove', 'setFieldIdOptions', 'setFieldIdOptionsParent', 'update:modelValue'],
+	computed: {
+		classFields: s => {
 			return {
-				layoutFlowColumn:s.isFlow && s.field.direction === 'column',
-				layoutFlowRow:s.isFlow && s.field.direction === 'row',
-				layoutGrid:s.isGrid
+				layoutFlowColumn: s.isFlow && s.field.direction === 'column',
+				layoutFlowRow: s.isFlow && s.field.direction === 'row',
+				layoutGrid: s.isGrid
 			};
 		},
-		classMain:s => {
+		classMain: s => {
 			return {
-				clickable:true,
-				dragPreview:s.isDragPreview,
-				dragSource:s.beingDragged,
-				isList:s.isList,
-				resizableBoth:s.isResizeInGrid,
-				resizableHeight:s.isResizeInFlow,
-				selected:s.isOptionsShow && s.columnIdOptions === null
+				clickable: true,
+				dragPreview: s.isDragPreview,
+				dragSource: s.beingDragged,
+				isList: s.isList,
+				resizableBoth: s.isResizeInGrid,
+				resizableHeight: s.isResizeInFlow,
+				selected: s.isOptionsShow && s.columnIdOptions === null
 			};
 		},
-		columnsTemplate:s => {
-			if(!s.isWithQuery)
+		columnsTemplate: s => {
+			if (!s.isWithQuery)
 				return [];
 
-			let out = [];
-			for(const j of s.query.joins) {
+			const out = [];
+			for (const j of s.query.joins) {
 				const r = s.relationIdMap[j.relationId];
-				for(const a of r.attributes) {
-					if(s.isAttributeRelationship(a.content))
+				for (const a of r.attributes) {
+					if (s.isAttributeRelationship(a.content))
 						continue;
 
-					out.push(s.getTemplateDocColumn(a.id,j.index,'attribute'));
+					out.push(s.getTemplateDocColumn(a.id, j.index, 'attribute'));
 				}
 			}
-			out.push(s.getTemplateDocColumn(null,0,'query'));
-			out.push(s.getTemplateDocColumn(null,0,'fnc_pg'));
-			out.push(s.getTemplateDocColumn(null,0,'fnc_scalar'));
+			out.push(s.getTemplateDocColumn(null, 0, 'query'));
+			out.push(s.getTemplateDocColumn(null, 0, 'fnc_pg'));
+			out.push(s.getTemplateDocColumn(null, 0, 'fnc_scalar'));
 			return out;
 		},
-		tabTargetListAreas:s => {
+		tabTargetListAreas: s => {
 			return {
-				entries:['body','header','footer'],
-				labels:[s.capGen.content,s.capGen.header,s.capGen.footer]
+				entries: ['body', 'header', 'footer'],
+				labels: [s.capGen.content, s.capGen.header, s.capGen.footer]
 			}
 		},
-		styleBorder:s => {
-			if(!s.isWithBorder || s.field.border.draw === '')
+		styleBorder: s => {
+			if (!s.isWithBorder || s.field.border.draw === '')
 				return '';
 
 			const color = s.field.border.color === null ? '000000' : s.field.border.color;
-			let out = `border:${s.borderSize*s.zoom}mm solid #${color};`;
+			let out = `border:${s.borderSize * s.zoom}mm solid #${color};`;
 
-			if(s.bordersAll)
+			if (s.bordersAll)
 				return out;
 
-			if(s.borderSizeT === 0) out += 'border-top:none;';
-			if(s.borderSizeR === 0) out += 'border-right:none;';
-			if(s.borderSizeB === 0) out += 'border-bottom:none;';
-			if(s.borderSizeL === 0) out += 'border-left:none;';
+			if (s.borderSizeT === 0) out += 'border-top:none;';
+			if (s.borderSizeR === 0) out += 'border-right:none;';
+			if (s.borderSizeB === 0) out += 'border-bottom:none;';
+			if (s.borderSizeL === 0) out += 'border-left:none;';
 			return out;
 		},
-		styleChildren:s => s.isGrid
-			? `background-size:${s.field.sizeSnap*s.zoom}mm ${s.field.sizeSnap*s.zoom}mm;`
-			: `gap:${s.field.gap*s.zoom}mm;
-				padding:${s.field.padding.t*s.zoom}mm ${s.field.padding.r*s.zoom}mm ${s.field.padding.b*s.zoom}mm ${s.field.padding.l*s.zoom}mm;`,
+		styleChildren: s => s.isGrid
+			? `background-size:${s.field.sizeSnap * s.zoom}mm ${s.field.sizeSnap * s.zoom}mm;`
+			: `gap:${s.field.gap * s.zoom}mm;
+				padding:${s.field.padding.t * s.zoom}mm ${s.field.padding.r * s.zoom}mm ${s.field.padding.b * s.zoom}mm ${s.field.padding.l * s.zoom}mm;`,
 
 		// inputs
-		field:{ // this method updates obj directly
-			get()  { return this.modelValue; },
-			set(v) { this.$emit('update:modelValue',v); }
+		field: { // this method updates obj directly
+			get() { return this.modelValue; },
+			set(v) { this.$emit('update:modelValue', v); }
 		},
 
 		// styling
-		bordersAll:   s => s.isWithBorder && s.field.border.draw === '1',
-		borderSize:   s => s.isWithBorder && s.field.border.draw !== '' ? (s.field.border.size !== 0 ? s.field.border.size : s.borderSizeEmpty) : 0,
-		borderSizeT:  s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('T')) ? s.borderSize : 0,
-		borderSizeR:  s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('R')) ? s.borderSize : 0,
-		borderSizeB:  s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('B')) ? s.borderSize : 0,
-		borderSizeL:  s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('L')) ? s.borderSize : 0,
-		borderX:      s => s.borderSizeL+s.borderSizeR,
-		borderY:      s => s.borderSizeT+s.borderSizeB,
-		padding:      s => s.isFlow ? s.field.padding : { t:0, r:0, b:0, l:0 },
-		paddingX:     s => s.padding.l+s.padding.r,
-		paddingY:     s => s.padding.t+s.padding.b,
-		sizeX:        s => s.field.sizeX !== 0 ? s.field.sizeX-s.borderX-s.paddingX : s.parentSizeX-s.borderX-s.paddingX,
-		sizeY:        s => s.field.sizeY !== 0 ? s.field.sizeY-s.borderY-s.paddingY : s.parentSizeY-s.borderY-s.paddingY,
-		sizeXMax:     s => !s.isChildFlow ? s.parentSizeX - s.field.posX : 9999,
-		sizeYMax:     s => !s.isChildFlow ? s.parentSizeY - s.field.posY : 9999,
-		style:        s => `${s.styleHeight}${s.styleGrid}${s.styleBorder}`,
-		styleGrid:    s => s.isChildGrid ? `position:absolute;top:${s.field.posY*s.zoom}mm;left:${s.field.posX*s.zoom}mm;width:${s.field.sizeX*s.zoom}mm;` : '',
-		styleHeight:  s => s.isRoot ? 'flex:1 1 auto;' : `height:${s.field.sizeY*s.zoom}mm;`,
-		stylePaddingT:s => `top:0mm;left:0mm;height:${s.field.padding.t*s.zoom}mm`,
-		stylePaddingR:s => `top:0mm;right:0mm;width:${s.field.padding.r*s.zoom}mm`,
-		stylePaddingB:s => `bottom:0mm;left:0mm;height:${s.field.padding.b*s.zoom}mm`,
-		stylePaddingL:s => `top:0mm;left:0mm;width:${s.field.padding.l*s.zoom}mm`,
+		bordersAll: s => s.isWithBorder && s.field.border.draw === '1',
+		borderSize: s => s.isWithBorder && s.field.border.draw !== '' ? (s.field.border.size !== 0 ? s.field.border.size : s.borderSizeEmpty) : 0,
+		borderSizeT: s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('T')) ? s.borderSize : 0,
+		borderSizeR: s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('R')) ? s.borderSize : 0,
+		borderSizeB: s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('B')) ? s.borderSize : 0,
+		borderSizeL: s => s.isWithBorder && (s.bordersAll || s.field.border.draw.includes('L')) ? s.borderSize : 0,
+		borderX: s => s.borderSizeL + s.borderSizeR,
+		borderY: s => s.borderSizeT + s.borderSizeB,
+		padding: s => s.isFlow ? s.field.padding : { t: 0, r: 0, b: 0, l: 0 },
+		paddingX: s => s.padding.l + s.padding.r,
+		paddingY: s => s.padding.t + s.padding.b,
+		sizeX: s => s.field.sizeX !== 0 ? s.field.sizeX - s.borderX - s.paddingX : s.parentSizeX - s.borderX - s.paddingX,
+		sizeY: s => s.field.sizeY !== 0 ? s.field.sizeY - s.borderY - s.paddingY : s.parentSizeY - s.borderY - s.paddingY,
+		sizeXMax: s => !s.isChildFlow ? s.parentSizeX - s.field.posX : 9999,
+		sizeYMax: s => !s.isChildFlow ? s.parentSizeY - s.field.posY : 9999,
+		style: s => `${s.styleHeight}${s.styleGrid}${s.styleBorder}`,
+		styleGrid: s => s.isChildGrid ? `position:absolute;top:${s.field.posY * s.zoom}mm;left:${s.field.posX * s.zoom}mm;width:${s.field.sizeX * s.zoom}mm;` : '',
+		styleHeight: s => s.isRoot ? 'flex:1 1 auto;' : `height:${s.field.sizeY * s.zoom}mm;`,
+		stylePaddingT: s => `top:0mm;left:0mm;height:${s.field.padding.t * s.zoom}mm`,
+		stylePaddingR: s => `top:0mm;right:0mm;width:${s.field.padding.r * s.zoom}mm`,
+		stylePaddingB: s => `bottom:0mm;left:0mm;height:${s.field.padding.b * s.zoom}mm`,
+		stylePaddingL: s => `top:0mm;left:0mm;width:${s.field.padding.l * s.zoom}mm`,
 
 		// simple
-		attribute:     s => s.isData ? s.attributeIdMap[s.field.attributeId] : null,
-		dragFieldId:   s => s.dragData.fieldId,
-		dragTypeColumn:s => `doc-column_${s.field.id}`,
-		isChild:       s => s.isChildFlow || s.isChildGrid,
-		isData:        s => s.field.content === 'data',
-		isDataFiles:   s => s.isData && s.isAttributeFiles(s.attribute.content),
+		attribute: s => s.isData ? s.attributeIdMap[s.field.attributeId] : null,
+		dragFieldId: s => s.dragData.fieldId,
+		dragTypeColumn: s => `doc-column_${s.field.id}`,
+		isChild: s => s.isChildFlow || s.isChildGrid,
+		isData: s => s.field.content === 'data',
+		isDataFiles: s => s.isData && s.isAttributeFiles(s.attribute.content),
 		isDragPreview: s => s.field.content === s.dragContent,
-		isFlow:        s => ['flow','flowBody'].includes(s.field.content),
-		isGrid:        s => ['grid','gridFooter','gridHeader'].includes(s.field.content),
-		isList:        s => s.field.content === 'list',
-		isText:        s => s.field.content === 'text',
+		isFlow: s => ['flow', 'flowBody'].includes(s.field.content),
+		isGrid: s => ['grid', 'gridFooter', 'gridHeader'].includes(s.field.content),
+		isList: s => s.field.content === 'list',
+		isText: s => s.field.content === 'text',
 		isOptionsShow: s => s.fieldIdOptions === s.field.id,
-		isResizeInFlow:s => !s.isRoot && s.isChildFlow && (s.isFlow || s.isGrid || s.isDataFiles),
-		isResizeInGrid:s => !s.isRoot && s.isChildGrid,
-		isTabsNeeded:  s => s.isList,
-		isWithBorder:  s => s.isFlow || s.isGrid,
-		isWithFields:  s => s.isFlow || s.isGrid,
-		isWithQuery:   s => s.isList,
-		query:         s => s.field.query !== null ? s.field.query : s.getTemplateQuery(),
-		title:         s => s.getDocFieldTitle(s.field),
-		titleBar:      s => `${s.capGen.field}: F${s.entityIdMapRef.field[s.field.id]}, ${s.title}`,
+		isResizeInFlow: s => !s.isRoot && s.isChildFlow && (s.isFlow || s.isGrid || s.isDataFiles),
+		isResizeInGrid: s => !s.isRoot && s.isChildGrid,
+		isTabsNeeded: s => s.isList,
+		isWithBorder: s => s.isFlow || s.isGrid,
+		isWithFields: s => s.isFlow || s.isGrid,
+		isWithQuery: s => s.isList,
+		query: s => s.field.query !== null ? s.field.query : s.getTemplateQuery(),
+		title: s => s.getDocFieldTitle(s.field),
+		titleBar: s => `${s.capGen.field}: F${s.entityIdMapRef.field[s.field.id]}, ${s.title}`,
 
 		// stores
-		attributeIdMap:s => s.$store.getters['schema/attributeIdMap'],
+		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
 		relationIdMap: s => s.$store.getters['schema/relationIdMap'],
-		capApp:        s => s.$store.getters.captions.builder.doc,
-		capGen:        s => s.$store.getters.captions.generic,
-		dragContent:   s => s.$store.getters.constants.dragFieldContent
+		capApp: s => s.$store.getters.captions.builder.doc,
+		capGen: s => s.$store.getters.captions.generic,
+		dragContent: s => s.$store.getters.constants.dragFieldContent
 	},
-	methods:{
+	methods: {
 		// externals
 		copyValueDialog,
 		getColumnIcon,
@@ -653,17 +634,17 @@ export default {
 		isAttributeRelationship,
 
 		// presentation
-		getSizeAfterSnap(isChildGrid,posChild,sizeChild,sizeParent,sizeMin,sizeSnap) {
+		getSizeAfterSnap(isChildGrid, posChild, sizeChild, sizeParent, sizeMin, sizeSnap) {
 			// limit size to parent size
-			if(isChildGrid && posChild + sizeChild > sizeParent)
+			if (isChildGrid && posChild + sizeChild > sizeParent)
 				sizeChild = sizeParent - posChild;
 
 			// force minimum sizes
-			if(sizeChild < sizeMin)
+			if (sizeChild < sizeMin)
 				sizeChild = sizeMin;
 
 			// snap size to grid
-			if(isChildGrid)
+			if (isChildGrid)
 				sizeChild = Math.max(sizeSnap, Math.round(sizeChild / sizeSnap) * sizeSnap);
 
 			return sizeChild;
@@ -672,24 +653,24 @@ export default {
 		// actions
 		mousedown(e) {
 			const rect = this.$refs.field.getBoundingClientRect();
-			this.sizeXOnMousedown = rect.width  * this.pixelToMm / this.zoom;
+			this.sizeXOnMousedown = rect.width * this.pixelToMm / this.zoom;
 			this.sizeYOnMousedown = rect.height * this.pixelToMm / this.zoom;
 		},
 		mouseup(e) {
-			const rect  = this.$refs.field.getBoundingClientRect();
-			const sizeX = rect.width  * this.pixelToMm / this.zoom;
+			const rect = this.$refs.field.getBoundingClientRect();
+			const sizeX = rect.width * this.pixelToMm / this.zoom;
 			const sizeY = rect.height * this.pixelToMm / this.zoom;
 
 			// size not changed, assume direct click to access field options
-			if(this.sizeXOnMousedown === sizeX && this.sizeYOnMousedown === sizeY) {
+			if (this.sizeXOnMousedown === sizeX && this.sizeYOnMousedown === sizeY) {
 				this.columnIdOptions = null;
-				return this.$emit('setFieldIdOptions',this.field.id);
+				return this.$emit('setFieldIdOptions', this.field.id);
 			}
 
-			if(this.isChildGrid) {
-				const sizeXClean = this.getSizeAfterSnap(this.isChildGrid,this.field.posX,sizeX,this.parentSizeX,this.gridFieldSizeMinX,this.gridParentSnap);
-				const sizeYClean = this.getSizeAfterSnap(this.isChildGrid,this.field.posY,sizeY,this.parentSizeY,this.gridFieldSizeMinY,this.gridParentSnap);
-				if(sizeXClean !== sizeX || sizeYClean !== sizeY) {
+			if (this.isChildGrid) {
+				const sizeXClean = this.getSizeAfterSnap(this.isChildGrid, this.field.posX, sizeX, this.parentSizeX, this.gridFieldSizeMinX, this.gridParentSnap);
+				const sizeYClean = this.getSizeAfterSnap(this.isChildGrid, this.field.posY, sizeY, this.parentSizeY, this.gridFieldSizeMinY, this.gridParentSnap);
+				if (sizeXClean !== sizeX || sizeYClean !== sizeY) {
 					this.field.sizeX = sizeXClean;
 					this.field.sizeY = sizeYClean;
 				}
@@ -703,18 +684,18 @@ export default {
 		remove() {
 			this.$emit('remove');
 
-			if(this.isOptionsShow)
-				this.$emit('setFieldIdOptions',null);
+			if (this.isOptionsShow)
+				this.$emit('setFieldIdOptions', null);
 		},
 		removeChild(fieldId) {
 			const pos = this.field.fields.findIndex(v => v.id === fieldId);
-			if(pos !== -1)
-				this.field.fields.splice(pos,1);
+			if (pos !== -1)
+				this.field.fields.splice(pos, 1);
 		},
 		removeIndex(index) {
-			for(let i = 0, j = this.field.columns.length; i < j; i++) {
-				if(this.field.columns[i].content !== 'query' && this.field.columns[i].attributeIndex === index) {
-					this.field.columns.splice(i,1);
+			for (let i = 0, j = this.field.columns.length; i < j; i++) {
+				if (this.field.columns[i].content !== 'query' && this.field.columns[i].attributeIndex === index) {
+					this.field.columns.splice(i, 1);
 					i--; j--;
 				}
 			}
@@ -725,57 +706,58 @@ export default {
 			return this.field.fields.findIndex(v => v.content === this.dragContent);
 		},
 		dragPreviewRemove() {
-			if(this.isFlow) {
+			if (this.isFlow) {
 				const ind = this.dragPreviewGetIndex();
-				if(ind !== -1) this.field.fields.splice(ind,1);
+				if (ind !== -1) this.field.fields.splice(ind, 1);
 			}
 		},
 		dragPreviewUpdate(index) {
-			if(this.isFlow && this.dragFieldId === this.field.id) {
+			if (this.isFlow && this.dragFieldId === this.field.id) {
 				this.dragPreviewRemove();
-				this.field.fields.splice(index,0,this.getTemplateDocField(this.dragContent,null,null));
+				this.field.fields.splice(index, 0, this.getTemplateDocField(this.dragContent, null, null));
 			}
 		},
 
 		// drag templates
-		dragStartColumnTemplate(e,column) {
-			let c = JSON.parse(JSON.stringify(column));
+		dragStartColumnTemplate(e, column) {
+			const c = JSON.parse(JSON.stringify(column));
 			c.id = this.getUuidV4();
-			e.dataTransfer.setData('application/json',JSON.stringify(c));
-			e.dataTransfer.setDragImage(e.srcElement,0,0);
-			e.dataTransfer.setData(`doc-column`,'');                  // for drop on page
-			e.dataTransfer.setData(`doc-column_${this.field.id}`,''); // for drop on column field
+			e.dataTransfer.setData('application/json', JSON.stringify(c));
+			e.dataTransfer.setDragImage(e.srcElement, 0, 0);
+			e.dataTransfer.setData(`doc-column`, '');                  // for drop on page
+			e.dataTransfer.setData(`doc-column_${this.field.id}`, ''); // for drop on column field
 		},
 
 		// drag source
 		dragEnd(e) {
-			if(e.dataTransfer.dropEffect !== 'none')
+			if (e.dataTransfer.dropEffect !== 'none')
 				this.$emit('dragChildEnd');
 
 			this.beingDragged = false;
 		},
 		dragStart(e) {
-			if(this.fieldIdOptions !== null)
-				this.$emit('setFieldIdOptions',null);
+			if (this.fieldIdOptions !== null)
+				this.$emit('setFieldIdOptions', null);
 
 			// store field for later drop & adjust ghost image to start at mouse position
-			e.dataTransfer.setData('application/json',JSON.stringify(this.field));
-			e.dataTransfer.setData(this.dragType,'');
-			e.dataTransfer.setDragImage(e.srcElement,0,0);
+			e.dataTransfer.setData('application/json', JSON.stringify(this.field));
+			e.dataTransfer.setData(this.dragType, '');
+			e.dataTransfer.setDragImage(e.srcElement, 0, 0);
 
 			// store field index for removal from the source on later drop
 			// timeout serves to make sure that ghost image is taken before hidden CSS is applied
-			setTimeout(() => this.beingDragged = true,50);
+			setTimeout(() => this.beingDragged = true, 50);
 		},
 
 		// drag source child
 		dragChildEnd(fieldId) {
-			if(this.draggedInSameParent)
-				return this.draggedInSameParent = false;
-
+			if (this.draggedInSameParent) {
+				this.draggedInSameParent = false;
+				return;
+			}
 			const pos = this.field.fields.findIndex(v => v.id === fieldId);
-			if(pos !== -1)
-				this.field.fields.splice(pos,1);
+			if (pos !== -1)
+				this.field.fields.splice(pos, 1);
 		},
 		dragChildEnter(index) {
 			this.dragPreviewUpdate(index);
@@ -783,78 +765,78 @@ export default {
 
 		// drag target
 		dragOver(e) {
-			if(e.dataTransfer.types.includes(this.dragType))
+			if (e.dataTransfer.types.includes(this.dragType))
 				e.preventDefault();
 		},
 		dragEnter(e) {
-			if(!e.dataTransfer.types.includes(this.dragType))
+			if (!e.dataTransfer.types.includes(this.dragType))
 				return e.stopPropagation();
 
-			if(!this.isWithFields) {
-				if(!this.isDragPreview)
+			if (!this.isWithFields) {
+				if (!this.isDragPreview)
 					this.$emit('dragChildEnter');
 
 				return;
 			}
 			e.stopPropagation();
 
-			if(this.dragFieldId !== this.field.id) {
+			if (this.dragFieldId !== this.field.id) {
 				this.dragFieldIdSet(this.field.id);
 				this.dragPreviewUpdate(this.field.fields.length);
 			}
 		},
 		dragLeave(e) {
-			if(this.isWithFields || !e.dataTransfer.types.includes(this.dragType))
+			if (this.isWithFields || !e.dataTransfer.types.includes(this.dragType))
 				e.stopPropagation();
 		},
 		drop(e) {
-			if(!this.isWithFields || !e.dataTransfer.types.includes(this.dragType))
+			if (!this.isWithFields || !e.dataTransfer.types.includes(this.dragType))
 				return;
 
 			e.stopPropagation();
 			this.dragFieldIdSet(null);
 
-			const field         = JSON.parse(e.dataTransfer.getData('application/json'));
-			const fieldsElm     = this.$refs.fields;
+			const field = JSON.parse(e.dataTransfer.getData('application/json'));
+			const fieldsElm = this.$refs.fields;
 			const fieldsElmRect = fieldsElm.getBoundingClientRect();
-			const gridSizeX     = fieldsElmRect.width  * this.pixelToMm / this.zoom;
-			const gridSizeY     = fieldsElmRect.height * this.pixelToMm / this.zoom;
+			const gridSizeX = fieldsElmRect.width * this.pixelToMm / this.zoom;
+			const gridSizeY = fieldsElmRect.height * this.pixelToMm / this.zoom;
 
-			if(this.isGrid) {
+			if (this.isGrid) {
 				// find position in grid
 				field.posX = (e.clientX - fieldsElmRect.left) * this.pixelToMm / this.zoom;
-				field.posY = (e.clientY - fieldsElmRect.top)  * this.pixelToMm / this.zoom;
+				field.posY = (e.clientY - fieldsElmRect.top) * this.pixelToMm / this.zoom;
 
 				// snap position to grid
 				field.posX = Math.round(field.posX / this.field.sizeSnap) * this.field.sizeSnap;
 				field.posY = Math.round(field.posY / this.field.sizeSnap) * this.field.sizeSnap;
 
 				// if field has no size, set to half of grid width
-				if(field.sizeX === 0) field.sizeX = gridSizeX / 2;
-				if(field.sizeY === 0) field.sizeY = this.gridFieldSizeMinY;
+				if (field.sizeX === 0) field.sizeX = gridSizeX / 2;
+				if (field.sizeY === 0) field.sizeY = this.gridFieldSizeMinY;
 
-				field.sizeX = this.getSizeAfterSnap(true,field.posX,field.sizeX,gridSizeX,this.gridFieldSizeMinX,this.field.sizeSnap);
-				field.sizeY = this.getSizeAfterSnap(true,field.posY,field.sizeY,gridSizeY,this.gridFieldSizeMinY,this.field.sizeSnap);
+				field.sizeX = this.getSizeAfterSnap(true, field.posX, field.sizeX, gridSizeX, this.gridFieldSizeMinX, this.field.sizeSnap);
+				field.sizeY = this.getSizeAfterSnap(true, field.posY, field.sizeY, gridSizeY, this.gridFieldSizeMinY, this.field.sizeSnap);
 			}
 
-			if(this.isFlow) {
+			if (this.isFlow) {
 				field.sizeX = 0;
 
 				// only flow/grid fields can have height in flow parents
-				if(field.content !== 'flow' && field.content !== 'grid')
+				if (field.content !== 'flow' && field.content !== 'grid')
 					field.sizeY = 0;
 			}
 
 			// remove existing field if dragged within the same parent
 			const fieldIndexOld = this.field.fields.findIndex(v => v.id === field.id);
 			this.draggedInSameParent = fieldIndexOld !== -1;
-			if(this.draggedInSameParent)
-				this.field.fields.splice(fieldIndexOld,1);
+			if (this.draggedInSameParent)
+				this.field.fields.splice(fieldIndexOld, 1);
 
 			// add field at position of preview
 			const indPreview = this.dragPreviewGetIndex();
-			if(indPreview !== -1) this.field.fields.splice(indPreview,1,field);
-			else                  this.field.fields.push(field);
+			if (indPreview !== -1) this.field.fields.splice(indPreview, 1, field);
+			else this.field.fields.push(field);
 		}
 	}
 };

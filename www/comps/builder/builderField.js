@@ -336,7 +336,7 @@ export default {
 					:hasCaptions="field.content === 'list'"
 					:isInput="isRelationship"
 					:joinsIndexMapField
-					:joinsParents="[query.joins]"
+					:joinsParent="query.joins"
 					:moduleId
 					:onlyData="false"
 					:readonly
