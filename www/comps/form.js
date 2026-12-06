@@ -574,6 +574,7 @@ export default {
 
 				// form functions
 				form_close: s.isPopUp ? s.closeAsk : s.openPrevAsk,
+				form_fields_refresh: s.loadingThenRelease,
 				form_open: (formId, recordId, newTab, popUp, maxY, maxX, replace) => {
 					s.openForm((recordId === 0 || recordId === null ? [] : [recordId]), {
 						formIdOpen: formId, popUpType: popUp ? 'float' : null,
@@ -582,7 +583,7 @@ export default {
 					s.recordActionFree = false;
 				},
 				form_parent_refresh: () => s.$emit('refresh-parent'),
-				form_set_title: (v) => s.titleOverwrite = v,
+				form_set_title: v => s.titleOverwrite = v,
 				form_show_message: s.messageSet,
 
 				// record functions
@@ -1001,6 +1002,14 @@ export default {
 				}
 			}
 		},
+		loadingThenRelease() {
+			this.loading = true;
+			this.loadingReleaseNextTick();
+		},
+		loadingReleaseNextTick() {
+			// releases state on next tick for watching components to react to with updated data
+			this.$nextTick(() => this.loading = false);
+		},
 		messageSet(message, duration) {
 			// convert message codes
 			switch (message) {
@@ -1084,10 +1093,6 @@ export default {
 			this.indexMapRecordId = {};
 			this.indexMapRecordKey = {};
 			this.fieldIdsTouched = [];
-		},
-		releaseLoadingOnNextTick() {
-			// releases state on next tick for watching components to react to with updated data
-			this.$nextTick(() => this.loading = false);
 		},
 		resized(evt, initialWaitMs) {
 			if (this.layoutCheckTimer !== null)
@@ -1393,8 +1398,7 @@ export default {
 			}
 
 			// reload form to update fields (incl. non-data field like lists), as well as its parent
-			this.loading = true;
-			this.releaseLoadingOnNextTick();
+			this.loadingThenRelease();
 			this.$emit('refresh-parent');
 		},
 		popUpReplace() {
@@ -1620,7 +1624,7 @@ export default {
 			if (this.isNew || this.isBulkUpdate) {
 				this.resetRecordMeta();
 				this.triggerEventAfter('open');
-				this.releaseLoadingOnNextTick();
+				this.loadingReleaseNextTick();
 				return;
 			}
 
@@ -1663,7 +1667,7 @@ export default {
 							this.consoleError(err);
 						}
 					).finally(
-						this.releaseLoadingOnNextTick
+						this.loadingReleaseNextTick
 					);
 				},
 				this.$root.genericError

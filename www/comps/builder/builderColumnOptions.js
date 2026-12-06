@@ -211,16 +211,6 @@ export default {
 						</div>
 					</td>
 				</tr>
-				<tr v-if="actionPossible">
-					<td>{{ capGen.button.executeAction }}</td>
-					<td>
-						<my-bool
-							@update:modelValue="set('display',$event ? 'action' : 'default')"
-							:modelValue="column.display === 'action'"
-							:readonly
-						/>
-					</td>
-				</tr>
 				<tr v-if="displayOptions.length !== 0 && !isAction">
 					<td>{{ capApp.display }}</td>
 					<td>
@@ -234,6 +224,16 @@ export default {
 								{{ diplayOptionLabels[o] }}
 							</option>
 						</select>
+					</td>
+				</tr>
+				<tr v-if="actionPossible">
+					<td><b>{{ capGen.button.executeAction }}</b></td>
+					<td>
+						<my-bool
+							@update:modelValue="set('display',$event ? 'action' : 'default')"
+							:modelValue="column.display === 'action'"
+							:readonly
+						/>
 					</td>
 				</tr>
 			</template>

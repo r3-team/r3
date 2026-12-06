@@ -128,10 +128,12 @@ const exposedFunctionsGlobal = {
 	// not available globally
 	block_inputs: errFnc,
 	form_close: errFnc,
+	form_fields_refresh: errFnc,
 	form_parent_refresh: errFnc,
 	form_set_title: errFnc,
 	form_show_message: errFnc,
 	get_field_file_links: errFnc,
+	get_field_id: errFnc,
 	get_field_value: errFnc,
 	get_field_value_changed: errFnc,
 	get_record_id: errFnc,

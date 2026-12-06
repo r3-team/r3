@@ -627,8 +627,8 @@ export default {
 
 			// states
 			appFunctions: [
-				'block_inputs', 'client_execute_keystrokes', 'copy_to_clipboard', 'dialog_show',
-				'form_close', 'form_parent_refresh', 'form_open', 'form_set_title', 'form_show_message',
+				'block_inputs', 'client_execute_keystrokes', 'copy_to_clipboard', 'dialog_show', 'form_close',
+				'form_fields_refresh', 'form_parent_refresh', 'form_open', 'form_set_title', 'form_show_message',
 				'get_e2ee_data_key', 'get_e2ee_data_value', 'get_language_code', 'get_record_id',
 				'get_role_ids', 'get_url_query_string', 'get_user_id', 'global_search_start', 'go_back',
 				'has_role', 'logoff', 'pdf_create', 'pdf_create_utf8', 'record_delete', 'record_new',
