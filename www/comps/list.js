@@ -667,7 +667,7 @@ export default {
 		inputValid: { type: Boolean, required: false, default: true }
 	},
 	emits: [
-		'clipboard', 'close-inline', 'open-doc', 'open-form', 'open-form-bulk', 'record-count-change',
+		'clipboard', 'close-inline', 'executeFunction', 'open-doc', 'open-form', 'open-form-bulk', 'record-count-change',
 		'record-removed', 'records-selected', 'records-selected-original', 'set-args', 'set-column-ids-by-user',
 		'set-collection-indexes', 'set-index-record-ids', 'set-login-option', 'showDropdown', 'showHelp'
 	],
@@ -1117,7 +1117,12 @@ export default {
 				this.$emit('open-form', [row], middleClick, c.openForm);
 			}
 			if (c.jsFunctionId !== null) {
-
+				const argValues = [];
+				for (const a of c.argumentsAction) {
+					if (a.joinIndexRecordId !== null)
+						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
+				}
+				this.$emit('executeFunction', c.jsFunctionId, argValues);
 			}
 		},
 		dropdownToggle(e) {

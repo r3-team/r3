@@ -241,7 +241,7 @@ export default {
 				<my-field flexDirParent="column"
 					v-for="(f,i) in fields"
 					@clipboard="messageSet('[CLIPBOARD]')"
-					@execute-function="jsFunctionRun($event,[],exposedFunctions)"
+					@executeFunction="(...args) => jsFunctionRun(args[0],args[1],exposedFunctions)"
 					@open-doc="openDoc"
 					@open-form="openForm"
 					@set-form-args="setFormArgs"

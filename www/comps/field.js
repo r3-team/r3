@@ -198,6 +198,7 @@ export default {
 					v-if="isList"
 					@clipboard="$emit('clipboard')"
 					@close-inline="closeInline"
+					@executeFunction="(...args) => $emit('executeFunction',...args)"
 					@open-doc="openDoc"
 					@open-form="(...args) => openForm(args[0],[],args[1],null,args[2])"
 					@open-form-bulk="(...args) => openForm(args[0],[],args[1],'bulk',args[2])"
@@ -305,7 +306,7 @@ export default {
 						<my-field flexDirParent="column" :ref="'tabField_'+f.id"
 							v-for="f in t.fields"
 							@clipboard="$emit('clipboard')"
-							@execute-function="$emit('execute-function',$event)"
+							@executeFunction="(...args) => $emit('executeFunction',...args)"
 							@open-doc="openDoc"
 							@open-form="(...args) => $emit('open-form',...args)"
 							@set-counter="(...args) => setTabCounter(i,args[0],args[1])"
@@ -587,6 +588,7 @@ export default {
 				<!-- relationship input -->
 				<my-list
 					v-if="isRelationship"
+					@executeFunction="(...args) => $emit('executeFunction',...args)"
 					@open-doc="openDoc"
 					@open-form="(...args) => openForm(args[0],[],args[1],null,args[2])"
 					@record-removed="relationshipRecordRemoved"
@@ -695,7 +697,7 @@ export default {
 			v-if="isContainer"
 			v-for="f in field.fields"
 			@clipboard="$emit('clipboard')"
-			@execute-function="$emit('execute-function',$event)"
+			@executeFunction="(...args) => $emit('executeFunction',...args)"
 			@open-doc="(...args) => $emit('open-doc',...args)"
 			@open-form="(...args) => $emit('open-form',...args)"
 			@set-counter="(...args) => $emit('set-counter',...args)"
@@ -756,7 +758,7 @@ export default {
 		variableIdMapLocal: { type: Object, required: true } // variable values by ID (variables assigned to form)
 	},
 	emits: [
-		'clipboard', 'execute-function', 'open-doc', 'open-form', 'set-form-args',
+		'clipboard', 'executeFunction', 'open-doc', 'open-form', 'set-form-args',
 		'set-counter', 'set-index-record-ids', 'set-touched', 'set-valid', 'set-value'
 	],
 	data() {
@@ -1504,7 +1506,7 @@ export default {
 
 			// on field value change, execute registered function
 			if (!isOriginal && this.field.jsFunctionId !== null)
-				this.$emit('execute-function', this.field.jsFunctionId);
+				this.$emit('executeFunction', this.field.jsFunctionId, []);
 		},
 		showHelp() {
 			this.$store.commit('dialog', { captionBody: this.captionHelp, captionTop: this.capGen.contextHelp, image: 'question.png', });
@@ -1517,7 +1519,7 @@ export default {
 				this.openForm([], [], middleClick, null, null);
 
 			if (this.field.jsFunctionId !== null)
-				this.$emit('execute-function', this.field.jsFunctionId);
+				this.$emit('executeFunction', this.field.jsFunctionId, []);
 		}
 	}
 };
