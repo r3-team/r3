@@ -765,7 +765,6 @@
 				"limitHint": "Pieprasītais rezultātu skaits.",
 				"offsetHint": "Pieprasītais rezultātu nobīde - rāda rezultātus, kas seko norādītajam skaitam.",
 				"params": "Parametri",
-				"recordId": "Ieraksta ID",
 				"recordIdHintDelete": "Nepieciešams. Attiecīgais ieraksts tiek dzēsts.",
 				"recordIdHintGet": "Neobligāts. Ja tiek izmantots, tiek atgriezts tikai viens ieraksts.",
 				"request": "Pieprasījuma piemērs (korpuss)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*Collection is only affected if selected as filter criteria in data query.",
 			"collectionIdDef": "Default value(s) from collection",
 			"collectionTitle": "Filter collection",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "Column batch (drag&drop columns to expand)",
 			"columnBatchDir": "Column alignment (left-right, up-down)",
 			"columnBatchOff": "Remove column from batch",
@@ -2869,6 +2880,7 @@
 		"record": "Ieraksts",
 		"recordCount": "Record count",
 		"recordCreate": "Create new record",
+		"recordId": "Ieraksta ID",
 		"recordLoad": "Record load",
 		"recordOpen": "Open record",
 		"recordRemove": "Remove record",

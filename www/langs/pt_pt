@@ -765,7 +765,6 @@
 				"limitHint": "Quantidade de resultados solicitada.",
 				"offsetHint": "Deslocamento de resultados solicitado: mostra os resultados que vêm após a quantidade especificada.",
 				"params": "Parâmetros",
-				"recordId": "ID do registo",
 				"recordIdHintDelete": "Obrigatório. O registo correspondente é eliminado.",
 				"recordIdHintGet": "Opcional. Se usado, apenas um registo é devolvido.",
 				"request": "Exemplo de pedido (corpo)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*A coleção só é afetada se for selecionada como critério de filtro na consulta de dados.",
 			"collectionIdDef": "Valor(es) predefinido(s) da coleção",
 			"collectionTitle": "Filtrar coleção",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "Lote de colunas (arrastar e soltar colunas para expandir)",
 			"columnBatchDir": "Alinhamento de colunas (esquerda-direita, cima-baixo)",
 			"columnBatchOff": "Remover coluna do lote",
@@ -2869,6 +2880,7 @@
 		"record": "Registo",
 		"recordCount": "Record count",
 		"recordCreate": "Criar novo registo",
+		"recordId": "ID do registo",
 		"recordLoad": "Record load",
 		"recordOpen": "Abrir registo",
 		"recordRemove": "Eliminar registo",

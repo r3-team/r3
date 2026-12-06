@@ -765,7 +765,6 @@
 				"limitHint": "Nombre de résultats demandés.",
 				"offsetHint": "Décalage demandé des résultats - affiche les résultats après le nombre spécifié.",
 				"params": "Paramètres",
-				"recordId": "ID de l'enregistrement",
 				"recordIdHintDelete": "Obligatoire. L'enregistrement correspondant est supprimé.",
 				"recordIdHintGet": "Facultatif. S'il est utilisé, un seul enregistrement est renvoyé.",
 				"request": "Exemple de requête (corps)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "* La collection n'est affectée que si elle est sélectionnée comme critère de filtre dans la requête de données.",
 			"collectionIdDef": "Valeur(s) par défaut de la collection",
 			"collectionTitle": "Collection de filtres",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "Lot de colonnes (glissez-déposez des colonnes pour les développer)",
 			"columnBatchDir": "Alignement des colonnes (gauche-droite, haut-bas)",
 			"columnBatchOff": "Supprimer la colonne du lot",
@@ -2869,6 +2880,7 @@
 		"record": "Enregistrement",
 		"recordCount": "Nombre d'enregistrements",
 		"recordCreate": "Créer un nouvel enregistrement",
+		"recordId": "ID de l'enregistrement",
 		"recordLoad": "Charger un enregistrement",
 		"recordOpen": "Ouvrir un enregistrement",
 		"recordRemove": "Supprimer un enregistrement",

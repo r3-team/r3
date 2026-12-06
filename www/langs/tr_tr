@@ -765,7 +765,6 @@
 				"limitHint": "İstenen sonuç sayısı.",
 				"offsetHint": "İstenen sonuç ofseti - belirtilen sayıdan sonra gelen sonuçları gösterir.",
 				"params": "Parametreler",
-				"recordId": "Kayıt Kimliği",
 				"recordIdHintDelete": "Gerekli. İlgili kayıt silinir.",
 				"recordIdHintGet": "İsteğe bağlı. Kullanılırsa yalnızca tek bir kayıt döndürülür.",
 				"request": "Örnek isteyin (gövde)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*Koleksiyon yalnızca veri sorgulamada filtre kriteri olarak seçilirse etkilenir.",
 			"collectionIdDef": "Koleksiyondaki varsayılan değer(ler)",
 			"collectionTitle": "Koleksiyonu filtrele",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "Sütun grubu (genişletmek için sütunları sürükleyip bırakın)",
 			"columnBatchDir": "Sütun hizalaması (sol-sağ, yukarı-aşağı)",
 			"columnBatchOff": "Sütunu gruptan kaldır",
@@ -2869,6 +2880,7 @@
 		"record": "Kayıt",
 		"recordCount": "Record count",
 		"recordCreate": "Yeni kayıt oluştur",
+		"recordId": "Kayıt Kimliği",
 		"recordLoad": "Record load",
 		"recordOpen": "Kaydı aç",
 		"recordRemove": "Kaydı kaldır",

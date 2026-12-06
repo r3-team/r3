@@ -765,7 +765,6 @@
 				"limitHint": "Cantidad de resultados solicitada.",
 				"offsetHint": "Desplazamiento de resultados solicitado: muestra los resultados que vienen después de la cantidad especificada.",
 				"params": "Parámetros",
-				"recordId": "ID del registro",
 				"recordIdHintDelete": "Requerido. El registro correspondiente se elimina.",
 				"recordIdHintGet": "Opcional. Si se usa, solo se devuelve un registro.",
 				"request": "Ejemplo de solicitud (cuerpo)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*La colección solo se ve afectada si se selecciona como criterio de filtro en la consulta de datos.",
 			"collectionIdDef": "Valor(es) predeterminado(s) de la colección",
 			"collectionTitle": "Filtrar colección",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "Lote de columnas (arrastrar y soltar columnas para expandir)",
 			"columnBatchDir": "Alineación de columnas (izquierda-derecha, arriba-abajo)",
 			"columnBatchOff": "Eliminar columna del lote",
@@ -2869,6 +2880,7 @@
 		"record": "Registro",
 		"recordCount": "Record count",
 		"recordCreate": "Crear nuevo registro",
+		"recordId": "ID del registro",
 		"recordLoad": "Record load",
 		"recordOpen": "Abrir registro",
 		"recordRemove": "Eliminar registro",

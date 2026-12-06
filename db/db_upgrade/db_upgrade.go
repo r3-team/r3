@@ -265,6 +265,8 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			ALTER TABLE app.column_argument ADD   COLUMN content TEXT NOT NULL DEFAULT 'expression';
 			ALTER TABLE app.column_argument ALTER COLUMN content DROP DEFAULT;
 			ALTER TABLE app.column_argument ADD   COLUMN join_index_record_id SMALLINT;
+			ALTER TABLE app.column_argument DROP  CONSTRAINT column_argument_pkey;
+			ALTER TABLE app.column_argument ADD   CONSTRAINT column_argument_pkey PRIMARY KEY (column_id, "content", "position");
 		`); err != nil {
 			return "", err
 		}

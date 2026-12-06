@@ -83,13 +83,13 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 		}
 
 		if c.PgFunctionId.Valid || c.Scalar.Valid || c.JsFunctionId.Valid {
-			c.Arguments, c.ArgumentsJs, err = getArguments_tx(ctx, tx, c.Id)
+			c.Arguments, c.ArgumentsAction, err = getArguments_tx(ctx, tx, c.Id)
 			if err != nil {
 				return nil, err
 			}
 		} else {
 			c.Arguments = make([]types.DataGetArg, 0)
-			c.ArgumentsJs = make([]types.ArgumentJs, 0)
+			c.ArgumentsAction = make([]types.ArgumentAction, 0)
 		}
 		columns[i] = c
 	}
@@ -150,11 +150,11 @@ func Set_bt(bt *pgx.Batch, entity types.DbSchemaApp, entityId uuid.UUID, onlyCre
 		case constants.DbColumnContentQuery:
 			query.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, 0, 0, 0, c.Query)
 		case constants.DbColumnContentFncPg, constants.DbColumnContentFncScalar:
-			setArguments_bt(bt, c.Id, onlyCreate, c.Arguments, []types.ArgumentJs{})
+			setArgumentsExpression_bt(bt, c.Id, onlyCreate, c.Arguments)
 		}
 
 		if c.JsFunctionId.Valid {
-			setArguments_bt(bt, c.Id, onlyCreate, []types.DataGetArg{}, c.ArgumentsJs)
+			setArgumentsAction_bt(bt, c.Id, onlyCreate, c.ArgumentsAction)
 		}
 
 		if c.Display == "action" {

@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func getArguments_tx(ctx context.Context, tx pgx.Tx, columnId uuid.UUID) ([]types.DataGetArg, []types.ArgumentJs, error) {
+func getArguments_tx(ctx context.Context, tx pgx.Tx, columnId uuid.UUID) ([]types.DataGetArg, []types.ArgumentAction, error) {
 
 	rows, err := tx.Query(ctx, `
 		SELECT content, attribute_id, attribute_index, join_index_record_id, value
@@ -23,11 +23,11 @@ func getArguments_tx(ctx context.Context, tx pgx.Tx, columnId uuid.UUID) ([]type
 	}
 	defer rows.Close()
 
-	argsJs := make([]types.ArgumentJs, 0)
+	argsJs := make([]types.ArgumentAction, 0)
 	argsPg := make([]types.DataGetArg, 0)
 	for rows.Next() {
 		var a types.DataGetArg
-		var b types.ArgumentJs
+		var b types.ArgumentAction
 		var content types.DbColumnArgumentContent
 		if err := rows.Scan(&content, &a.AttributeId, &a.AttributeIndex, &b.JoinIndexRecordId, &a.Value); err != nil {
 			return nil, nil, err
@@ -44,20 +44,34 @@ func getArguments_tx(ctx context.Context, tx pgx.Tx, columnId uuid.UUID) ([]type
 	return argsPg, argsJs, nil
 }
 
-func setArguments_bt(bt *pgx.Batch, columnId uuid.UUID, onlyCreate bool, argsPg []types.DataGetArg, argsJs []types.ArgumentJs) {
+func setArgumentsAction_bt(bt *pgx.Batch, columnId uuid.UUID, onlyCreate bool, args []types.ArgumentAction) {
 	if !onlyCreate {
-		bt.Queue(`DELETE FROM app.column_argument WHERE column_id = $1`, columnId)
-	}
-	for i, a := range argsPg {
 		bt.Queue(`
-			INSERT INTO app.column_argument (column_id, content, position, attribute_id, attribute_index, value)
-			VALUES ($1,$2,$3,$4,$5,$6)
-		`, columnId, constants.DbColumnArgumentContentExpression, i, a.AttributeId, a.AttributeIndex, a.Value)
+			DELETE FROM app.column_argument
+			WHERE column_id = $1
+			AND   content   = $2
+		`, columnId, constants.DbColumnArgumentContentAction)
 	}
-	for i, b := range argsJs {
+	for i, b := range args {
 		bt.Queue(`
 			INSERT INTO app.column_argument (column_id, content, position, join_index_record_id)
 			VALUES ($1,$2,$3,$4)
 		`, columnId, constants.DbColumnArgumentContentAction, i, b.JoinIndexRecordId)
+	}
+}
+
+func setArgumentsExpression_bt(bt *pgx.Batch, columnId uuid.UUID, onlyCreate bool, args []types.DataGetArg) {
+	if !onlyCreate {
+		bt.Queue(`
+			DELETE FROM app.column_argument
+			WHERE column_id = $1
+			AND   content   = $2
+		`, columnId, constants.DbColumnArgumentContentExpression)
+	}
+	for i, a := range args {
+		bt.Queue(`
+			INSERT INTO app.column_argument (column_id, content, position, attribute_id, attribute_index, value)
+			VALUES ($1,$2,$3,$4,$5,$6)
+		`, columnId, constants.DbColumnArgumentContentExpression, i, a.AttributeId, a.AttributeIndex, a.Value)
 	}
 }

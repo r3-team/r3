@@ -765,7 +765,6 @@
 				"limitHint": "Angefragte Ergebnisanzahl.",
 				"offsetHint": "Angefragter Ergebnisversatz - zeigt Ergebnisse an, die nach der angegebenen Anzahl kommen.",
 				"params": "Parameter",
-				"recordId": "Datensatz-ID",
 				"recordIdHintDelete": "Erforderlich. Der entsprechende Datensatz wird gelöscht.",
 				"recordIdHintGet": "Optional. Wenn definiert, wird nur der einzelne Datensatz geliefert.",
 				"request": "Anfragebeispiel (Body)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*Sammlung wird nur beeinflusst, wenn sie als Filterkriterium in der Datenabfrage genutzt wird.",
 			"collectionIdDef": "Standardwert(e) aus Sammlung",
 			"collectionTitle": "Sammlung filtern",
+			"columnArgsFunctionHint": [
+				"Wenn eine Funktion genutzt wird, können Argumente Daten dafür bereitstellen.",
+				"Wenn Argumente genutzt werden, muss die empfangende Funktion die gleichen Argumente in der gleichen Reihenfolge definieren.",
+				"Verfügbare Argumenttypen:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Datensatz-ID: Die ID (Integer) des geladenen Datensatzes für die aktuelle Zeile; falls der gewählte Relationsindex keinen Datensatz hat, ist die ID ein NULL-Wert. Attributwerte sind nicht verfügbar, da die Funktion im Frontend ausgeführt wird. Um Attributwerte für den Datensatz zu holen, kann eine Backendfunktion genutzt werden."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attributwerte: Werte von Attributen der aktuellen Zeile. Alle verfügbaren Attribute der verbundenen Relationen können gewählt werden. Attribute können auch genutzt werden, wenn diese in keiner Spalte angezeigt werden.",
+				"Fester Textwert: Ein einfacher Text. Kann nützlich sein, um die Ausführung in Mehrzweckfunktionen zu steuern."
+			],
 			"columnBatch": "Spaltenstapel (Spalten hier ablegen um zu erweitern)",
 			"columnBatchDir": "Spaltenausrichtung (links-rechts, hoch-runter)",
 			"columnBatchOff": "Spalte vom Stapel entfernen",
@@ -2869,6 +2880,7 @@
 		"record": "Datensatz",
 		"recordCount": "Datensatzanzahl",
 		"recordCreate": "Neuen Datensatz anlegen",
+		"recordId": "Datensatz-ID",
 		"recordLoad": "Datensatzzugriff",
 		"recordOpen": "Datensatz öffnen",
 		"recordRemove": "Datensatz entfernen",

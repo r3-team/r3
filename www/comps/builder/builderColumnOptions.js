@@ -241,24 +241,34 @@ export default {
 				<tr>
 					<td>{{ capGen.functionFrontend }}</td>
 					<td>
-						<div class="row gap">
-							<my-builder-js-function-input
-								@update:modelValue="set('jsFunctionId',$event)"
-								:formId
-								:module
-								:modelValue="column.jsFunctionId"
-								:readonly
-							/>
-							<my-button image="add.png"
-								v-if="column.jsFunctionId === null"
-								@trigger="$emit('createNew','jsFunction',{formId})"
-								:active="!readonly"
-								:captionTitle="capGen.button.new"
-							/>
-							<my-button image="open.png"
+						<div class="column gap">
+							<div class="row gap">
+								<my-builder-js-function-input
+									@update:modelValue="set('jsFunctionId',$event)"
+									:formId
+									:module
+									:modelValue="column.jsFunctionId"
+									:readonly
+								/>
+								<my-button image="add.png"
+									v-if="column.jsFunctionId === null"
+									@trigger="$emit('createNew','jsFunction',{formId})"
+									:active="!readonly"
+									:captionTitle="capGen.button.new"
+								/>
+								<my-button image="open.png"
+									v-if="column.jsFunctionId !== null"
+									@trigger="$router.push('/builder/js-function/'+column.jsFunctionId)"
+									:captionTitle="capGen.button.open"
+								/>
+							</div>
+							<my-builder-column-arguments-action
 								v-if="column.jsFunctionId !== null"
-								@trigger="$router.push('/builder/js-function/'+column.jsFunctionId)"
-								:captionTitle="capGen.button.open"
+								@update:modelValue="set('argumentsAction',$event)"
+								:joinsParent
+								:modelValue="column.argumentsAction"
+								:readonly
+								:title="capGen.arguments"
 							/>
 						</div>
 					</td>
@@ -284,27 +294,6 @@ export default {
 							:joinsIndexMap="joinsIndexMapField"
 							:modelValue="column.openDoc"
 							:module
-							:readonly
-						/>
-					</td>
-				</tr>
-				<tr v-if="isWithArgsAction">
-					<td>
-						<div class="column gap">
-							<span>{{ capGen.arguments }}</span>
-							<my-button image="add.png"
-								@trigger="addArgumentJs"
-								:active="!readonly"
-								:caption="capGen.button.add"
-								:naked="true"
-							/>
-						</div>
-					</td>
-					<td>
-						<my-builder-column-arguments-action
-							@update:modelValue="set('argumentsJs',$event)"
-							:joinsParent
-							:modelValue="column.argumentsJs"
 							:readonly
 						/>
 					</td>
@@ -351,59 +340,57 @@ export default {
 			<tr v-if="isFncPg">
 				<td>{{ capGen.functionBackend }}*</td>
 				<td>
-					<select
-						@input="set('pgFunctionId',$event.target.value === '' ? null : $event.target.value)"
-						:disabled="readonly"
-						:value="column.pgFunctionId === null ? '' : column.pgFunctionId"
-					>
-						<option value="">-</option>
-						<option v-for="fnc in module.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
-							{{ fnc.name }}
-						</option>
-						<optgroup
-							v-for="mod in getDependentModules(module).filter(v => v.id !== module.id && v.pgFunctions.filter(v => v.isColumnExec).length !== 0)"
-							:label="mod.name"
+					<div class="column gap">
+						<select
+							@input="set('pgFunctionId',$event.target.value === '' ? null : $event.target.value)"
+							:disabled="readonly"
+							:value="column.pgFunctionId === null ? '' : column.pgFunctionId"
 						>
-							<option v-for="fnc in mod.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
+							<option value="">-</option>
+							<option v-for="fnc in module.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
 								{{ fnc.name }}
 							</option>
-						</optgroup>
-					</select>
+							<optgroup
+								v-for="mod in getDependentModules(module).filter(v => v.id !== module.id && v.pgFunctions.filter(v => v.isColumnExec).length !== 0)"
+								:label="mod.name"
+							>
+								<option v-for="fnc in mod.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
+									{{ fnc.name }}
+								</option>
+							</optgroup>
+						</select>
+						<my-builder-column-arguments-expression
+							v-if="column.pgFunctionId !== null"
+							@update:modelValue="set('arguments',$event)"
+							:isFunction="true"
+							:joinsParent
+							:modelValue="column.arguments"
+							:readonly
+							:title="capGen.arguments"
+						/>
+					</div>
 				</td>
 			</tr>
 			<tr v-if="isFncScalar">
 				<td>{{ capGen.mode }}</td>
 				<td>
-					<select
-						@change="set('scalar',$event.target.value)"
-						:disabled="readonly"
-						:value="column.scalar"
-					>
-						<option value="CONCAT">{{ capGen.scalarFunction.CONCAT }}</option>
-						<option value="COALESCE">{{ capGen.scalarFunction.COALESCE }}</option>
-					</select>
-				</td>
-			</tr>
-			<tr v-if="isWithArgsExpression">
-				<td>
 					<div class="column gap">
-						<span v-if="isFncScalar">{{ capGen.values }}</span>
-						<span v-if="isFncPg">{{ capGen.arguments }}</span>
-						<my-button image="add.png"
-							@trigger="addArgument"
-							:active="!readonly"
-							:caption="capGen.button.add"
-							:naked="true"
+						<select
+							@change="set('scalar',$event.target.value)"
+							:disabled="readonly"
+							:value="column.scalar"
+						>
+							<option value="CONCAT">{{ capGen.scalarFunction.CONCAT }}</option>
+							<option value="COALESCE">{{ capGen.scalarFunction.COALESCE }}</option>
+						</select>
+						<my-builder-column-arguments-expression
+							@update:modelValue="set('arguments',$event)"
+							:joinsParent
+							:modelValue="column.arguments"
+							:readonly
+							:title="capGen.values"
 						/>
 					</div>
-				</td>
-				<td>
-					<my-builder-column-arguments-expression
-						@update:modelValue="set('arguments',$event)"
-						:joinsParent
-						:modelValue="column.arguments"
-						:readonly
-					/>
 				</td>
 			</tr>
 			<tr>
@@ -455,7 +442,7 @@ export default {
 		onlyData: { type: Boolean, required: true }, // no display/formatting options
 		readonly: { type: Boolean, required: true }
 	},
-	emits: ['close', 'set'],
+	emits: ['close', 'createNew', 'set'],
 	computed: {
 		actionPossible: s => s.allowActions && !s.isBoolean && !s.isDrawing && !s.isFiles,
 		attribute: s => s.attributeIdMap[s.column.attributeId] ?? false,
@@ -527,8 +514,6 @@ export default {
 		isTextarea: s => s.isStringAttribute && s.attribute.contentUse === 'textarea',
 		isTime: s => s.isInteger && s.attribute.contentUse === 'time',
 		isUuid: s => s.attribute !== false && s.isAttributeUuid(s.attribute.content),
-		isWithArgsAction: s => s.isFncAction,
-		isWithArgsExpression: s => s.isFncScalar || s.isFncPg,
 
 		// stores
 		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
@@ -551,16 +536,6 @@ export default {
 		isAttributeUuid,
 
 		// actions
-		addArgument() {
-			const v = JSON.parse(JSON.stringify(this.column.arguments));
-			v.push({ attributeIndex: 0, attributeId: null, value: null });
-			this.$emit('set', 'arguments', v);
-		},
-		addArgumentJs() {
-			const v = JSON.parse(JSON.stringify(this.column.argumentsJs));
-			v.push({ joinIndexRecordId: 0, });
-			this.$emit('set', 'argumentsJs', v);
-		},
 		set(name, val) {
 			if (val === '') val = null;
 			this.$emit('set', name, val);

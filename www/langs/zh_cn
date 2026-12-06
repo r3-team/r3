@@ -765,7 +765,6 @@
 				"limitHint": "请求结果计数。",
 				"offsetHint": "请求结果偏移 - 显示在指定计数之后的结果。",
 				"params": "参数",
-				"recordId": "记录ID",
 				"recordIdHintDelete": "必需。相应的记录将被删除。",
 				"recordIdHintGet": "可选。如果使用，仅返回单个记录。",
 				"request": "请求示例（正文）",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*仅当在数据查询中选定为筛选条件时，才会影响集合。",
 			"collectionIdDef": "来自集合的默认值",
 			"collectionTitle": "筛选集合",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "列批处理（拖放列以展开）",
 			"columnBatchDir": "列对齐方式（左右，上下）",
 			"columnBatchOff": "从批处理中移除列",
@@ -2869,6 +2880,7 @@
 		"record": "记录",
 		"recordCount": "Record count",
 		"recordCreate": "创建新记录",
+		"recordId": "记录ID",
 		"recordLoad": "Record load",
 		"recordOpen": "打开记录",
 		"recordRemove": "移除记录",

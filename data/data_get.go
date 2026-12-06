@@ -906,12 +906,12 @@ func getQueryLineOrderBy(data types.DataGet, nestingLevel int) (string, error) {
 func getArgumentCodes(args []types.DataGetArg, queryArgs *[]any, nestingLevel int) (string, error) {
 	parts := make([]string, 0)
 	for _, arg := range args {
-		if arg.AttributeId.Valid {
+		if arg.AttributeId.Valid && arg.AttributeIndex.Valid {
 			atrName, err := cache.GetAttributeDbName(arg.AttributeId.Bytes)
 			if err != nil {
 				return "", err
 			}
-			parts = append(parts, data_sql.GetAttributeCode(data_sql.GetRelationCode(arg.AttributeIndex, nestingLevel), atrName))
+			parts = append(parts, data_sql.GetAttributeCode(data_sql.GetRelationCode(int(arg.AttributeIndex.Int32), nestingLevel), atrName))
 		} else {
 			*queryArgs = append(*queryArgs, arg.Value)
 			parts = append(parts, fmt.Sprintf("$%d::TEXT", len(*queryArgs)))

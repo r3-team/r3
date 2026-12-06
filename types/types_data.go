@@ -56,7 +56,7 @@ type DataGetJoin struct {
 type DataGetArg struct {
 	// argument from attribute
 	AttributeId    pgtype.UUID `json:"attributeId"`    // ID of attribute to use as argument
-	AttributeIndex int         `json:"attributeIndex"` // attribute relation index
+	AttributeIndex pgtype.Int4 `json:"attributeIndex"` // attribute relation index
 
 	// argument as fixed text value
 	Value pgtype.Text `json:"value"`

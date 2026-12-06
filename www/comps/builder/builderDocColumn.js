@@ -124,54 +124,51 @@ export default {
 					<tr v-if="isFncPg">
 						<td>{{ capGen.functionBackend }}*</td>
 						<td>
-							<select
-								@input="column.pgFunctionId = $event.target.value === '' ? null : $event.target.value"
-								:disabled="readonly"
-								:value="column.pgFunctionId === null ? '' : column.pgFunctionId"
-							>
-								<option value="">-</option>
-								<option v-for="fnc in module.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
-									{{ fnc.name }}
-								</option>
-								<optgroup
-									v-for="mod in getDependentModules(module).filter(v => v.id !== module.id && v.pgFunctions.filter(v => v.isColumnExec).length !== 0)"
-									:label="mod.name"
+							<div class="column gap">
+								<select
+									@input="column.pgFunctionId = $event.target.value === '' ? null : $event.target.value"
+									:disabled="readonly"
+									:value="column.pgFunctionId === null ? '' : column.pgFunctionId"
 								>
-									<option v-for="fnc in mod.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
+									<option value="">-</option>
+									<option v-for="fnc in module.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
 										{{ fnc.name }}
 									</option>
-								</optgroup>
-							</select>
+									<optgroup
+										v-for="mod in getDependentModules(module).filter(v => v.id !== module.id && v.pgFunctions.filter(v => v.isColumnExec).length !== 0)"
+										:label="mod.name"
+									>
+										<option v-for="fnc in mod.pgFunctions.filter(v => v.isColumnExec)" :value="fnc.id">
+											{{ fnc.name }}
+										</option>
+									</optgroup>
+								</select>
+								<my-builder-column-arguments-expression
+									v-if="column.pgFunctionId !== null"
+									v-model="column.arguments"
+									:isFunction="true"
+									:joinsParent
+									:readonly
+									:title="capGen.arguments"
+								/>
+							</div>
 						</td>
 					</tr>
 					<tr v-if="isFncScalar">
 						<td>{{ capGen.mode }}</td>
 						<td>
-							<select v-model="column.scalar" :disabled="readonly">
-								<option value="CONCAT">{{ capGen.scalarFunction.CONCAT }}</option>
-								<option value="COALESCE">{{ capGen.scalarFunction.COALESCE }}</option>
-							</select>
-						</td>
-					</tr>
-					<tr v-if="isWithArgs">
-						<td>
 							<div class="column gap">
-								<span v-if="isFncScalar">{{ capGen.values }}</span>
-								<span v-if="isFncPg">{{ capGen.arguments }}</span>
-								<my-button image="add.png"
-									@trigger="addArgument"
-									:active="!readonly"
-									:caption="capGen.button.add"
-									:naked="true"
+								<select v-model="column.scalar" :disabled="readonly">
+									<option value="CONCAT">{{ capGen.scalarFunction.CONCAT }}</option>
+									<option value="COALESCE">{{ capGen.scalarFunction.COALESCE }}</option>
+								</select>
+								<my-builder-column-arguments-expression
+									v-model="column.arguments"
+									:joinsParent
+									:readonly
+									:title="capGen.values"
 								/>
 							</div>
-						</td>
-						<td>
-							<my-builder-column-arguments-expression
-								v-model="column.arguments"
-								:joinsParent
-								:readonly
-							/>
 						</td>
 					</tr>
 					<tr>
@@ -280,7 +277,6 @@ export default {
 		icon: s => s.getColumnIcon(s.column),
 		isFncPg: s => s.column.content === 'fnc_pg',
 		isFncScalar: s => s.column.content === 'fnc_scalar',
-		isWithArgs: s => s.isFncScalar || s.isFncPg,
 		isWithQuery: s => s.column.content === 'query',
 		indexAttributeIds: s => s.isWithQuery ? s.getIndexAttributeIdsByJoins(s.query.joins, [], []) : [],
 		module: s => s.moduleIdMap[s.moduleId],

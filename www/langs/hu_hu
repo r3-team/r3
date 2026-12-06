@@ -765,7 +765,6 @@
 				"limitHint": "Kért eredmények száma.",
 				"offsetHint": "Kért eredmények eltolása - megjeleníti azokat az eredményeket, amelyek a megadott szám után jönnek.",
 				"params": "Paraméterek",
-				"recordId": "Rekord-ID",
 				"recordIdHintDelete": "Szükséges. A megfelelő rekordot törli.",
 				"recordIdHintGet": "Opcionális. Ha meghatározott, csak az egyetlen rekordot adja vissza.",
 				"request": "Kérés példa (Törzs)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*A gyűjtemény csak akkor érintkezik, ha szűrőként van használva az adatlekérdezésben.",
 			"collectionIdDef": "Alapértelmezett Érték(ek) a Gyűjteményből",
 			"collectionTitle": "Gyűjtemény Szűrése",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "Oszlop Csomagolás (Helyezd az oszlopokat ide a kiterjesztéshez)",
 			"columnBatchDir": "Oszlopos Rendezés (balról-jobbra, fentről-lefelé)",
 			"columnBatchOff": "Oszlop Távolítása a Csomagból",
@@ -2869,6 +2880,7 @@
 		"record": "Rekord",
 		"recordCount": "Record count",
 		"recordCreate": "Új adatsor létrehozása",
+		"recordId": "Rekord-ID",
 		"recordLoad": "Record load",
 		"recordOpen": "Adatsor megnyitása",
 		"recordRemove": "Adatsor eltávolítása",

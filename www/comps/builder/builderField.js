@@ -325,6 +325,7 @@ export default {
 			<template v-if="columnShow !== false">
 				<my-builder-column-options
 					@close="columnIdShow = null"
+					@createNew="(...args) => $emit('createNew',...args)"
 					@set="(...args) => columnPropertySet(args[0],args[1])"
 					:allowActions="true"
 					:builderLanguage

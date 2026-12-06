@@ -4,6 +4,19 @@ import { getCaptionByIndexAttributeId } from '../shared/query.js';
 export default {
 	name: 'my-builder-column-arguments-expression',
 	template: `<div class="column gap">
+		<div class="class row space-between">
+			<my-button image="add.png"
+				@trigger="add"
+				:active="!readonly"
+				:caption="title"
+				:captionTitle="capGen.button.add"
+				:naked="true"
+			/>
+			<my-button image="question.png"
+				v-if="isFunction"
+				@trigger="showHelp"
+			/>
+		</div>
 		<div class="class row gap" v-for="(a,i) in modelValue">
 
 			<my-label :caption="'#' + String(i)" />
@@ -33,15 +46,18 @@ export default {
 		</div>
 	</div>`,
 	props: {
+		isFunction: { type: Boolean, required: false, default: false },
 		joinsParent: { type: Array, required: true }, // joins of the parent (field) containing the column
 		modelValue: { type: Array, required: true },
-		readonly: { type: Boolean, required: true }
+		readonly: { type: Boolean, required: true },
+		title: { type: String, required: true }
 	},
 	emits: ['update:modelValue'],
 	computed: {
 		indexAttributeIds: s => s.getIndexAttributeIdsByJoins(s.joinsParent, [], ['files']),
 
 		// stores
+		capApp: s => s.$store.getters.captions.builder.form,
 		capGen: s => s.$store.getters.captions.generic
 	},
 	methods: {
@@ -50,6 +66,11 @@ export default {
 		getIndexAttributeIdsByJoins,
 
 		// actions
+		add() {
+			const v = JSON.parse(JSON.stringify(this.modelValue));
+			v.push({ attributeIndex: 0, attributeId: null, value: null });
+			this.$emit('update:modelValue', v);
+		},
 		del(pos) {
 			const v = JSON.parse(JSON.stringify(this.modelValue));
 			v.splice(pos, 1);
@@ -71,6 +92,11 @@ export default {
 			const v = JSON.parse(JSON.stringify(this.modelValue));
 			v[pos].value = input === '' ? null : input;
 			this.$emit('update:modelValue', v);
+		},
+		showHelp() {
+			const list = `<ul><li>${this.capApp.columnArgsFunctionHintExpression.join('</li><li>')}</li></ul>`;
+			const msg = `<p>${this.capApp.columnArgsFunctionHint.join('</p><p>')}</p>${list}`;
+			this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.contextHelp });
 		}
 	}
 };

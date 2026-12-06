@@ -765,7 +765,6 @@
 				"limitHint": "عدد النتائج المطلوبة",
 				"offsetHint": "إزاحة النتيجة المطلوبة - تعرض النتائج التي تأتي بعد العدد المحدد.",
 				"params": "حدود",
-				"recordId": "معرف السجل",
 				"recordIdHintDelete": "مطلوب. ",
 				"recordIdHintGet": "خياري. ",
 				"request": "طلب مثال (نص)",
@@ -1047,6 +1046,18 @@
 			"collectionHint": "*تتأثر المجموعة فقط إذا تم تحديدها كمعايير تصفية في استعلام البيانات.",
 			"collectionIdDef": "القيمة (القيم) الافتراضية من المجموعة",
 			"collectionTitle": "جمع التصفية",
+			"columnArgsFunctionHint": [
+				"When a function is used, arguments can provide inputs for it.",
+				"When using arguments, the receiving function must define the same arguments in the same order.",
+				"Available argument types:"
+			],
+			"columnArgsFunctionHintAction": [
+				"Record ID: The ID (integer) of the record loaded for the current row; if the chosen relation index has no record, the ID value will be NULL. Attribute values are not available as the function is executed in the frontend. To get attribute values for the record, a backend function can be used for data retrieval."
+			],
+			"columnArgsFunctionHintExpression": [
+				"Attribut values: Values from attributes of the current row. Any available attribute can be chosen, following joined relations. Attributes can be used even if they are not displayed in any column.",
+				"Fixed text value: A simple text, can be useful to control execution in multi-purpose functions."
+			],
 			"columnBatch": "مجموعة الأعمدة (اسحب الأعمدة وأفلتها للتوسيع)",
 			"columnBatchDir": "محاذاة العمود (من اليسار إلى اليمين، من أعلى إلى أسفل)",
 			"columnBatchOff": "إزالة العمود من الدفعة",
@@ -2869,6 +2880,7 @@
 		"record": "سِجِلّ",
 		"recordCount": "Record count",
 		"recordCreate": "إنشاء سجل جديد",
+		"recordId": "معرف السجل",
 		"recordLoad": "Record load",
 		"recordOpen": "سجل مفتوح",
 		"recordRemove": "إزالة السجل",

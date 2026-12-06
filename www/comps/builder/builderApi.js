@@ -58,7 +58,7 @@ const MyBuilderApiPreview = {
 				</td>
 			</tr>
 			<tr v-if="isGet || isDelete">
-				<td>{{ capApp.recordId }}</td>
+				<td>{{ capGen.recordId }}</td>
 				<td><input v-model.number="recordId" /></td>
 				<td>{{ isGet ? capApp.recordIdHintGet : capApp.recordIdHintDelete }}</td>
 			</tr>
