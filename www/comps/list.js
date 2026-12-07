@@ -760,12 +760,20 @@ export default {
 		filtersQuickColumns: s => {
 			const out = [];
 			for (const c of s.columns) {
-				if (c.content !== 'attribute')
+				if (c.aggregator !== null && c.aggregator !== 'record')
 					continue;
 
-				const a = s.attributeIdMap[c.attributeId];
-				if (s.isAttributeTextSearchable(a.content, a.contentUse) && (c.aggregator === null || c.aggregator === 'record'))
-					out.push(c);
+				switch (c.content) {
+					case 'fnc_pg': out.push(c); break;
+					case 'fnc_scalar': out.push(c); break;
+					case 'attribute':
+						{
+							const a = s.attributeIdMap[c.attributeId];
+							if (s.isAttributeTextSearchable(a.content, a.contentUse))
+								out.push(c);
+						}
+						break;
+				}
 			}
 			return out;
 		},
@@ -774,12 +782,19 @@ export default {
 
 			const out = [];
 			for (const c of s.filtersQuickColumns) {
+				let side0 = null;
+				switch (c.content) {
+					case 'attribute': side0 = { attributeId: c.attributeId, attributeIndex: c.index }; break;
+					case 'fnc_pg': side0 = { arguments: c.arguments, pgFunctionId: c.pgFunctionId }; break;
+					case 'fnc_scalar': side0 = { arguments: c.arguments, scalar: c.scalar }; break;
+					default: continue;
+				}
 				out.push({
 					connector: out.length === 0 ? 'AND' : 'OR',
 					index: 0,
 					operator: 'ILIKE',
-					side0: { attributeId: c.attributeId, attributeIndex: c.index, brackets: 0 },
-					side1: { brackets: 0, value: s.filtersQuick }
+					side0: side0,
+					side1: { value: s.filtersQuick }
 				});
 			}
 			return s.getFiltersEncapsulated(out);
