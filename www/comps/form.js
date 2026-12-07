@@ -564,6 +564,7 @@ export default {
 			return {
 				block_inputs: (v) => s.blockInputs = v,
 				call_frontend: (id, ...args) => s.jsFunctionRun(id, args, s.exposedFunctions),
+				get_form_is_fullpage: () => !s.isPopUp,
 				get_record_id: (relationIndex) => {
 					// bulk forms do not retrieve record values, only base record IDs are available
 					if (s.isBulkUpdate && relationIndex === 0)

@@ -1255,6 +1255,7 @@
 				"form_show_message": "app.form_show_message({ARGS}) => UNDEFINED<br /><br />Form başlığını geçici olarak özel bir mesajla değiştirir. İkinci argüman, mesajın ne kadar süreyle gösterileceğini milisaniye cinsinden tanımlar (varsayılan olarak 3000).",
 				"get_e2ee_data_key": "app.get_e2ee_data_key({ARGS}) => STRING<br /><br />Decrypts, geçerli kullanıcının özel anahtarıyla birlikte veri anahtarı sağladı.",
 				"get_e2ee_data_value": "app.get_e2ee_data_value({ARGS}) => STRING<br /><br />Sağlanan veri anahtarıyla veri değerinin şifresini çözer.",
+				"get_form_is_fullpage": "app.get_form_is_fullpage() => BOOLEAN<br /><br />Returns whether the currently open form is fullpage (true) or was opened as pop-up or inline (false).",
 				"get_language_code": "app.get_language_code() => STRING<br /><br />Geçerli kullanıcının 5 harfli dil kodunu ('en_us', ...) döndürür.",
 				"get_preset_record_id": "app.get_preset_record_id({ARGS}) => NUMBER<br /><br />Verilen ön ayarla ilişkili kaydın kimliğini döndürür.",
 				"get_record_id": "app.get_record_id({ARGS}) => NUMBER|ARRAY<br /><br />Belirtilen ilişki indeksi için açık formun kayıt kimliğini döndürür (0 varsayılandır).<br /><br />Form toplu düzenleme modunda kullanılırsa, yalnızca ilişki indeksi 0'ın kayıt kimlikleri kullanılabilir - bu durumda, kullanılan tüm kayıt kimlikleri için bir dizi döndürülür.",

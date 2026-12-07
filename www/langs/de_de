@@ -1255,6 +1255,7 @@
 				"form_show_message": "app.form_show_message({ARGS}) => UNDEFINED<br /><br />Ersetzt den Formtitel für eine kurze Zeit mit einer definierten Meldung. Das 2. Argument legt fest, in Millisekunden, wie lange die Meldung angezeigt wird.",
 				"get_e2ee_data_key": "app.get_e2ee_data_key({ARGS}) => STRING<br /><br />Entschlüsselt den beigefügten Datenschlüssel mit dem privaten Schlüssel des aktuellen Benutzers.",
 				"get_e2ee_data_value": "app.get_e2ee_data_value({ARGS}) => STRING<br /><br />Entschlüsselt einen Datenwert mit dem beigefügten Datenschlüssel.",
+				"get_form_is_fullpage": "app.get_form_is_fullpage() => BOOLEAN<br /><br />Liefert, ob das aktuell offene Formular als volle Seite (true) oder als Pop-Up bzw. in einem Feld geöffnet worden ist (false).",
 				"get_language_code": "app.get_language_code() => STRING<br /><br />Liefert den 5-stelligen Sprach-Code ('en_us', ...) des aktuellen Benutzers.",
 				"get_preset_record_id": "app.get_preset_record_id({ARGS}) => NUMBER<br /><br />Liefert die ID des vordefinierten Datensatzes.",
 				"get_record_id": "app.get_record_id({ARGS}) => NUMBER|ARRAY<br /><br />Liefert die Datensatz-ID des offenen Formulars für den ausgewählten Relationsindex (0 ist der Standard).<br /><br />Wenn Formular zur Massenbearbeitung genutzt wird, sind nur Datensatz-IDs vom Relationsindex 0 verfügbar - in diesem Fall wird ein Array aller genutzten Datensatz-IDs zurückgegeben.",

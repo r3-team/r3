@@ -134,6 +134,7 @@ const exposedFunctionsGlobal = {
 	get_field_file_links: errFnc,
 	get_field_value: errFnc,
 	get_field_value_changed: errFnc,
+	get_form_is_fullpage: errFnc,
 	get_record_id: errFnc,
 	record_delete: errFnc,
 	record_new: errFnc,

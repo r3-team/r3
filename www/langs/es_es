@@ -1255,6 +1255,7 @@
 				"form_show_message": "app.form_show_message({ARGS}) => UNDEFINED<br /><br />Reemplaza temporalmente el título del formulario con un mensaje personalizado. El segundo argumento define en milisegundos cuánto tiempo se muestra el mensaje (3000 por defecto).",
 				"get_e2ee_data_key": "app.get_e2ee_data_key({ARGS}) => STRING<br /><br />Descifra la clave de datos proporcionada con la clave privada del usuario actual.",
 				"get_e2ee_data_value": "app.get_e2ee_data_value({ARGS}) => STRING<br /><br />Descifra el valor de los datos con la clave de datos proporcionada.",
+				"get_form_is_fullpage": "app.get_form_is_fullpage() => BOOLEAN<br /><br />Returns whether the currently open form is fullpage (true) or was opened as pop-up or inline (false).",
 				"get_language_code": "app.get_language_code() => STRING<br /><br />Devuelve el código de idioma de 5 letras ('en_us', ...) del usuario actual.",
 				"get_preset_record_id": "app.get_preset_record_id({ARGS}) => NUMBER<br /><br />Devuelve el ID del registro que está asociado con el preajuste dado.",
 				"get_record_id": "app.get_record_id({ARGS}) => NUMBER|ARRAY<br /><br />Devuelve el ID del registro del formulario abierto para el índice de relación especificado (0 es el predeterminado).<br /><br />Si el formulario se usa en modo de edición masiva, solo están disponibles los IDs de registro del índice de relación 0; en este caso, se devuelve una matriz con todos los IDs de registro utilizados.",
