@@ -274,7 +274,7 @@ func prepareQuery(data types.DataGet, indexRelationIds map[int]uuid.UUID, queryA
 				attributeIdsReadAccess = append(attributeIdsReadAccess, expr.AttributeId.Bytes)
 			}
 		}
-		if !authorizedAttributes(loginId, attributeIdsReadAccess, constants.AccessRead) {
+		if !AuthorizedAttributes(loginId, attributeIdsReadAccess, constants.AccessRead) {
 			return "", errors.New(handler.ErrUnauthorized)
 		}
 	}
