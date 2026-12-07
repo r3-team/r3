@@ -728,8 +728,8 @@ function getReferencesPgFunction(mod, fncId, lookups) {
 		if (
 			d.pages.some(v =>
 				isInDocField(v.fieldFlow) ||
-				(v.header.active && isInDocField(v.header.fieldGrid)) ||
-				(v.footer.active && isInDocField(v.footer.fieldGrid))
+				(v.header.active && v.header.fieldGrid !== null && isInDocField(v.header.fieldGrid)) ||
+				(v.footer.active && v.footer.fieldGrid !== null && isInDocField(v.footer.fieldGrid))
 			)
 		) {
 			lookups.docIds.push(d.id);
