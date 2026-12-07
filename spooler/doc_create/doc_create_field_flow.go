@@ -26,21 +26,37 @@ func addFieldFlow(ctx context.Context, doc *doc, loginId, recordIdDoc int64, f t
 	sizeXChildren := f.SizeX - bSizeX - pSizeX
 	isHorizontal := f.Direction == "row"
 
+	// flow gap logic
+	// if used, gaps are added in between visible flow children
+	//  (ie. not before first, not after last, skipped if child not displayed)
+	var gapAnyFieldDisplayed bool = false
+
 	pageNoStart := doc.p.PageNo()
-	var err error
-	var gapAdd float64 = 0.0
 	for _, fieldIfChild := range f.Fields {
 
-		if isHorizontal {
-			posXChildren += gapAdd
+		fieldChildVisible, err := getFieldIsVisible(doc, fieldIfChild)
+		if err != nil {
+			return err
+		}
+		if !fieldChildVisible {
+			continue
+		}
+
+		if gapAnyFieldDisplayed {
+			if isHorizontal {
+				posXChildren += f.Gap
+			} else {
+				posYChildren += f.Gap
+			}
 		} else {
-			posYChildren += gapAdd
+			// skip gap for first displayed child
+			gapAnyFieldDisplayed = true
 		}
 
 		// set here as hidden fields do not update XY
 		doc.p.SetXY(posXChildren, posYChildren)
 
-		if err = addField(ctx, doc, loginId, recordIdDoc, posXChildren, posYChildren, sizeXChildren,
+		if err := addField(ctx, doc, loginId, recordIdDoc, posXChildren, posYChildren, sizeXChildren,
 			sizeYPageUsable, isHorizontal, false, false, parentIsHeaderFooter, font, fieldIfChild); err != nil {
 
 			return err
@@ -50,7 +66,6 @@ func addFieldFlow(ctx context.Context, doc *doc, loginId, recordIdDoc int64, f t
 		} else {
 			posYChildren = doc.p.GetY()
 		}
-		gapAdd = f.Gap
 	}
 
 	// figure out new state after all children were placed
