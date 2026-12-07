@@ -11,6 +11,7 @@ import (
 	"r3/data"
 	"r3/handler"
 	"r3/login/login_auth"
+	"strings"
 	"time"
 )
 
@@ -74,11 +75,32 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// get content type by extension if possible
-	// if content type is not set, http.ServeFile will guess one
+	// only types that cannot execute script in the app origin are served inline
+	// everything else (HTML, SVG, XML, unknown) is forced to download
 	ctype := mime.TypeByExtension(filepath.Ext(path.Base(r.URL.Path)))
-	if ctype != "" {
-		w.Header().Set("Content-Type", ctype)
+	if !isInlineSafe(ctype) {
+		ctype = "application/octet-stream"
+		w.Header().Set("Content-Disposition", "attachment")
 	}
+	w.Header().Set("Content-Type", ctype)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	http.ServeFile(w, r, data.GetFilePathVersion(fileId, version))
+}
+
+func isInlineSafe(ctype string) bool {
+	mediaType, _, err := mime.ParseMediaType(ctype)
+	if err != nil {
+		return false
+	}
+	switch {
+	case mediaType == "image/svg+xml":
+		return false
+	case strings.HasPrefix(mediaType, "image/"),
+		strings.HasPrefix(mediaType, "audio/"),
+		strings.HasPrefix(mediaType, "video/"),
+		mediaType == "application/pdf",
+		mediaType == "text/plain":
+		return true
+	}
+	return false
 }
