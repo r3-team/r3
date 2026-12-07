@@ -382,7 +382,9 @@ export default {
 				<my-input-uuid
 					v-if="isUuid"
 					v-model="value"
+					@copyToClipboard="copyToClipboard"
 					@showHelp="showHelp"
+					:isClipboard
 					:isWithHelp
 					:readonly="isReadonly"
 				/>
@@ -410,12 +412,14 @@ export default {
 				<!-- regconfig input -->
 				<my-input-select
 					v-if="isRegconfig"
+					@copyToClipboard="copyToClipboard"
 					@dropdown-show="dropdownSet"
 					@showHelp="showHelp"
 					@updated-text-input="regconfigInput = $event"
 					@update:selected="value = $event;regconfigInput = ''"
-					:dropdownShow="dropdownShow"
+					:dropdownShow
 					:inputTextSet="value"
+					:isClipboard
 					:isWithHelp
 					:nakedIcons="true"
 					:options="regconfigOptions"

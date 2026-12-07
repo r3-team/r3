@@ -19,6 +19,14 @@ export default {
 				:captionTitle="capGen.contextHelp"
 				:naked="true"
 			/>
+			<my-button image="copyClipboard.png"
+				v-if="isClipboard"
+				@trigger="$emit('copyToClipboard')"
+				:active="modelValue !== null"
+				:blockBubble="true"
+				:captionTitle="capGen.button.copyClipboard"
+				:naked="true"
+			/>
 			<my-button image="cancel.png"
 				@trigger="clear"
 				:active="!isEmpty && !readonly"
@@ -27,6 +35,7 @@ export default {
 		</div>
 	</div>`,
 	props: {
+		isClipboard: { type: Boolean, required: false, default: false },
 		isWithHelp: { type: Boolean, required: false, default: false },
 		modelValue: { required: true },
 		readonly: { type: Boolean, required: false, default: false }
@@ -37,7 +46,7 @@ export default {
 			val: ['', '', '', '', '']
 		};
 	},
-	emits: ['showHelp', 'update:modelValue'],
+	emits: ['copyToClipboard', 'showHelp', 'update:modelValue'],
 	computed: {
 		isEmpty: s => s.val[0] === '' && s.val[1] === '' && s.val[2] === '' && s.val[3] === '' && s.val[4] === '',
 
