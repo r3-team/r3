@@ -782,11 +782,12 @@ export default {
 
 			const out = [];
 			for (const c of s.filtersQuickColumns) {
+				// set brackets to 0 value - they are required for filter encapsulation
 				let side0 = null;
 				switch (c.content) {
-					case 'attribute': side0 = { attributeId: c.attributeId, attributeIndex: c.index }; break;
-					case 'fnc_pg': side0 = { arguments: c.arguments, pgFunctionId: c.pgFunctionId }; break;
-					case 'fnc_scalar': side0 = { arguments: c.arguments, scalar: c.scalar }; break;
+					case 'attribute': side0 = { attributeId: c.attributeId, attributeIndex: c.index, brackets: 0 }; break;
+					case 'fnc_pg': side0 = { arguments: c.arguments, pgFunctionId: c.pgFunctionId, brackets: 0 }; break;
+					case 'fnc_scalar': side0 = { arguments: c.arguments, scalar: c.scalar, brackets: 0 }; break;
 					default: continue;
 				}
 				out.push({
@@ -794,7 +795,7 @@ export default {
 					index: 0,
 					operator: 'ILIKE',
 					side0: side0,
-					side1: { value: s.filtersQuick }
+					side1: { value: s.filtersQuick, brackets: 0 }
 				});
 			}
 			return s.getFiltersEncapsulated(out);
