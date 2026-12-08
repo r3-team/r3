@@ -127,10 +127,14 @@ type Column struct {
 	Wrap          bool `json:"wrap"`
 }
 type ColumnAction struct {
-	Arguments    []ArgumentAction `json:"arguments"`    // arguments provided to JS function to execute
-	JsFunctionId pgtype.UUID      `json:"jsFunctionId"` // JS function to execute
-	OpenDoc      OpenDoc          `json:"openDoc"`      // document to open
-	OpenForm     OpenForm         `json:"openForm"`     // form to open
+	// actions to execute
+	JsFunctionId pgtype.UUID `json:"jsFunctionId"` // JS function to execute
+	OpenDoc      OpenDoc     `json:"openDoc"`      // document to open
+	OpenForm     OpenForm    `json:"openForm"`     // form to open
+
+	// options
+	Arguments []ArgumentAction `json:"arguments"` // arguments provided to JS function to execute
+	IconId    pgtype.UUID      `json:"iconId"`    // icon for action button to show
 }
 type Deletion struct {
 	Id     uuid.UUID `json:"id"`

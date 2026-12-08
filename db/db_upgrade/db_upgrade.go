@@ -254,12 +254,22 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 
 			-- JS functions in column actions
 			ALTER TABLE app.column ADD COLUMN js_function_id_call UUID;
-			ALTER TABLE app.column ADD CONSTRAINT js_function_id_call_fkey FOREIGN KEY (js_function_id_call)
+			ALTER TABLE app.column ADD CONSTRAINT column_js_function_id_call_fkey FOREIGN KEY (js_function_id_call)
 				REFERENCES app.js_function (id) MATCH SIMPLE
 				ON UPDATE NO ACTION
 				ON DELETE NO ACTION
 				DEFERRABLE INITIALLY DEFERRED;
 			CREATE INDEX IF NOT EXISTS fki_column_js_function_id_call_fkey ON app.column USING btree (js_function_id_call ASC NULLS LAST);
+
+			ALTER TABLE app.column ADD COLUMN icon_id UUID;
+			ALTER TABLE app.column ADD CONSTRAINT column_icon_id_fkey FOREIGN KEY (icon_id)
+				REFERENCES app.icon (id) MATCH SIMPLE
+				ON UPDATE NO ACTION
+				ON DELETE NO ACTION
+				DEFERRABLE INITIALLY DEFERRED;
+			CREATE INDEX IF NOT EXISTS fki_column_icon_fkey ON app.column USING btree (icon_id ASC NULLS LAST);
+
+			ALTER TABLE app.column RENAME CONSTRAINT pg_function_id_call_fkey TO column_pg_function_id_call_fkey;
 
 			CREATE TYPE app.column_argument_content AS ENUM ('action','expression');
 			ALTER TABLE app.column_argument ADD   COLUMN content TEXT NOT NULL DEFAULT 'expression';

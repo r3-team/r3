@@ -49,6 +49,9 @@ export function getColumnsProcessed(columns, columnIdsByUser, joinsIndexMap, glo
 			wrap: c.styles.includes('wrap')
 		};
 
+		// column actions
+		c.iconIdAction = c.action !== null ? c.action.iconId : null;
+
 		// value presentation overwrites for PG functions based on return type
 		c.value = {
 			content: null,

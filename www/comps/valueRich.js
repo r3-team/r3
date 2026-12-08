@@ -45,12 +45,13 @@ export default {
 		</span>
 
 		<!-- action value -->
-		<my-button v-if="isAction" image="open.png"
+		<my-button v-if="isAction"
 			@trigger="$emit('trigger')"
 			@trigger-middle="$emit('triggerMiddle')"
 			:blockBubble="true"
 			:caption="stringValue"
 			:captionTitle="stringValueFull"
+			:imageBase64="iconIdAction !== null ? srcBase64Icon(iconIdAction) : 'images/open.png'"
 		/>
 
 		<!-- boolean value -->
@@ -115,6 +116,7 @@ export default {
 		boolAtrIcon: { type: Boolean, required: false, default: false }, // show attribute icon if boolean is true
 		clipboard: { type: Boolean, required: false, default: false },   // copy-to-clipboard action
 		display: { type: String, required: false, default: 'default' },  // variant (url, gallery, password, action ...)
+		iconIdAction: { type: [String, null], required: false },
 		italic: { type: Boolean, required: false, default: false },
 		length: { type: Number, required: false, default: 0 },           // max. length if string, max. entries shown if files
 		monospace: { type: Boolean, required: false, default: false },

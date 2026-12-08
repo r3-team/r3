@@ -120,6 +120,7 @@ export function getTemplateColumn(attributeId, index, content) {
 export function getTemplateColumnAction() {
 	return {
 		arguments: [],
+		iconId: null,
 		jsFunctionId: null,
 		openDoc: null,
 		openForm: null

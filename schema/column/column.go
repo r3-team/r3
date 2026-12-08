@@ -31,7 +31,7 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 	}
 
 	rows, err := tx.Query(ctx, fmt.Sprintf(`
-		SELECT id, content, js_function_id_call, pg_function_id_call, attribute_id,
+		SELECT id, content, icon_id, js_function_id_call, pg_function_id_call, attribute_id,
 			index, batch, basis, length, display, group_by, aggregator, scalar_function,
 			distincted, hidden, on_mobile, styles
 		FROM app.column
@@ -46,9 +46,9 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 	columns := make([]types.Column, 0)
 	for rows.Next() {
 		var c types.Column
-		if err := rows.Scan(&c.Id, &c.Content, &c.Action.JsFunctionId, &c.PgFunctionId, &c.AttributeId,
-			&c.Index, &c.Batch, &c.Basis, &c.Length, &c.Display, &c.GroupBy, &c.Aggregator, &c.Scalar,
-			&c.Distincted, &c.Hidden, &c.OnMobile, &c.Styles); err != nil {
+		if err := rows.Scan(&c.Id, &c.Content, &c.Action.IconId, &c.Action.JsFunctionId, &c.PgFunctionId,
+			&c.AttributeId, &c.Index, &c.Batch, &c.Basis, &c.Length, &c.Display, &c.GroupBy, &c.Aggregator,
+			&c.Scalar, &c.Distincted, &c.Hidden, &c.OnMobile, &c.Styles); err != nil {
 
 			return nil, err
 		}
@@ -135,19 +135,19 @@ func Set_bt(bt *pgx.Batch, entity types.DbSchemaApp, entityId uuid.UUID, onlyCre
 
 		bt.Queue(fmt.Sprintf(`
 			INSERT INTO app.column (
-				id, %s_id, content, js_function_id_call, pg_function_id_call, attribute_id,
+				id, %s_id, content, icon_id, js_function_id_call, pg_function_id_call, attribute_id,
 				index, position, batch, basis, length, display, group_by, aggregator, scalar_function,
 				distincted, hidden, on_mobile, styles
 			)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
 			ON CONFLICT (id)
-			DO UPDATE SET content = $3, js_function_id_call = $4, pg_function_id_call = $5, attribute_id = $6,
-				index = $7, position = $8, batch = $9, basis = $10, length = $11, display = $12, group_by = $13,
-				aggregator = $14, scalar_function = $15, distincted = $16, hidden = $17, on_mobile = $18,
-				styles = $19
-		`, entity), c.Id, entityId, c.Content, c.Action.JsFunctionId, c.PgFunctionId, c.AttributeId,
-			c.Index, position, c.Batch, c.Basis, c.Length, c.Display, c.GroupBy, c.Aggregator, c.Scalar,
-			c.Distincted, c.Hidden, c.OnMobile, c.Styles)
+			DO UPDATE SET content = $3, icon_id = $4, js_function_id_call = $5, pg_function_id_call = $6,
+				attribute_id = $7, index = $8, position = $9, batch = $10, basis = $11, length = $12,
+				display = $13, group_by = $14, aggregator = $15, scalar_function = $16, distincted = $17,
+				hidden = $18, on_mobile = $19, styles = $20
+		`, entity), c.Id, entityId, c.Content, c.Action.IconId, c.Action.JsFunctionId, c.PgFunctionId,
+			c.AttributeId, c.Index, position, c.Batch, c.Basis, c.Length, c.Display, c.GroupBy, c.Aggregator,
+			c.Scalar, c.Distincted, c.Hidden, c.OnMobile, c.Styles)
 
 		switch c.Content {
 		case constants.DbColumnContentQuery:

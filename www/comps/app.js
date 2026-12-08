@@ -263,8 +263,8 @@ export default {
 
 			const classes = [
 				`user-border-radius${s.settings.borderRadius}`,
-				`user-spacing${s.settings.spacing}`,
-				'user-font', s.settings.fontFamily
+				'user-font', s.settings.fontFamily,
+				`user-spacing${s.settings.spacing}`
 			];
 			if (s.settings.dark) classes.push('user-dark');
 			if (s.settings.mobileScrollForm) classes.push('user-mobileScrollForm');
@@ -371,7 +371,7 @@ export default {
 
 		// simple
 		colorModuleMenu: s => s.settings.colorClassicMode ? s.colorHeaderAccent : s.colorHeaderMain,
-		httpMode: s => location.protocol === 'http:',
+		httpMode: () => location.protocol === 'http:',
 		pwaManifestHref: s => `/manifests/${s.isAtModule ? s.moduleIdLast : ''}`,
 
 		// stores
@@ -898,7 +898,7 @@ export default {
 			});
 		},
 		schemaReload(moduleId) {
-			const payload = moduleId === undefined ? {} : { moduleId: moduleId };
+			const payload = moduleId === undefined ? {} : { moduleId };
 			ws.send('schema', 'reload', payload, true).then(() => { }, this.genericError);
 		}
 	}

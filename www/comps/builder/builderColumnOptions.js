@@ -12,6 +12,7 @@ import MyBuilderAggregatorInput from './builderAggregatorInput.js';
 import MyBuilderCaption from './builderCaption.js';
 import MyBuilderColumnArgumentsAction from './builderColumnArgumentsAction.js';
 import MyBuilderColumnArgumentsExpression from './builderColumnArgumentsExpression.js';
+import MyBuilderIconInput from './builderIconInput.js';
 import MyBuilderJsFunctionInput from './builderJsFunctionInput.js';
 import MyBuilderOpenDoc from './builderOpenDoc.js';
 import MyBuilderOpenForm from './builderOpenForm.js';
@@ -21,8 +22,8 @@ export default {
 	name: 'my-builder-column-options',
 	components: {
 		MyBuilderAggregatorInput, MyBuilderCaption, MyBuilderColumnArgumentsAction,
-		MyBuilderColumnArgumentsExpression, MyBuilderJsFunctionInput, MyBuilderOpenDoc,
-		MyBuilderOpenForm, MyBuilderQuery, MyInputDecimal
+		MyBuilderColumnArgumentsExpression, MyBuilderIconInput, MyBuilderJsFunctionInput,
+		MyBuilderOpenDoc, MyBuilderOpenForm, MyBuilderQuery, MyInputDecimal
 	},
 	template: `<div class="top lower">
 		<div class="area">
@@ -238,6 +239,18 @@ export default {
 				</tr>
 			</template>
 			<template v-if="isAction">
+				<tr>
+					<td>{{ capGen.icon }}</td>
+					<td>
+						<my-builder-icon-input
+							@update:modelValue="setAction('iconId',$event)"
+							:module
+							:modelValue="action.iconId"
+							:readonly
+							:title="capGen.icon"
+						/>
+					</td>
+				</tr>
 				<tr>
 					<td>{{ capGen.functionFrontend }}</td>
 					<td>
