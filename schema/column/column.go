@@ -46,7 +46,7 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 	columns := make([]types.Column, 0)
 	for rows.Next() {
 		var c types.Column
-		if err := rows.Scan(&c.Id, &c.Content, &c.JsFunctionId, &c.PgFunctionId, &c.AttributeId,
+		if err := rows.Scan(&c.Id, &c.Content, &c.Action.JsFunctionId, &c.PgFunctionId, &c.AttributeId,
 			&c.Index, &c.Batch, &c.Basis, &c.Length, &c.Display, &c.GroupBy, &c.Aggregator, &c.Scalar,
 			&c.Distincted, &c.Hidden, &c.OnMobile, &c.Styles); err != nil {
 
@@ -57,6 +57,8 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 	rows.Close()
 
 	for i, c := range columns {
+		isAction := c.Display == "action"
+
 		if c.Content == constants.DbColumnContentQuery {
 			c.Query, err = query.Get_tx(ctx, tx, constants.DbColumn, c.Id, 0, 0, 0)
 			if err != nil {
@@ -71,25 +73,25 @@ func Get_tx(ctx context.Context, tx pgx.Tx, entity types.DbSchemaApp, entityId u
 			return nil, err
 		}
 
-		if c.Display == "action" {
-			c.OpenDoc, err = openDoc.Get_tx(ctx, tx, constants.DbColumn, c.Id)
+		if isAction {
+			c.Action.OpenDoc, err = openDoc.Get_tx(ctx, tx, constants.DbColumn, c.Id)
 			if err != nil {
 				return nil, err
 			}
-			c.OpenForm, err = openForm.Get_tx(ctx, tx, constants.DbColumn, c.Id, pgtype.Text{})
+			c.Action.OpenForm, err = openForm.Get_tx(ctx, tx, constants.DbColumn, c.Id, pgtype.Text{})
 			if err != nil {
 				return nil, err
 			}
 		}
 
-		if c.PgFunctionId.Valid || c.Scalar.Valid || c.JsFunctionId.Valid {
-			c.Arguments, c.ArgumentsAction, err = getArguments_tx(ctx, tx, c.Id)
+		if c.PgFunctionId.Valid || c.Scalar.Valid || (isAction && c.Action.JsFunctionId.Valid) {
+			c.Arguments, c.Action.Arguments, err = getArguments_tx(ctx, tx, c.Id)
 			if err != nil {
 				return nil, err
 			}
 		} else {
 			c.Arguments = make([]types.DataGetArg, 0)
-			c.ArgumentsAction = make([]types.ArgumentAction, 0)
+			c.Action.Arguments = make([]types.ArgumentAction, 0)
 		}
 		columns[i] = c
 	}
@@ -118,6 +120,7 @@ func Set_bt(bt *pgx.Batch, entity types.DbSchemaApp, entityId uuid.UUID, onlyCre
 
 	// insert new/update existing columns
 	for position, c := range columns {
+		isAction := c.Display == "action"
 
 		// fix imports < 3.3: Migrate display option to attribute content use
 		if c.AttributeId.Valid {
@@ -142,7 +145,7 @@ func Set_bt(bt *pgx.Batch, entity types.DbSchemaApp, entityId uuid.UUID, onlyCre
 				index = $7, position = $8, batch = $9, basis = $10, length = $11, display = $12, group_by = $13,
 				aggregator = $14, scalar_function = $15, distincted = $16, hidden = $17, on_mobile = $18,
 				styles = $19
-		`, entity), c.Id, entityId, c.Content, c.JsFunctionId, c.PgFunctionId, c.AttributeId,
+		`, entity), c.Id, entityId, c.Content, c.Action.JsFunctionId, c.PgFunctionId, c.AttributeId,
 			c.Index, position, c.Batch, c.Basis, c.Length, c.Display, c.GroupBy, c.Aggregator, c.Scalar,
 			c.Distincted, c.Hidden, c.OnMobile, c.Styles)
 
@@ -153,13 +156,13 @@ func Set_bt(bt *pgx.Batch, entity types.DbSchemaApp, entityId uuid.UUID, onlyCre
 			setArgumentsExpression_bt(bt, c.Id, onlyCreate, c.Arguments)
 		}
 
-		if c.JsFunctionId.Valid {
-			setArgumentsAction_bt(bt, c.Id, onlyCreate, c.ArgumentsAction)
+		if isAction && c.Action.JsFunctionId.Valid {
+			setArgumentsAction_bt(bt, c.Id, onlyCreate, c.Action.Arguments)
 		}
 
-		if c.Display == "action" {
-			openDoc.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, c.OpenDoc)
-			openForm.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, c.OpenForm, pgtype.Text{})
+		if isAction {
+			openDoc.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, c.Action.OpenDoc)
+			openForm.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, c.Action.OpenForm, pgtype.Text{})
 		} else {
 			openDoc.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, types.OpenDoc{})
 			openForm.Set_bt(bt, constants.DbColumn, c.Id, onlyCreate, types.OpenForm{}, pgtype.Text{})

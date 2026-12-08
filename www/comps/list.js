@@ -1126,19 +1126,22 @@ export default {
 			this.showOptions = false;
 		},
 		columnAction(c, row, middleClick) {
-			if (c.openDoc !== null && row.indexRecordIds[c.openDoc.relationIndexOpen] !== undefined) {
-				this.$emit('open-doc', row.indexRecordIds[c.openDoc.relationIndexOpen], c.openDoc);
+			if (c.action === null)
+				return;
+
+			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
+				this.$emit('open-doc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
 			}
-			if (c.openForm !== null) {
-				this.$emit('open-form', [row], middleClick, c.openForm);
+			if (c.action.openForm !== null) {
+				this.$emit('open-form', [row], middleClick, c.action.openForm);
 			}
-			if (c.jsFunctionId !== null) {
+			if (c.action.jsFunctionId !== null) {
 				const argValues = [];
-				for (const a of c.argumentsAction) {
+				for (const a of c.action.arguments) {
 					if (a.joinIndexRecordId !== null)
 						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
 				}
-				this.$emit('executeFunction', c.jsFunctionId, argValues);
+				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
 			}
 		},
 		dropdownToggle(e) {

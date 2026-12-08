@@ -23,8 +23,8 @@ func getArguments_tx(ctx context.Context, tx pgx.Tx, columnId uuid.UUID) ([]type
 	}
 	defer rows.Close()
 
-	argsJs := make([]types.ArgumentAction, 0)
-	argsPg := make([]types.DataGetArg, 0)
+	argsAction := make([]types.ArgumentAction, 0)
+	argsExpression := make([]types.DataGetArg, 0)
 	for rows.Next() {
 		var a types.DataGetArg
 		var b types.ArgumentAction
@@ -34,14 +34,14 @@ func getArguments_tx(ctx context.Context, tx pgx.Tx, columnId uuid.UUID) ([]type
 		}
 		switch content {
 		case constants.DbColumnArgumentContentAction:
-			argsJs = append(argsJs, b)
+			argsAction = append(argsAction, b)
 		case constants.DbColumnArgumentContentExpression:
-			argsPg = append(argsPg, a)
+			argsExpression = append(argsExpression, a)
 		default:
 			return nil, nil, fmt.Errorf("unknown column argument content '%s'", content)
 		}
 	}
-	return argsPg, argsJs, nil
+	return argsExpression, argsAction, nil
 }
 
 func setArgumentsAction_bt(bt *pgx.Batch, columnId uuid.UUID, onlyCreate bool, args []types.ArgumentAction) {

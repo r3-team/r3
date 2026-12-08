@@ -110,26 +110,27 @@ type Column struct {
 	GroupBy    bool         `json:"groupBy"`    // group by column attribute value?
 
 	// presentation
-	Captions CaptionMap  `json:"captions"` // column titles
-	Basis    int         `json:"basis"`    // size basis (usually width)
-	Batch    pgtype.Int4 `json:"batch"`    // index of column batch (multiple columns as one)
-	Display  string      `json:"display"`  // how to display value (email, gallery, action, etc.)
-	Hidden   bool        `json:"hidden"`   // hide column by default?
-	Length   int         `json:"length"`   // text length limit (in characters)
-	OnMobile bool        `json:"onMobile"` // display column on mobile by default?
-	Styles   []string    `json:"styles"`   // alignEnd, alignMid, bold, clipboard, hide, italic, vertical, wrap
-
-	// action options
-	ArgumentsAction []ArgumentAction `json:"argumentsAction"` // arguments provided to JS function to execute
-	JsFunctionId    pgtype.UUID      `json:"jsFunctionId"`    // JS function to execute
-	OpenDoc         OpenDoc          `json:"openDoc"`         // document to open
-	OpenForm        OpenForm         `json:"openForm"`        // form to open
+	Action   ColumnAction `json:"action"`   // action to execute when clicking on column, null if not used
+	Basis    int          `json:"basis"`    // size basis (usually width)
+	Batch    pgtype.Int4  `json:"batch"`    // index of column batch (multiple columns as one)
+	Captions CaptionMap   `json:"captions"` // column titles
+	Display  string       `json:"display"`  // how to display value (email, gallery, action, etc.)
+	Hidden   bool         `json:"hidden"`   // hide column by default?
+	Length   int          `json:"length"`   // text length limit (in characters)
+	OnMobile bool         `json:"onMobile"` // display column on mobile by default?
+	Styles   []string     `json:"styles"`   // alignEnd, alignMid, bold, clipboard, hide, italic, vertical, wrap
 
 	// legacy
 	BatchVertical bool `json:"batchVertical"`
 	Clipboard     bool `json:"clipboard"`
 	SubQuery      bool `json:"subQuery"`
 	Wrap          bool `json:"wrap"`
+}
+type ColumnAction struct {
+	Arguments    []ArgumentAction `json:"arguments"`    // arguments provided to JS function to execute
+	JsFunctionId pgtype.UUID      `json:"jsFunctionId"` // JS function to execute
+	OpenDoc      OpenDoc          `json:"openDoc"`      // document to open
+	OpenForm     OpenForm         `json:"openForm"`     // form to open
 }
 type Deletion struct {
 	Id     uuid.UUID `json:"id"`
@@ -731,8 +732,21 @@ type Widget struct {
 
 // custom marshallers
 // use local type to avoid marshal loop (has same fields but none of the original methods)
+func (src CollectionConsumer) MarshalJSON() ([]byte, error) {
+	if src.CollectionId == uuid.Nil {
+		return []byte("null"), nil
+	}
+	type alias CollectionConsumer
+	return json.Marshal(alias(src))
+}
+func (src ColumnAction) MarshalJSON() ([]byte, error) {
+	if !src.JsFunctionId.Valid && src.OpenDoc.DocIdOpen == uuid.Nil && src.OpenForm.FormIdOpen == uuid.Nil {
+		return []byte("null"), nil
+	}
+	type alias ColumnAction
+	return json.Marshal(alias(src))
+}
 func (src OpenDoc) MarshalJSON() ([]byte, error) {
-
 	if src.DocIdOpen == uuid.Nil {
 		return []byte("null"), nil
 	}
@@ -740,18 +754,9 @@ func (src OpenDoc) MarshalJSON() ([]byte, error) {
 	return json.Marshal(alias(src))
 }
 func (src OpenForm) MarshalJSON() ([]byte, error) {
-
 	if src.FormIdOpen == uuid.Nil {
 		return []byte("null"), nil
 	}
 	type alias OpenForm
-	return json.Marshal(alias(src))
-}
-func (src CollectionConsumer) MarshalJSON() ([]byte, error) {
-
-	if src.CollectionId == uuid.Nil {
-		return []byte("null"), nil
-	}
-	type alias CollectionConsumer
 	return json.Marshal(alias(src))
 }

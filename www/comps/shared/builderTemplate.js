@@ -96,7 +96,6 @@ export function getTemplateColumn(attributeId, index, content) {
 		id: getUuidV4(),
 		content,
 		attributeId,
-		jsFunctionId: null,
 		pgFunctionId: null,
 		index,
 		arguments: [],
@@ -109,14 +108,21 @@ export function getTemplateColumn(attributeId, index, content) {
 		distincted: false,
 		scalar: content === 'fnc_scalar' ? 'CONCAT' : null,
 		query: getTemplateQuery(),
-		openForm: null,
-		openDoc: null,
+		action: getTemplateColumnAction(),
 		hidden: false,
 		onMobile: true,
 		styles: ['wrap'],
 		captions: {
 			columnTitle: {}
 		}
+	};
+};
+export function getTemplateColumnAction() {
+	return {
+		arguments: [],
+		jsFunctionId: null,
+		openDoc: null,
+		openForm: null
 	};
 };
 export function getTemplateDoc(moduleId, language, name, tagIds) {

@@ -4,7 +4,7 @@ import {
 	isAttributeInteger, isAttributeString, isAttributeUuid
 } from '../shared/attribute.js';
 import { getDependentModules, getItemTitleColumn } from '../shared/builder.js';
-import { getTemplateQuery } from '../shared/builderTemplate.js';
+import { getTemplateColumnAction, getTemplateQuery } from '../shared/builderTemplate.js';
 import { getColumnIcon } from '../shared/column.js';
 import { getCaptionByIndexAttributeId } from '../shared/query.js';
 
@@ -244,29 +244,29 @@ export default {
 						<div class="column gap">
 							<div class="row gap">
 								<my-builder-js-function-input
-									@update:modelValue="set('jsFunctionId',$event)"
+									@update:modelValue="setAction('jsFunctionId',$event)"
 									:formId
 									:module
-									:modelValue="column.jsFunctionId"
+									:modelValue="action.jsFunctionId"
 									:readonly
 								/>
 								<my-button image="add.png"
-									v-if="column.jsFunctionId === null"
+									v-if="action.jsFunctionId === null"
 									@trigger="$emit('createNew','jsFunction',{formId})"
 									:active="!readonly"
 									:captionTitle="capGen.button.new"
 								/>
 								<my-button image="open.png"
-									v-if="column.jsFunctionId !== null"
-									@trigger="$router.push('/builder/js-function/'+column.jsFunctionId)"
+									v-if="action.jsFunctionId !== null"
+									@trigger="$router.push('/builder/js-function/'+action.jsFunctionId)"
 									:captionTitle="capGen.button.open"
 								/>
 							</div>
 							<my-builder-column-arguments-action
-								v-if="column.jsFunctionId !== null"
-								@update:modelValue="set('argumentsAction',$event)"
+								v-if="action.jsFunctionId !== null"
+								@update:modelValue="setAction('arguments',$event)"
 								:joinsParent
-								:modelValue="column.argumentsAction"
+								:modelValue="action.arguments"
 								:readonly
 								:title="capGen.arguments"
 							/>
@@ -277,9 +277,9 @@ export default {
 					<td>{{ capGen.openForm }}</td>
 					<td>
 						<my-builder-open-form
-							@update:modelValue="set('openForm',$event)"
+							@update:modelValue="setAction('openForm',$event)"
 							:joinsIndexMapField
-							:modelValue="column.openForm"
+							:modelValue="action.openForm"
 							:module
 							:readonly
 						/>
@@ -289,10 +289,10 @@ export default {
 					<td>{{ capGen.button.pdfCreate }}</td>
 					<td>
 						<my-builder-open-doc
-							@update:modelValue="set('openDoc',$event)"
+							@update:modelValue="setAction('openDoc',$event)"
 							:dataFields="[]"
 							:joinsIndexMap="joinsIndexMapField"
-							:modelValue="column.openDoc"
+							:modelValue="action.openDoc"
 							:module
 							:readonly
 						/>
@@ -444,6 +444,7 @@ export default {
 	},
 	emits: ['close', 'createNew', 'set'],
 	computed: {
+		action: s => s.isAction && s.column.action !== null ? s.column.action : s.getTemplateColumnAction(),
 		actionPossible: s => s.allowActions && !s.isBoolean && !s.isDrawing && !s.isFiles,
 		attribute: s => s.attributeIdMap[s.column.attributeId] ?? false,
 		module: s => s.moduleIdMap[s.moduleId],
@@ -528,6 +529,7 @@ export default {
 		getDependentModules,
 		getIndexAttributeIdsByJoins,
 		getItemTitleColumn,
+		getTemplateColumnAction,
 		getTemplateQuery,
 		isAttributeBoolean,
 		isAttributeFiles,
@@ -539,6 +541,11 @@ export default {
 		set(name, val) {
 			if (val === '') val = null;
 			this.$emit('set', name, val);
+		},
+		setAction(name, val) {
+			const action = JSON.parse(JSON.stringify(this.action));
+			action[name] = val;
+			this.set('action', action);
 		},
 		setIndexAttribute(indexAttributeId) {
 			const v = indexAttributeId.split('_');
