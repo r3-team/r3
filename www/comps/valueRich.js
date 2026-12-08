@@ -161,13 +161,10 @@ export default {
 		style: s => {
 			const out = [];
 			if (s.basis !== 0) out.push(`max-width:${s.basis}px`);
-
-			if (s.isColor)
-				out.push(`background-color:${s.colorAdjustBg(s.value)}`);
-
+			if (s.isColor) out.push(`background-color:${s.colorAdjustBg(s.value)}`);
 			return out.join(';');
 		},
-		styleImage: s => `width:${100 / (s.length === 0 || s.files.length < s.length ? s.files.length : s.length)}%`,
+		styleImage: s => `max-width:${100 / (s.length === 0 || s.files.length < s.length ? s.files.length : s.length)}%`,
 
 		// store
 		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],

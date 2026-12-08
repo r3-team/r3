@@ -60,7 +60,6 @@
 	box-sizing: border-box;
 	border: 1px solid var(--color-border);
 	overflow: auto;
-	max-width: fit-content;
 	max-height: var(--row-height-content);
 	margin: 0px 2px;
 }
