@@ -26,7 +26,7 @@ import {
 import { getFieldHasQuery } from './shared/builder.js';
 import { getTemplateQuery } from './shared/builderTemplate.js';
 import { getFlexStyle, getFormPopUpConfig, setGetterArgs } from './shared/form.js';
-import { getLinkMeta, openLink } from './shared/generic.js';
+import { getLineBreaksParsedToHtml, getLinkMeta, openLink } from './shared/generic.js';
 import { srcBase64 } from './shared/image.js';
 import { getCaption } from './shared/language.js';
 import { layoutSettleSpace } from './shared/layout.js';
@@ -388,7 +388,9 @@ export default {
 				<my-input-uuid
 					v-if="isUuid"
 					v-model="value"
+					@copyToClipboard="copyToClipboard"
 					@showHelp="showHelp"
+					:isClipboard
 					:isWithHelp
 					:readonly="isReadonly"
 				/>
@@ -416,12 +418,14 @@ export default {
 				<!-- regconfig input -->
 				<my-input-select
 					v-if="isRegconfig"
+					@copyToClipboard="copyToClipboard"
 					@showDropdown="dropdownShow = $event"
 					@showHelp="showHelp"
 					@updated-text-input="regconfigInput = $event"
 					@update:selected="value = $event;regconfigInput = ''"
 					:dropdownShow
 					:inputTextSet="value"
+					:isClipboard
 					:isWithHelp
 					:nakedIcons="true"
 					:options="regconfigOptions"
@@ -867,7 +871,7 @@ export default {
 			if (!s.isValidValue) return s.capGen.inputInvalid; // generic error
 			return '';
 		},
-		captionHelp: s => s.getCaption('fieldHelp', s.moduleId, s.field.id, s.field.captions),
+		captionHelp: s => s.getLineBreaksParsedToHtml(s.getCaption('fieldHelp', s.moduleId, s.field.id, s.field.captions)),
 		domClass: s => {
 			const out = [];
 			if (s.isHidden) out.push('hidden');
@@ -1271,6 +1275,7 @@ export default {
 		getFlexStyle,
 		getFormPopUpConfig,
 		getIndexAttributeId,
+		getLineBreaksParsedToHtml,
 		getLinkMeta,
 		getTemplateQuery,
 		hasAccessToAttribute,

@@ -10,9 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func GetKeys_tx(ctx context.Context, tx pgx.Tx, relationId uuid.UUID,
-	recordIds []int64, loginId int64) ([]string, error) {
-
+func GetKeys_tx(ctx context.Context, tx pgx.Tx, relationId uuid.UUID, recordIds []int64, loginId int64) ([]string, error) {
 	encKeys := make([]string, 0)
 
 	if loginId == -1 || len(recordIds) == 0 {

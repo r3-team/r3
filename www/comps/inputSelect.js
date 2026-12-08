@@ -20,6 +20,14 @@ export default {
 					:captionTitle="capGen.contextHelp"
 					:naked="true"
 				/>
+				<my-button image="copyClipboard.png"
+					v-if="isClipboard"
+					@trigger="$emit('copyToClipboard')"
+					:active="hasValue"
+					:blockBubble="true"
+					:captionTitle="capGen.button.copyClipboard"
+					:naked="true"
+				/>
 				<my-button
 					v-if="showOpen"
 					@trigger="$emit('open')"
@@ -65,6 +73,7 @@ export default {
 	props: {
 		dropdownShow: { type: Boolean, required: false, default: false },
 		inputTextSet: { type: String, required: false, default: '' },
+		isClipboard: { type: Boolean, required: false, default: false },
 		isWithHelp: { type: Boolean, required: false, default: false },
 		nakedIcons: { type: Boolean, required: false, default: true },
 		options: { type: Array, required: false, default: () => [] }, // options: [{'id':12,'name':'Hans-Martin'},{...}]
@@ -73,7 +82,7 @@ export default {
 		selected: { required: false, default: null },                   // selected option ID (as in: 12)
 		showOpen: { type: Boolean, required: false, default: false }
 	},
-	emits: ['blurred', 'focused', 'open', 'request-data', 'showDropdown', 'showHelp', 'updated-text-input', 'update:selected'],
+	emits: ['blurred', 'copyToClipboard', 'focused', 'open', 'request-data', 'showDropdown', 'showHelp', 'updated-text-input', 'update:selected'],
 	data() {
 		return {
 			limit: 10,    // fixed result limit

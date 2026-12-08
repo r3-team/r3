@@ -100,21 +100,19 @@ function getReferencesAttribut(mod, atrId, lookups) {
 		|| (v.content === 'fnc_pg' && v.arguments.some(a => a.attributeId === atrId))
 		|| (v.content === 'fnc_scalar' && v.arguments.some(a => a.attributeId === atrId))
 	);
-	const isInFilters = filters =>
-		filters.some(v =>
-			v.side0.attributeId === atrId ||
-			v.side1.attributeId === atrId ||
-			isInQuery(v.side0.query) ||
-			isInQuery(v.side1.query)
-		);
+	const isInFilters = filters => filters.some(v =>
+		v.side0.attributeId === atrId ||
+		v.side1.attributeId === atrId ||
+		isInQuery(v.side0.query) ||
+		isInQuery(v.side1.query)
+	);
 
-	const isInQuery = query =>
-		query !== null && (
-			isInFilters(query.filters) ||
-			query.choices.some(v => isInFilters(v.filters)) ||
-			query.joins.some(v => v.attributeId === atrId) ||
-			query.orders.some(v => v.attributeId === atrId)
-		);
+	const isInQuery = query => query !== null && (
+		isInFilters(query.filters) ||
+		query.choices.some(v => isInFilters(v.filters)) ||
+		query.joins.some(v => v.attributeId === atrId) ||
+		query.orders.some(v => v.attributeId === atrId)
+	);
 
 	const lookupInFields = (formId, fields) => {
 		const add = fieldId => {
@@ -167,6 +165,10 @@ function getReferencesAttribut(mod, atrId, lookups) {
 					) {
 						add(f.id)
 					}
+					break;
+				case 'variable':
+					if (isInQuery(f.query) || isInColumns(f.columns))
+						add(f.id);
 					break;
 				case 'container':
 					lookupInFields(formId, f.fields);
@@ -728,8 +730,8 @@ function getReferencesPgFunction(mod, fncId, lookups) {
 		if (
 			d.pages.some(v =>
 				isInDocField(v.fieldFlow) ||
-				(v.header.active && isInDocField(v.header.fieldGrid)) ||
-				(v.footer.active && isInDocField(v.footer.fieldGrid))
+				(v.header.active && v.header.fieldGrid !== null && isInDocField(v.header.fieldGrid)) ||
+				(v.footer.active && v.footer.fieldGrid !== null && isInDocField(v.footer.fieldGrid))
 			)
 		) {
 			lookups.docIds.push(d.id);

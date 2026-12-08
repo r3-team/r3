@@ -563,6 +563,7 @@ export default {
 			return {
 				block_inputs: (v) => s.blockInputs = v,
 				call_frontend: (id, ...args) => s.jsFunctionRun(id, args, s.exposedFunctions),
+				get_form_is_fullpage: () => !s.isPopUp,
 				get_record_id: (relationIndex) => {
 					// bulk forms do not retrieve record values, only base record IDs are available
 					if (s.isBulkUpdate && relationIndex === 0)
@@ -1898,15 +1899,8 @@ export default {
 					const recordIds = this.loginIdsEncryptForOutside[i].recordIds;
 
 					const [resDataKeys, resLoginKeys] = await Promise.all([
-						ws.send('data', 'getKeys', {
-							relationId: relationId,
-							recordIds: recordIds
-						}, true),
-						ws.send('loginKeys', 'getPublic', {
-							loginIds: loginIds,
-							relationId: relationId,
-							recordIds: recordIds
-						}, true)
+						ws.send('data', 'getKeys', { relationId, recordIds }, true),
+						ws.send('loginKeys', 'getPublic', { loginIds, relationId, recordIds }, true)
 					]);
 
 					const dataKeys = resDataKeys.payload;
@@ -1920,10 +1914,7 @@ export default {
 
 					// decrypt data keys
 					for (let x = 0, y = dataKeys.length; x < y; x++) {
-						recordIdMapKeyStr[recordIds[x]] = await this.rsaDecrypt(
-							this.loginPrivateKey,
-							dataKeys[x]
-						);
+						recordIdMapKeyStr[recordIds[x]] = await this.rsaDecrypt(this.loginPrivateKey, dataKeys[x]);
 					}
 
 					// encrypt data keys for all requested logins
@@ -1931,10 +1922,7 @@ export default {
 						const publicKey = await this.pemImport(loginKey.publicKey, 'RSA', true);
 
 						for (const recordId of loginKey.recordIds) {
-							const dataKeyEnc = await this.rsaEncrypt(
-								publicKey,
-								recordIdMapKeyStr[recordId]
-							);
+							const dataKeyEnc = await this.rsaEncrypt(publicKey, recordIdMapKeyStr[recordId]);
 
 							if (typeof recordIdMapKeysEnc[recordId] === 'undefined')
 								recordIdMapKeysEnc[recordId] = [];

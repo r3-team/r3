@@ -1290,6 +1290,7 @@
 				"form_show_message": "app.form_show_message({ARGS}) => UNDEFINED<br /><br />Temporarily replaces the form title with a custom message. The second argument defines in milli-seconds how long the message is shown (3000 by default).",
 				"get_e2ee_data_key": "app.get_e2ee_data_key({ARGS}) => STRING<br /><br />Decrypts provided data key with the private key of the current user.",
 				"get_e2ee_data_value": "app.get_e2ee_data_value({ARGS}) => STRING<br /><br />Decrypts data value with the provided data key.",
+				"get_form_is_fullpage": "app.get_form_is_fullpage() => BOOLEAN<br /><br />Returns whether the currently open form is fullpage (true) or was opened as pop-up or inline (false).",
 				"get_language_code": "app.get_language_code() => STRING<br /><br />Returns the 5-letter language code ('en_us', ...) of the current user.",
 				"get_preset_record_id": "app.get_preset_record_id({ARGS}) => NUMBER<br /><br />Returns the ID of the record that is associated with the given preset.",
 				"get_record_id": "app.get_record_id({ARGS}) => NUMBER|ARRAY<br /><br />Restituisce l'Id del record del modulo aperto per l'indice della relazione specificata (0 per predefinita).<br /><br />If form is used in bulk editing mode, only record IDs of relation index 0 are available - in this case, an array for all used record IDs is returned.",

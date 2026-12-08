@@ -24,9 +24,6 @@
 	<a href="https://github.com/r3-team/r3/commits/main" target="_blank">
 		<img src="https://img.shields.io/github/commit-activity/t/r3-team/r3" alt="GitHub commit activity" />
 	</a>
-	<a href="https://github.com/r3-team/r3/blob/main/LICENSE" target="_blank">
-		<img src="https://img.shields.io/github/license/r3-team/r3" alt="License" />
-	</a>
 </p>
 <p align="center">
 	<a href="https://demo.rei3.de/" target="_blank">Live demo</a>

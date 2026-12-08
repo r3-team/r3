@@ -1290,6 +1290,7 @@
 				"form_show_message": "app.form_show_message({ARGS}) => غير محدد<br /><br />يستبدل عنوان النموذج مؤقتًا برسالة مخصصة. ",
 				"get_e2ee_data_key": "app.get_e2ee_data_key({ARGS}) => STRING<br /><br />يوفر فك تشفير مفتاح البيانات مع المفتاح الخاص لتسجيل الدخول الحالي.",
 				"get_e2ee_data_value": "app.get_e2ee_data_value({ARGS}) => STRING<br /><br />فك تشفير قيمة البيانات باستخدام مفتاح البيانات المقدم.",
+				"get_form_is_fullpage": "app.get_form_is_fullpage() => BOOLEAN<br /><br />Returns whether the currently open form is fullpage (true) or was opened as pop-up or inline (false).",
 				"get_language_code": "app.get_language_code() => STRING<br /><br />إرجاع رمز اللغة المكون من 5 أحرف (\"en_us\"، ...) لتسجيل الدخول الحالي.",
 				"get_preset_record_id": "app.get_preset_record_id({ARGS}) => INTEGER<br /><br />إرجاع معرف السجل المرتبط بالإعداد المسبق المحدد.",
 				"get_record_id": "app.get_record_id({ARGS}) => NUMBER|ARRAY<br /><br />إرجاع معرف السجل للنموذج المفتوح لفهرس العلاقة المحدد (0 هو الافتراضي).<br /><br />إذا تم استخدام النموذج في وضع التحرير المجمع، فلن تتوفر سوى معرفات السجلات الخاصة بفهرس العلاقة 0 - في هذه الحالة، يتم إرجاع مصفوفة لجميع معرفات السجلات المستخدمة.",

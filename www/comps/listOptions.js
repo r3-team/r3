@@ -1,4 +1,4 @@
-import { getColumnBatches, getColumnTitleFallback } from './shared/column.js';
+import { getColumnBatches, getColumnTitle, getColumnTitleFallback } from './shared/column.js';
 import { setSingle as setSettingSingle } from './shared/settings.js';
 
 export default {
@@ -79,15 +79,15 @@ export default {
 
 									<!-- batch/columns -->
 									<div class="row wrap centered gap">
-										<span v-if="element.columnIndexes.length > 1">{{ element.caption }}</span>
+										<span v-if="element.columnIndexes.length !== 1">{{ element.caption }}</span>
 
 										<div class="list-options-batch-columns">
 											<div class="list-options-batch-column clickable"
-												v-for="ci in element.columnIndexes"
+												v-for="(ci,cii) in element.columnIndexes"
 												@click="clickColumnInBatch(columnsAll[ci].id,element)"
 												:class="{ notShown:!columnIdsShown.includes(columnsAll[ci].id) }"
 											>
-												{{ element.columnIndexes.length > 1 ? getColumnTitleFallback(columnsAll[ci],moduleId) : element.caption }}
+												{{ element.columnIndexes.length === 1 ? element.caption : (cii === 0 ? getColumnTitleFallback(columnsAll[ci],moduleId) : getColumnTitle(columnsAll[ci],moduleId)) }}
 											</div>
 										</div>
 									</div>
@@ -102,15 +102,15 @@ export default {
 
 									<!-- batch/columns -->
 									<div class="row wrap centered gap">
-										<span v-if="b.columnIndexes.length > 1">{{ b.caption }}</span>
+										<span v-if="b.columnIndexes.length !== 1">{{ b.caption }}</span>
 
 										<div class="list-options-batch-columns">
 											<div class="list-options-batch-column clickable"
-												v-for="ci in b.columnIndexes"
+												v-for="(ci,cii) in b.columnIndexes"
 												@click="clickColumnInBatch(columnsAll[ci].id,b)"
 												:class="{ notShown:!columnIdsShown.includes(columnsAll[ci].id) }"
 											>
-												{{ b.columnIndexes.length > 1 ? getColumnTitleFallback(columnsAll[ci],moduleId) : b.caption }}
+												{{ b.columnIndexes.length === 1 ? b.caption : (cii === 0 ? getColumnTitleFallback(columnsAll[ci],moduleId) : getColumnTitle(columnsAll[ci],moduleId)) }}
 											</div>
 										</div>
 									</div>
@@ -260,6 +260,7 @@ export default {
 	methods: {
 		// external
 		getColumnBatches,
+		getColumnTitle,
 		getColumnTitleFallback,
 		setSettingSingle,
 

@@ -43,7 +43,7 @@ func MayAccessFile(loginId int64, attributeId uuid.UUID) error {
 	if !isFiles {
 		return errors.New("not a files attribute")
 	}
-	if !authorizedAttributes(loginId, []uuid.UUID{attributeId}, constants.AccessRead) {
+	if !AuthorizedAttributes(loginId, []uuid.UUID{attributeId}, constants.AccessRead) {
 		return errors.New(handler.ErrUnauthorized)
 	}
 	return nil
@@ -75,7 +75,7 @@ func SetFile(ctx context.Context, loginId int64, attributeId, fileId uuid.UUID, 
 	}
 
 	// check for access permissions, unless it´s a system task (login ID = -1)
-	if loginId != -1 && !authorizedAttributes(loginId, []uuid.UUID{attributeId}, constants.AccessWrite) {
+	if loginId != -1 && !AuthorizedAttributes(loginId, []uuid.UUID{attributeId}, constants.AccessWrite) {
 		return errors.New(handler.ErrUnauthorized)
 	}
 

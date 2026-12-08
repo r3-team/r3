@@ -3,10 +3,13 @@ package request
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"r3/data"
 	"r3/data/data_enc"
+	"r3/handler"
 	"r3/types"
+	"r3/types/constants"
 
 	"github.com/gofrs/uuid/v5"
 	"github.com/jackc/pgx/v5"
@@ -107,7 +110,7 @@ func DataGetKeys_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage, log
 	}
 	return data_enc.GetKeys_tx(ctx, tx, req.RelationId, req.RecordIds, loginId)
 }
-func DataSetKeys_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) error {
+func DataSetKeys_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage, loginId int64) error {
 
 	var req struct {
 		RelationId uuid.UUID              `json:"relationId"`
@@ -116,6 +119,9 @@ func DataSetKeys_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) err
 	}
 	if err := json.Unmarshal(reqJson, &req); err != nil {
 		return err
+	}
+	if !data.AuthorizedRelation(loginId, req.RelationId, constants.AccessWrite) {
+		return errors.New(handler.ErrUnauthorized)
 	}
 	return data_enc.SetKeys_tx(ctx, tx, req.RelationId, req.RecordId, req.EncKeys)
 }

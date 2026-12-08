@@ -124,7 +124,7 @@ func Exec_tx(ctx context.Context, tx pgx.Tx, address string, loginId int64, isAd
 		case "set":
 			return DataSet_tx(ctx, tx, reqJson, loginId)
 		case "setKeys":
-			return nil, DataSetKeys_tx(ctx, tx, reqJson)
+			return nil, DataSetKeys_tx(ctx, tx, reqJson, loginId)
 		}
 	case "doc":
 		switch action {

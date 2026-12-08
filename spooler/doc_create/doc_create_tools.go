@@ -359,6 +359,26 @@ func getSizeForPage(p types.DocPage) (fpdf.SizeType, error) {
 	}, nil
 }
 
+func getFieldIsVisible(doc *doc, fieldIf any) (bool, error) {
+
+	// check field visibility, required to correctly handle gaps
+	fieldJson, err := json.Marshal(fieldIf)
+	if err != nil {
+		return false, err
+	}
+
+	var fieldChild types.DocField
+	if err := json.Unmarshal(fieldJson, &fieldChild); err != nil {
+		return false, err
+	}
+
+	stateOverwrite, exists := doc.fieldIdMapState[fieldChild.Id]
+	if exists {
+		fieldChild.State = stateOverwrite
+	}
+	return fieldChild.State, nil
+}
+
 func setBorder(doc *doc, b types.DocBorder) {
 
 	if b.Color.Valid {

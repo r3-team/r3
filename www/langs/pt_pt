@@ -1290,6 +1290,7 @@
 				"form_show_message": "app.form_show_message({ARGS}) => UNDEFINED<br /><br />Substitui temporariamente o título do formulário por uma mensagem personalizada. O segundo argumento define em milissegundos quanto tempo a mensagem é mostrada (3000 por defeito).",
 				"get_e2ee_data_key": "app.get_e2ee_data_key({ARGS}) => STRING<br /><br />Desencripta a chave de dados fornecida com a chave privada do utilizador atual.",
 				"get_e2ee_data_value": "app.get_e2ee_data_value({ARGS}) => STRING<br /><br />Desencripta o valor dos dados com a chave de dados fornecida.",
+				"get_form_is_fullpage": "app.get_form_is_fullpage() => BOOLEAN<br /><br />Returns whether the currently open form is fullpage (true) or was opened as pop-up or inline (false).",
 				"get_language_code": "app.get_language_code() => STRING<br /><br />Devolve o código de idioma de 5 letras ('en_us', ...) do utilizador atual.",
 				"get_preset_record_id": "app.get_preset_record_id({ARGS}) => NUMBER<br /><br />Devolve o ID do registo que está associado à pré-definição dada.",
 				"get_record_id": "app.get_record_id({ARGS}) => NUMBER|ARRAY<br /><br />Devolve o ID do registo do formulário aberto para o índice de relação especificado (0 é o predefinido).<br /><br />Se o formulário for usado em modo de edição em massa, apenas os IDs de registo do índice de relação 0 estão disponíveis; neste caso, é devolvida uma matriz com todos os IDs de registo usados.",

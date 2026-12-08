@@ -19,8 +19,7 @@ import (
 
 // check whether access (DELETE, READ, WRITE) to attributes is authorized
 // returns false, if any attribute access is prohibited
-func authorizedAttributes(loginId int64, attributeIds []uuid.UUID, accessRequested types.Access) bool {
-
+func AuthorizedAttributes(loginId int64, attributeIds []uuid.UUID, accessRequested types.Access) bool {
 	m, err := cache.GetAccessById(loginId)
 	if err != nil {
 		return false
@@ -55,8 +54,7 @@ func authorizedAttributes(loginId int64, attributeIds []uuid.UUID, accessRequest
 
 // check whether access to relation is authorized
 // cases: creating or deleting relation tuples
-func authorizedRelation(loginId int64, relationId uuid.UUID, accessRequested types.Access) bool {
-
+func AuthorizedRelation(loginId int64, relationId uuid.UUID, accessRequested types.Access) bool {
 	m, err := cache.GetAccessById(loginId)
 	if err != nil {
 		return false
@@ -216,7 +214,7 @@ func GetRecordTitles_tx(ctx context.Context, tx pgx.Tx, relationIdMapRecordIds m
 		if len(rel.AttributeIdsTitle) == 0 {
 			return nil, fmt.Errorf("record title is not defined for relation '%s'", rel.Name)
 		}
-		if !authorizedAttributes(loginId, rel.AttributeIdsTitle, constants.AccessRead) {
+		if !AuthorizedAttributes(loginId, rel.AttributeIdsTitle, constants.AccessRead) {
 			return nil, errors.New(handler.ErrUnauthorized)
 		}
 
