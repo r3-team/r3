@@ -33,11 +33,14 @@ const MyGanttLineRecord = {
 			<template v-for="(v,i) in values">
 				<my-value-rich class="context-calendar-gantt"
 					v-if="!indexesHidden.includes(i) && v !== null"
+					@trigger="$emit('clickColumn',columns[i],row,false)"
+					@triggerMiddle="$emit('clickColumn',columns[i],row,true)"
 					:attributeId="columns[i].attributeId"
 					:basis="columns[i].basis"
 					:bold="columns[i].flags.bold"
 					:boolAtrIcon="columns[i].flags.boolAtrIcon"
 					:display="columns[i].display"
+					:iconIdAction="columns[i].iconIdAction"
 					:italic="columns[i].flags.italic"
 					:key="i"
 					:length="columns[i].length"
@@ -66,7 +69,7 @@ const MyGanttLineRecord = {
 		row: { type: Object, required: true },
 		values: { type: Array, required: true }
 	},
-	emits: ['record-selected'],
+	emits: ['clickColumn', 'clickRecord'],
 	computed: {
 		style: s => {
 			let d0 = new Date(s.date0.getTime());
@@ -113,7 +116,7 @@ const MyGanttLineRecord = {
 		// actions
 		clickRecord(middleClick) {
 			if (this.hasUpdate)
-				this.$emit('record-selected', this.row, middleClick);
+				this.$emit('clickRecord', this.row, middleClick);
 		}
 	}
 };
@@ -124,7 +127,8 @@ const MyGanttLine = {
 	template: `<div class="gantt-line">
 		<my-gantt-line-record
 			v-for="(r,i) in records"
-			@record-selected="(...args) => $emit('record-selected',...args)"
+			@clickColumn="(...args) => $emit('clickColumn',...args)"
+			@clickRecord="(...args) => $emit('clickRecord',...args)"
 			:color="r.color"
 			:columns
 			:date0="r.date0"
@@ -150,7 +154,7 @@ const MyGanttLine = {
 		pxLine: { type: Number, required: true },
 		records: { type: Array, required: true }
 	},
-	emits: ['record-selected']
+	emits: ['clickColumn', 'clickRecord']
 };
 
 const MyGantt = {
@@ -168,13 +172,13 @@ const MyGantt = {
 			<div class="area nowrap">
 				<my-button image="new.png"
 					v-if="hasCreate"
-					@trigger="$emit('open-form',[],[],false)"
-					@trigger-middle="$emit('open-form',[],[],true)"
+					@trigger="$emit('openForm',[],[],false)"
+					@trigger-middle="$emit('openForm',[],[],true)"
 					:caption="capGen.button.new"
 					:captionTitle="capGen.button.newHint"
 				/>
 				<my-button
-					@trigger="$emit('set-login-option','ganttShowGroupLabels',!showGroupLabels)"
+					@trigger="$emit('setLoginOption','ganttShowGroupLabels',!showGroupLabels)"
 					:caption="!isMobile ? capApp.button.ganttShowLabels : ''"
 					:captionTitle="capApp.button.ganttShowLabelsHint"
 					:image="showGroupLabels ? 'visible1.png' : 'visible0.png'"
@@ -210,7 +214,7 @@ const MyGantt = {
 
 				<select class="auto"
 					v-if="stepTypesShown !== null && stepTypesShown.length > 1"
-					@input="$emit('set-login-option', 'ganttStepType', $event.target.value)"
+					@input="$emit('setLoginOption', 'ganttStepType', $event.target.value)"
 					:value="stepType"
 				>
 					<option v-for="t in dateSteps.filter(v => stepTypesShown.includes(v))" :value="t">
@@ -220,7 +224,7 @@ const MyGantt = {
 
 				<my-button image="search.png"
 					v-if="!isMobile"
-					@trigger="$emit('set-login-option','ganttStepZoom',stepZoomDefault)"
+					@trigger="$emit('setLoginOption','ganttStepZoom',stepZoomDefault)"
 					:active="stepZoom !== stepZoomDefault"
 					:captionTitle="capGen.button.zoomReset"
 					:naked="true"
@@ -228,7 +232,7 @@ const MyGantt = {
 
 				<input class="zoom-factor clickable" type="range"
 					v-if="!isMobile"
-					@change="$emit('set-login-option','ganttStepZoom',parseInt($event.target.value))"
+					@change="$emit('setLoginOption','ganttStepZoom',parseInt($event.target.value))"
 					:max="stepZoomMax"
 					:min="stepZoomMin"
 					:value="stepZoom"
@@ -236,7 +240,7 @@ const MyGantt = {
 
 				<my-input-collection class="selector"
 					v-for="c in collections"
-					@update:modelValue="$emit('set-collection-indexes',c.collectionId,$event)"
+					@update:modelValue="$emit('setCollectionIndexes',c.collectionId,$event)"
 					:collectionId="c.collectionId"
 					:columnIdDisplay="c.columnIdDisplay"
 					:key="c.collectionId"
@@ -248,7 +252,7 @@ const MyGantt = {
 				<select class="selector"
 					v-if="hasChoices"
 					:value="choiceId"
-					@change="$emit('set-login-option','choiceId',$event.target.value)"
+					@change="$emit('setLoginOption','choiceId',$event.target.value)"
 				>
 					<option v-for="c in choices" :value="c.id">
 						{{ getCaption('queryChoiceTitle',moduleId,c.id,c.captions,c.name) }}
@@ -308,10 +312,13 @@ const MyGantt = {
 							<div class="columnBatch" :class="{ vertical:g.vertical }">
 								<my-value-rich class="context-calendar-gantt"
 									v-for="c in g.columns.filter(v => v.value !== null)"
+									@trigger="columnAction(columns[c.index],g.row,false)"
+									@triggerMiddle="columnAction(columns[c.index],g.row,true)"
 									:attributeId="columns[c.index].attributeId"
 									:bold="columns[c.index].flags.bold"
 									:boolAtrIcon="columns[c.index].flags.boolAtrIcon"
 									:display="columns[c.index].display"
+									:iconIdAction="columns[c.index].iconIdAction"
 									:italic="columns[c.index].flags.italic"
 									:key="c.index"
 									:length="columns[c.index].length"
@@ -331,7 +338,8 @@ const MyGantt = {
 						<div class="gantt-group" v-for="(g,i) in groups">
 							<my-gantt-line
 								v-for="(l,li) in g.lines"
-								@record-selected="(...args) => $emit('open-form',[args[0]],[],args[1])"
+								@clickColumn="columnAction"
+								@clickRecord="(...args) => $emit('openForm',[args[0]],[],args[1])"
 								:class="{ 'show-line':li === g.lines.length-1 }"
 								:columns
 								:date0Range="date0"
@@ -355,7 +363,7 @@ const MyGantt = {
 			<!-- inline form -->
 			<my-form class="inline"
 				v-if="popUpFormInline !== null"
-				@close="$emit('close-inline')"
+				@close="$emit('closeInline')"
 				@record-deleted="get"
 				@record-updated="get"
 				@records-open="popUpFormInline.recordIds = $event"
@@ -397,7 +405,7 @@ const MyGantt = {
 		usesHotkeys: { type: Boolean, required: true },
 		usesPageHistory: { type: Boolean, required: true }
 	},
-	emits: ['close-inline', 'open-form', 'set-args', 'set-collection-indexes', 'set-login-option'],
+	emits: ['closeInline', 'executeFunction', 'openDoc', 'openForm', 'setArgs', 'setCollectionIndexes', 'setLoginOption'],
 	data() {
 		return {
 			dateStart: null,
@@ -454,7 +462,7 @@ const MyGantt = {
 			const d1 = new Date(s.date1.getTime());
 			switch (s.stepType) {
 				case 'hours':
-					format = s.settings.dateFormat + ' H:i';
+					format = `${s.settings.dateFormat} H:i`;
 					if (s.isMobile)
 						return s.getDateFormat(d0, format);
 
@@ -600,7 +608,7 @@ const MyGantt = {
 			window.addEventListener('keydown', this.handleHotkeys);
 
 		if (this.stepTypesShown !== null && this.stepTypesShown.length > 0 && !this.stepTypesShown.includes(this.stepType))
-			this.$emit('set-login-option', 'ganttStepType', this.stepTypesShown[0])
+			this.$emit('setLoginOption', 'ganttStepType', this.stepTypesShown[0])
 
 		this.dateStart = this.getDateRounded(new Date());
 		this.ready = true;
@@ -727,6 +735,25 @@ const MyGantt = {
 		},
 
 		// actions
+		columnAction(c, row, middleClick) {
+			if (c.action === null)
+				return;
+
+			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
+				this.$emit('openDoc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
+			}
+			if (c.action.openForm !== null) {
+				this.$emit('openForm', [row], [], middleClick, c.action.openForm);
+			}
+			if (c.action.jsFunctionId !== null) {
+				const argValues = [];
+				for (const a of c.action.arguments) {
+					if (a.joinIndexRecordId !== null)
+						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
+				}
+				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
+			}
+		},
 		clickHeaderItem(unix, mousedown) {
 			if (!this.hasCreate) return;
 
@@ -760,7 +787,7 @@ const MyGantt = {
 					this.unixInput0 = Math.floor(this.getDateAtUtcZero(d0).getTime() / 1000);
 					this.unixInput1 = Math.floor(this.getDateAtUtcZero(d1).getTime() / 1000);
 				}
-				this.$emit('open-form', [], [`attributes=${[
+				this.$emit('openForm', [], [`attributes=${[
 					`${this.attributeIdDate0}_${this.unixInput0}`,
 					`${this.attributeIdDate1}_${this.unixInput1}`
 				].join(',')}`], false);
@@ -781,7 +808,7 @@ const MyGantt = {
 			else this.unixInput1 = unix;
 		},
 		groupWidthSet(add) {
-			this.$emit('set-login-option', 'ganttGroupWidth', add ? this.groupWidth + 20 : this.groupWidth - 20);
+			this.$emit('setLoginOption', 'ganttGroupWidth', add ? this.groupWidth + 20 : this.groupWidth - 20);
 			this.resized();
 		},
 		pageChange(factor) {
@@ -801,7 +828,7 @@ const MyGantt = {
 		// page routing
 		paramsUpdate(pushHistory) {
 			if (this.usesPageHistory)
-				this.$emit('set-args', this.page !== 0 ? [`page=${this.page}`] : [], pushHistory);
+				this.$emit('setArgs', this.page !== 0 ? [`page=${this.page}`] : [], pushHistory);
 		},
 		paramsUpdated(reloadIfChanged) {
 			const params = { page: { parse: 'int', value: 0 } };
@@ -942,7 +969,7 @@ const MyGantt = {
 							if (!this.group0LabelExpressionIndexes.includes(i))
 								continue;
 
-							// add non-file attributes as group criteria
+							// add valid attributes as group criteria
 							const c = this.columns[i];
 							if (c.content === 'attribute' || (c.content === 'query' && c.attributeId !== null)) {
 								if (!this.isAttributeFiles(this.attributeIdMap[c.attributeId].content))
@@ -965,6 +992,7 @@ const MyGantt = {
 							groups.push({
 								lines: [[]], // each line is an array of records
 								columns: groupColumns,
+								row: r,
 								vertical: groupColumns.length === 0 ? false : groupColumns[0].vertical
 							});
 						}

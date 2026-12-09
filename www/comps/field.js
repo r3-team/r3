@@ -107,11 +107,13 @@ export default {
 				<!-- gantt -->
 				<my-gantt
 					v-if="isCalendar && field.gantt"
-					@close-inline="closeInline"
-					@open-form="(...args) => openForm(args[0],args[1],args[2],null,null)"
-					@set-args="(...args) => $emit('set-form-args',...args)"
-					@set-collection-indexes="setCollectionIndexes"
-					@set-login-option="setLoginOption"
+					@closeInline="closeInline"
+					@executeFunction="(...args) => $emit('executeFunction',...args)"
+					@openDoc="openDoc"
+					@openForm="(...args) => openForm(args[0],args[1],args[2],null,args[3])"
+					@setArgs="(...args) => $emit('set-form-args',...args)"
+					@setCollectionIndexes="setCollectionIndexes"
+					@setLoginOption="setLoginOption"
 					:attributeIdColor="field.attributeIdColor"
 					:attributeIdDate0="field.attributeIdDate0"
 					:attributeIdDate1="field.attributeIdDate1"
