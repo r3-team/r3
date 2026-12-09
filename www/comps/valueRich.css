@@ -80,14 +80,14 @@
 	font-weight: bold;
 	margin: 0px 3px;
 }
-.value-rich span {
+.value-rich > span {
 	/* auto cutting text */
 	min-width: 0px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	overflow: hidden;
 }
-.value-rich.wrap span {
+.value-rich.wrap > span {
 	white-space: normal;
 }
 .value-rich-rating-icon {
