@@ -70,8 +70,8 @@ export default {
 			<div class="area nowrap">
 				<my-button image="new.png"
 					v-if="hasCreate"
-					@trigger="$emit('open-form',[],[],false)"
-					@trigger-middle="$emit('open-form',[],[],true)"
+					@trigger="$emit('openForm',[],[],false)"
+					@trigger-middle="$emit('openForm',[],[],true)"
 					:caption="isMobile ? '' : capGen.button.new"
 					:captionTitle="capGen.button.newHint"
 				/>
@@ -94,13 +94,13 @@ export default {
 
 				<template v-if="!isMobile && !isMonth">
 					<my-button image="search.png"
-						@trigger="$emit('set-login-option','zoom',zoomDefault)"
+						@trigger="$emit('setLoginOption','zoom',zoomDefault)"
 						:active="zoom !== zoomDefault"
 						:captionTitle="capGen.button.zoomReset"
 						:naked="true"
 					/>
 					<input class="zoomSlider" type="range" min="2" max="8"
-						@change="$emit('set-login-option','zoom',parseInt($event.target.value))"
+						@change="$emit('setLoginOption','zoom',parseInt($event.target.value))"
 						:value="zoom"
 					/>
 				</template>
@@ -114,7 +114,7 @@ export default {
 
 				<my-input-collection class="selector"
 					v-for="c in collections"
-					@update:modelValue="$emit('set-collection-indexes',c.collectionId,$event)"
+					@update:modelValue="$emit('setCollectionIndexes',c.collectionId,$event)"
 					:collectionId="c.collectionId"
 					:columnIdDisplay="c.columnIdDisplay"
 					:key="c.collectionId"
@@ -123,7 +123,7 @@ export default {
 					:previewCount="isMobile ? 0 : 2"
 				/>
 
-				<select class="selector" v-if="hasChoices" :value="choiceId" @change="$emit('set-login-option','choiceId',$event.target.value)">
+				<select class="selector" v-if="hasChoices" :value="choiceId" @change="$emit('setLoginOption','choiceId',$event.target.value)">
 					<option v-for="c in choices" :value="c.id">
 						{{ getCaption('queryChoiceTitle',moduleId,c.id,c.captions,c.name) }}
 					</option>
@@ -131,7 +131,7 @@ export default {
 
 				<select
 					v-if="daysShowToggle"
-					@change="$emit('set-login-option','daysShow',parseInt($event.target.value))"
+					@change="$emit('setLoginOption','daysShow',parseInt($event.target.value))"
 					:value="daysShow"
 				>
 					<option :value="1">{{ capApp.option.days1 }}</option>
@@ -158,9 +158,10 @@ export default {
 		<div class="calendar-content">
 			<my-calendar-days
 				v-if="!isMonth"
+				@clickColumn="columnAction"
 				@clipboard="$emit('clipboard')"
-				@date-selected="dateSelected"
-				@open-form="(...args) => $emit('open-form',...args)"
+				@dateSelected="dateSelected"
+				@openForm="(...args) => $emit('openForm',...args)"
 				:columns
 				:date
 				:date0
@@ -175,8 +176,9 @@ export default {
 			/>
 			<my-calendar-month class="scroll"
 				v-if="isMonth"
-				@date-selected="dateSelected"
-				@open-form="(...args) => $emit('open-form',...args)"
+				@clickColumn="columnAction"
+				@dateSelected="dateSelected"
+				@openForm="(...args) => $emit('openForm',...args)"
 				:columns="columns"
 				:date
 				:date0
@@ -193,7 +195,7 @@ export default {
 			<!-- inline form -->
 			<my-form class="inline"
 				v-if="popUpFormInline !== null"
-				@close="$emit('close-inline')"
+				@close="$emit('closeInline')"
 				@record-deleted="get"
 				@record-updated="get"
 				@records-open="popUpFormInline.recordIds = $event"
@@ -237,7 +239,7 @@ export default {
 		query: { type: Object, required: true },
 		usesPageHistory: { type: Boolean, required: true }
 	},
-	emits: ['close-inline', 'open-form', 'record-count-change', 'set-args', 'set-collection-indexes', 'set-login-option'],
+	emits: ['closeInline', 'executeFunction', 'openDoc', 'openForm', 'recordCountChange', 'setArgs', 'setCollectionIndexes', 'setLoginOption'],
 	data() {
 		return {
 			// calendar state
@@ -346,6 +348,25 @@ export default {
 		srcBase64,
 
 		// actions
+		columnAction(c, row, middleClick) {
+			if (c.action === null)
+				return;
+
+			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
+				this.$emit('openDoc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
+			}
+			if (c.action.openForm !== null) {
+				this.$emit('openForm', [row], [], middleClick, c.action.openForm);
+			}
+			if (c.action.jsFunctionId !== null) {
+				const argValues = [];
+				for (const a of c.action.arguments) {
+					if (a.joinIndexRecordId !== null)
+						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
+				}
+				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
+			}
+		},
 		dateSet(d) {
 			if (d !== this.date) {
 				d.setHours(0, 0, 0);
@@ -359,7 +380,7 @@ export default {
 				`${this.attributeIdDate0}_${unix0}`,
 				`${this.attributeIdDate1}_${unix1}`
 			];
-			this.$emit('open-form', [], [`attributes=${attributes.join(',')}`], middleClick);
+			this.$emit('openForm', [], [`attributes=${attributes.join(',')}`], middleClick);
 		},
 		goToToday() {
 			const now = new Date();
@@ -395,7 +416,7 @@ export default {
 			if (this.isWeek) args.push(`week=${this.getWeek(this.date)}`);
 			if (this.isDays) args.push(`day=${this.date.getDate()}`);
 
-			this.$emit('set-args', args, pushHistory);
+			this.$emit('setArgs', args, pushHistory);
 		},
 		paramsUpdated(reloadIfChanged) {
 			const params = {
@@ -454,7 +475,7 @@ export default {
 			}, true).then(
 				res => {
 					this.rows = res.payload.rows;
-					this.$emit('record-count-change', this.rows.length);
+					this.$emit('recordCountChange', this.rows.length);
 				},
 				this.$root.genericError
 			);

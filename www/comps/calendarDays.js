@@ -5,9 +5,9 @@ import { getDateFormatNoYear, getDaysBetween, getUnixNowDate, isUnixUtcZero } fr
 const MyCalendarDaysEvent = {
 	name: 'my-calendar-days-event',
 	template: `<div class="eventWrap"
-		@click.ctrl.exact="$emit('click-middle')"
+		@click.ctrl.exact="$emit('clickMiddle')"
 		@click.left.exact="$emit('click')"
-		@click.middle.exact="$emit('click-middle')"
+		@click.middle.exact="$emit('clickMiddle')"
 		:style="style"
 	>
 		<div class="event" tabindex="0"
@@ -17,6 +17,8 @@ const MyCalendarDaysEvent = {
 			<div class="columnBatch calendarDays" v-for="b in columnBatches" :class="{ vertical:b.vertical }">
 				<my-value-rich
 					v-for="ind in b.columnIndexes.filter(v => values[v] !== null)"
+					@trigger="$emit('clickColumn',columns[ind],row,false)"
+					@triggerMiddle="$emit('clickColumn',columns[ind],row,true)"
 					@clipboard="$emit('clipboard')"
 					:attributeId="columns[ind].attributeId"
 					:basis="columns[ind].basis"
@@ -24,6 +26,7 @@ const MyCalendarDaysEvent = {
 					:boolAtrIcon="columns[ind].flags.boolAtrIcon"
 					:clipboard="columns[ind].flags.clipboard"
 					:display="columns[ind].display"
+					:iconIdAction="columns[ind].iconIdAction"
 					:italic="columns[ind].flags.italic"
 					:key="ind"
 					:length="columns[ind].length"
@@ -48,7 +51,7 @@ const MyCalendarDaysEvent = {
 		styleCard: { type: String, required: true },
 		values: { type: Array, required: true }
 	},
-	emits: ['click', 'click-middle', 'clipboard']
+	emits: ['click', 'clickColumn', 'clickMiddle', 'clipboard']
 };
 
 export default {
@@ -80,7 +83,8 @@ export default {
 						<my-calendar-days-event class="full"
 							v-for="ei in d.eventIndexes"
 							@click="eventClick(events.fullDaysEvents[ei].row,false)"
-							@click-middle="eventClick(events.fullDaysEvents[ei].row,true)"
+							@clickColumn="(...args) => $emit('clickColumn',...args)"
+							@clickMiddle="eventClick(events.fullDaysEvents[ei].row,true)"
 							@clipboard="$emit('clipboard')"
 							:columns
 							:columnBatches
@@ -118,7 +122,8 @@ export default {
 					<my-calendar-days-event
 						v-for="e in d.events"
 						@click="eventClick(e.row,false)"
-						@click-middle="eventClick(e.row,true)"
+						@clickColumn="(...args) => $emit('clickColumn',...args)"
+						@clickMiddle="eventClick(e.row,true)"
 						@clipboard="$emit('clipboard')"
 						:columns
 						:columnBatches
@@ -148,7 +153,7 @@ export default {
 		rows: { type: Array, required: false, default: () => [] },
 		zoom: { type: Number, required: false, default: 5 }
 	},
-	emits: ['clipboard', 'date-selected', 'open-form'],
+	emits: ['clickColumn', 'clipboard', 'dateSelected', 'openForm'],
 	data() {
 		return {
 			scrolledToStart: false,
@@ -406,7 +411,7 @@ export default {
 			}
 
 			if (this.unixInput0 !== null && this.unixInput1 !== null)
-				this.$emit('date-selected', this.unixInput0, this.unixInput1 + (isDay ? 0 : 3600), false);
+				this.$emit('dateSelected', this.unixInput0, this.unixInput1 + (isDay ? 0 : 3600), false);
 
 			this.unixInput0 = null;
 			this.unixInput1 = null;
@@ -419,7 +424,7 @@ export default {
 		},
 		eventClick(row, middleClick) {
 			if (this.hasUpdate)
-				this.$emit('open-form', [row], [], middleClick);
+				this.$emit('openForm', [row], [], middleClick);
 		},
 
 		// presentation

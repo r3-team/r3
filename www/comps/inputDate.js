@@ -460,8 +460,7 @@ export default {
 
 			<my-calendar-days
 				v-if="!viewMonth"
-				@set-date="date = $event"
-				@date-selected="dateSet"
+				@dateSelected="dateSet"
 				:date
 				:date0
 				:date1
@@ -473,8 +472,7 @@ export default {
 			/>
 			<my-calendar-month
 				v-if="viewMonth"
-				@set-date="date = $event"
-				@date-selected="dateSetByMonthView"
+				@dateSelected="dateSetByMonthView"
 				:date
 				:date0
 				:date1

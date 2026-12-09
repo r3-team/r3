@@ -38,11 +38,14 @@ export default {
 							<template v-for="(v,i) in e.values">
 								<my-value-rich class="context-calendar"
 									v-if="v !== null"
+									@trigger="$emit('clickColumn',columns[i],e.row,false)"
+									@triggerMiddle="$emit('clickColumn',columns[i],e.row,true)"
 									:attributeId="columns[i].attributeId"
 									:basis="columns[i].basis"
 									:bold="columns[i].flags.bold"
 									:boolAtrIcon="columns[i].flags.boolAtrIcon"
 									:display="columns[i].display"
+									:iconIdAction="columns[i].iconIdAction"
 									:italic="columns[i].flags.italic"
 									:key="i"
 									:length="columns[i].length"
@@ -73,11 +76,14 @@ export default {
 					<template v-for="(v,i) in e.values">
 						<my-value-rich class="context-calendar"
 							v-if="v !== null"
+							@trigger="$emit('clickColumn',columns[i],e.row,false)"
+							@triggerMiddle="$emit('clickColumn',columns[i],e.row,true)"
 							:attributeId="columns[i].attributeId"
 							:basis="columns[i].basis"
 							:bold="columns[i].flags.bold"
 							:boolAtrIcon="columns[i].flags.boolAtrIcon"
 							:display="columns[i].display"
+							:iconIdAction="columns[i].iconIdAction"
 							:italic="columns[i].flags.italic"
 							:key="i"
 							:length="columns[i].length"
@@ -109,7 +115,7 @@ export default {
 		hasUpdate: { type: Boolean, required: false, default: false },
 		rows: { type: Array, required: false, default: () => [] }
 	},
-	emits: ['date-selected', 'open-form'],
+	emits: ['clickColumn', 'dateSelected', 'openForm'],
 	data() {
 		return {
 			unixInputActive: false,
@@ -278,7 +284,7 @@ export default {
 			}
 
 			if (this.unixInput0 !== null && this.unixInput1 !== null)
-				this.$emit('date-selected', this.unixInput0, this.unixInput1, false);
+				this.$emit('dateSelected', this.unixInput0, this.unixInput1, false);
 
 			this.unixInput0 = null;
 			this.unixInput1 = null;
@@ -287,7 +293,7 @@ export default {
 			if (event.placeholder) return;
 
 			if (this.hasUpdate)
-				this.$emit('open-form', [event.row], [], middleClick);
+				this.$emit('openForm', [event.row], [], middleClick);
 		},
 		hoverDay(unix) {
 			if (!this.isRange || !this.unixInputActive) return;
