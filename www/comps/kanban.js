@@ -37,8 +37,8 @@ const MyKanbanCard = {
 								<my-value-rich
 									v-for="ind in b.columnIndexes.filter(v => row.values[v] !== null || columns[v].display === 'gallery')"
 									@clipboard="$emit('clipboard')"
-									@trigger="columnAction(columns[ind],false)"
-									@triggerMiddle="columnAction(columns[ind],true)"
+									@trigger="$emit('clickColumn',columns[ind],row,false)"
+									@triggerMiddle="$emit('clickColumn',columns[ind],row,true)"
 									:attributeId="columns[ind].attributeId"
 									:basis="columns[ind].basis"
 									:bold="columns[ind].flags.bold"
@@ -65,7 +65,7 @@ const MyKanbanCard = {
 			</table>
 		</div>
 	</div>`,
-	emits: ['click', 'clickMiddle', 'clipboard', 'executeFunction', 'openDoc', 'openForm'],
+	emits: ['click', 'clickColumn', 'clickMiddle', 'clipboard'],
 	props: {
 		clickable: { type: Boolean, required: true },
 		columns: { type: Array, required: true },
@@ -76,27 +76,6 @@ const MyKanbanCard = {
 	},
 	computed: {
 		capGen: s => s.$store.getters.captions.generic
-	},
-	methods: {
-		columnAction(c, middleClick) {
-			if (this.isTemplate || c.action === null)
-				return;
-
-			if (c.action.openDoc !== null && this.row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
-				this.$emit('openDoc', this.row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
-			}
-			if (c.action.openForm !== null) {
-				this.$emit('openForm', [this.row], [], middleClick, c.action.openForm);
-			}
-			if (c.action.jsFunctionId !== null) {
-				const argValues = [];
-				for (const a of c.action.arguments) {
-					if (a.joinIndexRecordId !== null)
-						argValues.push(this.row.indexRecordIds[a.joinIndexRecordId] ?? null);
-				}
-				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
-			}
-		},
 	}
 };
 
@@ -113,11 +92,9 @@ const MyKanbanBox = {
 		<template #item="{element,index}">
 			<my-kanban-card
 				@click="click(element,false,false)"
+				@clickColumn="(...args) => $emit('clickColumn',...args)"
 				@clickMiddle="click(element,false,true)"
 				@clipboard="$emit('clipboard')"
-				@executeFunction="(...args) => $emit('executeFunction',...args)"
-				@openDoc="(...args) => $emit('openDoc',...args)"
-				@openForm="(...args) => $emit('openForm',...args)"
 				:clickable="hasUpdate"
 				:columns
 				:columnBatches
@@ -139,7 +116,7 @@ const MyKanbanBox = {
 			/>
 		</template>
 	</draggable>`,
-	emits: ['cardCreate', 'cardsChanged', 'clipboard', 'executeFunction', 'dragActive', 'openDoc', 'openForm'],
+	emits: ['cardCreate', 'cardsChanged', 'clickColumn', 'clipboard', 'dragActive', 'openForm'],
 	props: {
 		cards: { type: Array, required: true },
 		columns: { type: Array, required: true },
@@ -303,11 +280,14 @@ const MyKanban = {
 								<div class="kanban-table-label-line">
 									<my-value-rich
 										v-for="v in x.values.filter(v => v.value !== null)"
+										@trigger="columnAction(columns[v.columnIndex],x.row,false)"
+										@triggerMiddle="columnAction(columns[v.columnIndex],x.row,true)"
 										:attributeId="columns[v.columnIndex].attributeId"
 										:basis="columns[v.columnIndex].basis"
 										:bold="columns[v.columnIndex].flags.bold"
 										:boolAtrIcon="columns[v.columnIndex].flags.boolAtrIcon"
 										:display="columns[v.columnIndex].display"
+										:iconIdAction="columns[v.columnIndex].iconIdAction"
 										:italic="columns[v.columnIndex].flags.italic"
 										:key="v.columnIndex"
 										:length="columns[v.columnIndex].length"
@@ -336,12 +316,11 @@ const MyKanban = {
 							</td>
 							<td v-if="hasNullsInX">
 								<my-kanban-box
-									@clipboard="$emit('clipboard')"
 									@cardCreate="cardCreate(null,null,$event)"
 									@cardsChanged="(...args) => set(null,null,args[0],args[1],args[2])"
+									@clickColumn="columnAction"
+									@clipboard="$emit('clipboard')"
 									@dragActive="dragActive = $event"
-									@executeFunction="(...args) => $emit('executeFunction',...args)"
-									@openDoc="(...args) => $emit('openDoc',...args)"
 									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY['null']['null']"
 									:columns
@@ -356,12 +335,11 @@ const MyKanban = {
 							</td>
 							<td v-for="x in axisEntriesX">
 								<my-kanban-box
-									@clipboard="$emit('clipboard')"
 									@cardCreate="cardCreate(x.id,null,$event)"
 									@cardsChanged="(...args) => set(x.id,null,args[0],args[1],args[2])"
+									@clickColumn="columnAction"
+									@clipboard="$emit('clipboard')"
 									@dragActive="dragActive = $event"
-									@executeFunction="(...args) => $emit('executeFunction',...args)"
-									@openDoc="(...args) => $emit('openDoc',...args)"
 									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY[x.id]['null']"
 									:columns
@@ -388,11 +366,14 @@ const MyKanban = {
 								<div class="kanban-table-label-line">
 									<my-value-rich
 										v-for="v in y.values.filter(v => v.value !== null)"
+										@trigger="columnAction(columns[v.columnIndex],y.row,false)"
+										@triggerMiddle="columnAction(columns[v.columnIndex],y.row,true)"
 										:attributeId="columns[v.columnIndex].attributeId"
 										:basis="columns[v.columnIndex].basis"
 										:bold="columns[v.columnIndex].flags.bold"
 										:boolAtrIcon="columns[v.columnIndex].flags.boolAtrIcon"
 										:display="columns[v.columnIndex].display"
+										:iconIdAction="columns[v.columnIndex].iconIdAction"
 										:italic="columns[v.columnIndex].flags.italic"
 										:key="v.columnIndex"
 										:length="columns[v.columnIndex].length"
@@ -411,12 +392,11 @@ const MyKanban = {
 							<!-- X axis NULL data field -->
 							<td v-if="hasNullsInX">
 								<my-kanban-box
-									@clipboard="$emit('clipboard')"
 									@cardCreate="cardCreate(null,y.id,$event)"
 									@cardsChanged="(...args) => set(null,y.id,args[0],args[1],args[2])"
+									@clickColumn="columnAction"
+									@clipboard="$emit('clipboard')"
 									@dragActive="dragActive = $event"
-									@executeFunction="(...args) => $emit('executeFunction',...args)"
-									@openDoc="(...args) => $emit('openDoc',...args)"
 									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY['null'][y.id]"
 									:columns
@@ -434,12 +414,11 @@ const MyKanban = {
 							<!-- X axis data fields -->
 							<td v-for="x in axisEntriesX">
 								<my-kanban-box
-									@clipboard="$emit('clipboard')"
 									@cardCreate="cardCreate(x.id,y.id,$event)"
 									@cardsChanged="(...args) => set(x.id,y.id,args[0],args[1],args[2])"
+									@clickColumn="columnAction"
+									@clipboard="$emit('clipboard')"
 									@dragActive="dragActive = $event"
-									@executeFunction="(...args) => $emit('executeFunction',...args)"
-									@openDoc="(...args) => $emit('openDoc',...args)"
 									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY[x.id][y.id]"
 									:columns
@@ -615,6 +594,25 @@ const MyKanban = {
 			const args = attributes.length === 0 ? [] : [`attributes=${attributes.join(',')}`];
 			this.$emit('openForm', [], args, middleClick);
 		},
+		columnAction(c, row, middleClick) {
+			if (c.action === null)
+				return;
+
+			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
+				this.$emit('openDoc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
+			}
+			if (c.action.openForm !== null) {
+				this.$emit('openForm', [row], [], middleClick, c.action.openForm);
+			}
+			if (c.action.jsFunctionId !== null) {
+				const argValues = [];
+				for (const a of c.action.arguments) {
+					if (a.joinIndexRecordId !== null)
+						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
+				}
+				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
+			}
+		},
 
 		// presentation
 		displayColorColumn(color) {
@@ -663,6 +661,7 @@ const MyKanban = {
 
 			const recordIds = [];
 			const recordIdMapColors = {};
+			const recordIdMapRows = {};
 			const recordIdMapValues = {};
 			let columnIndexColor = -1;
 
@@ -700,6 +699,7 @@ const MyKanban = {
 				}
 				recordIdMapColors[recordId] = columnIndexColor !== -1
 					? r.values[columnIndexColor] : null;
+				recordIdMapRows[recordId] = r;
 				recordIdMapValues[recordId] = values;
 				recordIds.push(recordId);
 			}
@@ -710,6 +710,7 @@ const MyKanban = {
 				out.push({
 					id: id,
 					style: this.displayColorColumn(recordIdMapColors[id]),
+					row: recordIdMapRows[id],
 					values: recordIdMapValues[id]
 				});
 			}
