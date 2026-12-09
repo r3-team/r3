@@ -126,7 +126,7 @@ export default {
 		orders: { type: Array, required: true },
 		query: { type: Object, required: true }
 	},
-	emits: ['reload', 'set-login-option'],
+	emits: ['reload', 'setLoginOption'],
 	data() {
 		return {
 			action: '',               // CSV action (export/import)
@@ -243,7 +243,7 @@ export default {
 			this.messageError = isError;
 		},
 		setOption(name, value) {
-			this.$emit('set-login-option', name, value);
+			this.$emit('setLoginOption', name, value);
 		},
 		send() {
 			const formData = new FormData();

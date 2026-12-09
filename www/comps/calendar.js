@@ -158,7 +158,7 @@ export default {
 		<div class="calendar-content">
 			<my-calendar-days
 				v-if="!isMonth"
-				@clickColumn="columnAction"
+				@clickColumn="(...args) => $emit('clickColumn',...args)"
 				@clipboard="$emit('clipboard')"
 				@dateSelected="dateSelected"
 				@openForm="(...args) => $emit('openForm',...args)"
@@ -176,7 +176,7 @@ export default {
 			/>
 			<my-calendar-month class="scroll"
 				v-if="isMonth"
-				@clickColumn="columnAction"
+				@clickColumn="(...args) => $emit('clickColumn',...args)"
 				@dateSelected="dateSelected"
 				@openForm="(...args) => $emit('openForm',...args)"
 				:columns="columns"
@@ -239,7 +239,7 @@ export default {
 		query: { type: Object, required: true },
 		usesPageHistory: { type: Boolean, required: true }
 	},
-	emits: ['closeInline', 'executeFunction', 'openDoc', 'openForm', 'recordCountChange', 'setArgs', 'setCollectionIndexes', 'setLoginOption'],
+	emits: ['clickColumn', 'closeInline', 'openForm', 'recordCountChange', 'setArgs', 'setCollectionIndexes', 'setLoginOption'],
 	data() {
 		return {
 			// calendar state
@@ -348,25 +348,6 @@ export default {
 		srcBase64,
 
 		// actions
-		columnAction(c, row, middleClick) {
-			if (c.action === null)
-				return;
-
-			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
-				this.$emit('openDoc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
-			}
-			if (c.action.openForm !== null) {
-				this.$emit('openForm', [row], [], middleClick, c.action.openForm);
-			}
-			if (c.action.jsFunctionId !== null) {
-				const argValues = [];
-				for (const a of c.action.arguments) {
-					if (a.joinIndexRecordId !== null)
-						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
-				}
-				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
-			}
-		},
 		dateSet(d) {
 			if (d !== this.date) {
 				d.setHours(0, 0, 0);

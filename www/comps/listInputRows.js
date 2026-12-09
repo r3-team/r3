@@ -51,8 +51,8 @@ export default {
 								<my-value-rich class="context-list-input"
 									v-if="r.values[ci] !== null && !columns[ci].flags.relHide && (!hasGalleryIcon || bi !== 0 || cii !== 0)"
 									@focus="$emit('focus')"
-									@trigger="$emit('clickedColumnAction',columns[ci],r,false)"
-									@triggerMiddle="$emit('clickedColumnAction',columns[ci],r,true)"
+									@trigger="$emit('clickedColumn',columns[ci],r,false)"
+									@triggerMiddle="$emit('clickedColumn',columns[ci],r,true)"
 									:alignEnd="columns[ci].flags.alignEnd"
 									:alignMid="columns[ci].flags.alignMid"
 									:attributeId="columns[ci].attributeId"
@@ -122,7 +122,7 @@ export default {
 		showAllValues: { type: Boolean, required: true }, // for category display option
 		showOpen: { type: Boolean, required: true }
 	},
-	emits: ['clickedColumnAction', 'clickedOpen', 'clickedOpenMiddle', 'clickedRow', 'clickedRowRemove', 'focus', 'showHelp'],
+	emits: ['clickedColumn', 'clickedOpen', 'clickedOpenMiddle', 'clickedRow', 'clickedRowRemove', 'focus', 'showHelp'],
 	computed: {
 		capGen: s => s.$store.getters.captions.generic
 	},

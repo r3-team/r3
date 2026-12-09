@@ -312,8 +312,8 @@ const MyGantt = {
 							<div class="columnBatch" :class="{ vertical:g.vertical }">
 								<my-value-rich class="context-calendar-gantt"
 									v-for="c in g.columns.filter(v => v.value !== null)"
-									@trigger="columnAction(columns[c.index],g.row,false)"
-									@triggerMiddle="columnAction(columns[c.index],g.row,true)"
+									@trigger="$emit('clickColumn',columns[c.index],g.row,false)"
+									@triggerMiddle="$emit('clickColumn',columns[c.index],g.row,true)"
 									:attributeId="columns[c.index].attributeId"
 									:bold="columns[c.index].flags.bold"
 									:boolAtrIcon="columns[c.index].flags.boolAtrIcon"
@@ -338,7 +338,7 @@ const MyGantt = {
 						<div class="gantt-group" v-for="(g,i) in groups">
 							<my-gantt-line
 								v-for="(l,li) in g.lines"
-								@clickColumn="columnAction"
+								@clickColumn="(...args) => $emit('clickColumn',...args)"
 								@clickRecord="(...args) => $emit('openForm',[args[0]],[],args[1])"
 								:class="{ 'show-line':li === g.lines.length-1 }"
 								:columns
@@ -405,7 +405,7 @@ const MyGantt = {
 		usesHotkeys: { type: Boolean, required: true },
 		usesPageHistory: { type: Boolean, required: true }
 	},
-	emits: ['closeInline', 'executeFunction', 'openDoc', 'openForm', 'setArgs', 'setCollectionIndexes', 'setLoginOption'],
+	emits: ['clickColumn', 'closeInline', 'openForm', 'setArgs', 'setCollectionIndexes', 'setLoginOption'],
 	data() {
 		return {
 			dateStart: null,
@@ -735,25 +735,6 @@ const MyGantt = {
 		},
 
 		// actions
-		columnAction(c, row, middleClick) {
-			if (c.action === null)
-				return;
-
-			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
-				this.$emit('openDoc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
-			}
-			if (c.action.openForm !== null) {
-				this.$emit('openForm', [row], [], middleClick, c.action.openForm);
-			}
-			if (c.action.jsFunctionId !== null) {
-				const argValues = [];
-				for (const a of c.action.arguments) {
-					if (a.joinIndexRecordId !== null)
-						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
-				}
-				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
-			}
-		},
 		clickHeaderItem(unix, mousedown) {
 			if (!this.hasCreate) return;
 

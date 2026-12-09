@@ -57,7 +57,7 @@ export default {
 					<my-list-csv
 						v-if="showCsv"
 						@reload="get"
-						@set-login-option="(...args) => $emit('set-login-option',args[0],args[1])"
+						@setLoginOption="(...args) => $emit('setLoginOption',args[0],args[1])"
 						:columns="columns"
 						:columnBatches="columnBatches"
 						:filters="filtersCombined"
@@ -80,13 +80,13 @@ export default {
 					/>
 					<my-list-options
 						v-if="showOptions"
-						@reset-columns="resetColumns"
-						@set-auto-renew="setAutoRenewTimer"
-						@set-cards-captions="setLoginOption('cardsCaptions',$event)"
-						@set-column-batch-sort="setColumnBatchSort"
-						@set-column-ids-by-user="$emit('set-column-ids-by-user',$event)"
-						@set-layout="setLoginOption('layout',$event)"
-						@set-page-limit="setLoginOption('limit',$event)"
+						@resetColumns="resetColumns"
+						@setAutoRenew="setAutoRenewTimer"
+						@setCardsCaptions="setLoginOption('cardsCaptions',$event)"
+						@setColumnBatchSort="setColumnBatchSort"
+						@setColumnIdsByUser="$emit('setColumnIdsByUser',$event)"
+						@setLayout="setLoginOption('layout',$event)"
+						@setPageLimit="setLoginOption('limit',$event)"
 						:autoRenew
 						:cardsCaptions
 						:columns
@@ -107,7 +107,7 @@ export default {
 		<!-- list as input field (showing record(s) from active field value) -->
 		<my-list-input-flow
 			v-if="isInput && inputAsFlow"
-			@clickedColumnAction="(...args) => columnAction(...args)"
+			@clickedColumn="(...args) => $emit('clickColumn',...args)"
 			@clickedOpen="clickOpen($event,false)"
 			@clickedOpenMiddle="clickOpen($event,true)"
 			@clickedRow="inputTriggerRow($event)"
@@ -123,7 +123,7 @@ export default {
 
 		<my-list-input-rows
 			v-if="isInput && !inputAsFlow"
-			@clickedColumnAction="(...args) => columnAction(...args)"
+			@clickedColumn="(...args) => $emit('clickColumn',...args)"
 			@clickedOpen="clickOpen($event,false)"
 			@clickedOpenMiddle="clickOpen($event,true)"
 			@clickedRow="clickInputRow();inputTriggerRow($event)"
@@ -147,8 +147,8 @@ export default {
 		<my-list-input-rows-empty
 			v-if="isInput && showInputAddLine"
 			@clicked="clickInputEmpty"
-			@clicked-open="escape();$emit('open-form',[],false,null)"
-			@clicked-open-middle="escape();$emit('open-form',[],true,null)"
+			@clicked-open="escape();$emit('openForm',[],false,null)"
+			@clicked-open-middle="escape();$emit('openForm',[],true,null)"
 			@focus="focus"
 			@key-pressed="updatedTextInput"
 			@showHelp="$emit('showHelp')"
@@ -174,8 +174,8 @@ export default {
 				<!-- record actions -->
 				<my-button image="new.png"
 					v-if="hasCreate"
-					@trigger="$emit('open-form',[],false,null)"
-					@trigger-middle="$emit('open-form',[],true,null)"
+					@trigger="$emit('openForm',[],false,null)"
+					@trigger-middle="$emit('openForm',[],true,null)"
 					:caption="showActionTitles ? capGen.button.new : ''"
 					:captionTitle="capGen.button.newHint"
 				/>
@@ -249,7 +249,7 @@ export default {
 
 				<my-input-collection
 					v-for="c in collections"
-					@update:modelValue="$emit('set-collection-indexes',c.collectionId,$event);resized()"
+					@update:modelValue="$emit('setCollectionIndexes',c.collectionId,$event);resized()"
 					:collectionId="c.collectionId"
 					:columnIdDisplay="c.columnIdDisplay"
 					:key="c.collectionId"
@@ -417,8 +417,8 @@ export default {
 									<my-value-rich
 										v-for="ind in b.columnIndexes.filter(v => v !== b.columnIndexColor && r.values[v] !== null)"
 										@clipboard="$emit('clipboard')"
-										@trigger="columnAction(columns[ind],r,false)"
-										@triggerMiddle="columnAction(columns[ind],r,true)"
+										@trigger="$emit('clickColumn',columns[ind],r,false)"
+										@triggerMiddle="$emit('clickColumn',columns[ind],r,true)"
 										:alignEnd="columns[ind].flags.alignEnd"
 										:alignMid="columns[ind].flags.alignMid"
 										:attributeId="columns[ind].attributeId"
@@ -563,8 +563,8 @@ export default {
 												<my-value-rich
 													v-for="ind in b.columnIndexes.filter(v => r.values[v] !== null)"
 													@clipboard="$emit('clipboard')"
-													@trigger="columnAction(columns[ind],r,false)"
-													@triggerMiddle="columnAction(columns[ind],r,true)"
+													@trigger="$emit('clickColumn',columns[ind],r,false)"
+													@triggerMiddle="$emit('clickColumn',columns[ind],r,true)"
 													:alignEnd="columns[ind].flags.alignEnd"
 													:alignMid="columns[ind].flags.alignMid"
 													:attributeId="columns[ind].attributeId"
@@ -600,7 +600,7 @@ export default {
 			<!-- inline form -->
 			<my-form class="inline list-inline-form"
 				v-if="popUpFormInline !== null"
-				@close="$emit('close-inline')"
+				@close="$emit('closeInline')"
 				@refresh-parent="get"
 				@record-deleted="get"
 				@record-updated="get"
@@ -669,9 +669,9 @@ export default {
 		inputValid: { type: Boolean, required: false, default: true }
 	},
 	emits: [
-		'clipboard', 'close-inline', 'executeFunction', 'open-doc', 'open-form', 'open-form-bulk', 'record-count-change',
-		'record-removed', 'records-selected', 'records-selected-original', 'set-args', 'set-column-ids-by-user',
-		'set-collection-indexes', 'set-index-record-ids', 'set-login-option', 'showDropdown', 'showHelp'
+		'clickColumn', 'clipboard', 'closeInline', 'openForm', 'openFormBulk', 'recordCountChange',
+		'recordRemoved', 'recordsSelected', 'recordsSelectedOriginal', 'setArgs', 'setColumnIdsByUser',
+		'setCollectionIndexes', 'setIndexRecordIds', 'setLoginOption', 'showDropdown', 'showHelp'
 	],
 	data() {
 		return {
@@ -1027,8 +1027,8 @@ export default {
 						indexMapRecordIds[ind].push(r.indexRecordIds[ind]);
 				}
 			}
-			this.$emit('set-index-record-ids', indexMapRecordIds);
-			this.$emit('record-count-change', this.count);
+			this.$emit('setIndexRecordIds', indexMapRecordIds);
+			this.$emit('recordCountChange', this.count);
 		},
 
 		// presentation
@@ -1065,7 +1065,7 @@ export default {
 		// parsing
 		paramsUpdate(pushHistory) {
 			if (this.usesPageHistory)
-				this.$emit('set-args', this.offset !== 0 ? [`offset=${this.offset}`] : [], pushHistory);
+				this.$emit('setArgs', this.offset !== 0 ? [`offset=${this.offset}`] : [], pushHistory);
 		},
 		paramsUpdated(reloadIfChanged) {
 			const params = { offset: { parse: 'int', value: 0 } };
@@ -1086,12 +1086,12 @@ export default {
 		},
 		clickOpen(row, middleClick) {
 			if (this.hasUpdate) {
-				this.$emit('open-form', [row], middleClick, null);
+				this.$emit('openForm', [row], middleClick, null);
 				this.escape();
 			}
 		},
 		clickOnEmpty() {
-			this.$emit('close-inline');
+			this.$emit('closeInline');
 		},
 		clickInputEmpty() {
 			if (!this.inputIsReadonly && !this.dropdownShow)
@@ -1110,7 +1110,7 @@ export default {
 
 			this.$emit('showDropdown', false);
 			this.filtersQuick = '';
-			this.$emit('records-selected', [row.indexRecordIds['0']]);
+			this.$emit('recordsSelected', [row.indexRecordIds['0']]);
 		},
 		clickRowAll() {
 			const ids = [];
@@ -1120,31 +1120,12 @@ export default {
 			this.rowsInput = this.rowsInput.concat(this.rows);
 			this.filtersQuick = '';
 			this.$emit('showDropdown', false);
-			this.$emit('records-selected', ids);
+			this.$emit('recordsSelected', ids);
 		},
 		closeHover() {
 			this.showCsv = false;
 			this.showFilters = false;
 			this.showOptions = false;
-		},
-		columnAction(c, row, middleClick) {
-			if (c.action === null)
-				return;
-
-			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
-				this.$emit('open-doc', row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
-			}
-			if (c.action.openForm !== null) {
-				this.$emit('open-form', [row], middleClick, c.action.openForm);
-			}
-			if (c.action.jsFunctionId !== null) {
-				const argValues = [];
-				for (const a of c.action.arguments) {
-					if (a.joinIndexRecordId !== null)
-						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
-				}
-				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
-			}
 		},
 		dropdownToggle(e) {
 			if (e.newState === 'closed')
@@ -1178,7 +1159,7 @@ export default {
 		resetColumns() {
 			this.setColumnBatchSort([[], []]);
 			// setting columns will reload data & aggregations
-			this.$nextTick(() => this.$emit('set-column-ids-by-user', []));
+			this.$nextTick(() => this.$emit('setColumnIdsByUser', []));
 		},
 		setAggregators(columnId, aggregator) {
 			if (!this.isTable) return;
@@ -1187,7 +1168,7 @@ export default {
 			if (aggregator !== null) v[columnId] = aggregator;
 			else delete (v[columnId]);
 
-			this.$emit('set-login-option', 'columnIdMapAggr', v);
+			this.$emit('setLoginOption', 'columnIdMapAggr', v);
 			this.reloadAggregations(true);
 		},
 		setAutoRenewTimer(v) {
@@ -1203,17 +1184,17 @@ export default {
 			}
 
 			if (v !== this.autoRenew)
-				this.$emit('set-login-option', 'autoRenew', v);
+				this.$emit('setLoginOption', 'autoRenew', v);
 		},
 		setColumnBatchSort(v) {
-			this.$emit('set-login-option', 'columnBatchSort', v);
+			this.$emit('setLoginOption', 'columnBatchSort', v);
 			this.reloadAggregations(true);
 		},
 		setColumnFilters(v) {
-			this.$emit('set-login-option', 'filtersColumn', v);
+			this.$emit('setLoginOption', 'filtersColumn', v);
 		},
 		setLoginOption(name, v) {
-			this.$emit('set-login-option', name, v);
+			this.$emit('setLoginOption', name, v);
 		},
 		setOffsetAndReload(v) {
 			this.offset = v;
@@ -1265,15 +1246,15 @@ export default {
 			this.setOrders(orderReset ? this.ordersOriginal : orders, !orderReset, orderReset);
 		},
 		setOrders(v, ordersSetByUser, ordersResetByUser) {
-			this.$emit('set-login-option', 'orders', v);
+			this.$emit('setLoginOption', 'orders', v);
 			if (ordersResetByUser) this.isOrderedByUser = false;
 			else if (ordersSetByUser) this.isOrderedByUser = true;
 		},
 		setUserFilters(v) {
-			this.$emit('set-login-option', 'filtersUser', v);
+			this.$emit('setLoginOption', 'filtersUser', v);
 		},
 		toggleHeader() {
-			this.$emit('set-login-option', 'header', !this.showHeader);
+			this.$emit('setLoginOption', 'header', !this.showHeader);
 			this.$store.commit('appResized');
 		},
 		updatedTextInput(event) {
@@ -1325,13 +1306,13 @@ export default {
 			if (this.showAllValues && !this.inputIsReadonly) {
 				const id = row.indexRecordIds['0'];
 
-				if (this.inputRecordIds.includes(id)) this.$emit('record-removed', id);
-				else this.$emit('records-selected', [id]);
+				if (this.inputRecordIds.includes(id)) this.$emit('recordRemoved', id);
+				else this.$emit('recordsSelected', [id]);
 			}
 			this.focus();
 		},
 		inputTriggerRowRemove(i) {
-			this.$emit('record-removed', this.rowsInput[i].indexRecordIds['0']);
+			this.$emit('recordRemoved', this.rowsInput[i].indexRecordIds['0']);
 			this.rowsInput.splice(i, 1);
 			this.escape();
 			this.$nextTick(this.focusOnInput);
@@ -1423,7 +1404,7 @@ export default {
 				rows.push(this.rows[rowIndex]);
 			}
 			if (this.hasUpdateBulk && rows.length !== 0)
-				this.$emit('open-form-bulk', rows, false);
+				this.$emit('openFormBulk', rows, false);
 		},
 
 		// backend calls
@@ -1560,7 +1541,7 @@ export default {
 
 					for (const recordId of this.inputRecordIds) {
 						if (!recordIdsValid.includes(recordId)) {
-							this.$emit('record-removed', recordId);
+							this.$emit('recordRemoved', recordId);
 							recordsRemoved++;
 						}
 					}
@@ -1588,7 +1569,7 @@ export default {
 							}
 						}
 						if (ids.length !== 0)
-							this.$emit('records-selected-original', this.inputMulti ? ids : ids[0]);
+							this.$emit('recordsSelectedOriginal', this.inputMulti ? ids : ids[0]);
 
 						this.inputAutoSelectDone = true;
 					}

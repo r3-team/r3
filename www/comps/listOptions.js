@@ -42,7 +42,7 @@ export default {
 						<span>{{ capGen.columns }}</span>
 						<div class="row">
 							<my-button image="refresh.png"
-								@trigger="$emit('reset-columns')"
+								@trigger="$emit('resetColumns')"
 								:caption="capGen.button.reset"
 							/>
 						</div>
@@ -129,13 +129,13 @@ export default {
 					<div class="row gap" v-if="!autoRenewOff">
 						<input v-model.number="autoRenewInput" />
 						<my-button image="cancel.png"
-							@trigger="$emit('set-auto-renew',-1)"
+							@trigger="$emit('setAutoRenew',-1)"
 							:naked="true"
 						/>
 					</div>
 					<my-button image="ok.png"
 						v-if="autoRenewOff"
-						@trigger="$emit('set-auto-renew',500)"
+						@trigger="$emit('setAutoRenew',500)"
 						:caption="capGen.button.enable"
 						:naked="true"
 					/>
@@ -189,8 +189,8 @@ export default {
 		pageLimit: { type: Number, required: true }
 	},
 	emits: [
-		'reset-columns', 'set-auto-renew', 'set-cards-captions', 'set-column-batch-sort',
-		'set-column-ids-by-user', 'set-layout', 'set-page-limit'
+		'resetColumns', 'setAutoRenew', 'setCardsCaptions', 'setColumnBatchSort',
+		'setColumnIdsByUser', 'setLayout', 'setPageLimit'
 	],
 	computed: {
 		columnBatchSortAll: s => {
@@ -222,7 +222,7 @@ export default {
 		// inputs
 		autoRenewInput: {
 			get() { return this.autoRenew; },
-			set(v) { this.$emit('set-auto-renew', (Number.isInteger(v) ? v : -1)); }
+			set(v) { this.$emit('setAutoRenew', (Number.isInteger(v) ? v : -1)); }
 		},
 		columnBatchesAllDrag: {
 			get() { return this.columnBatchesAll; },
@@ -230,15 +230,15 @@ export default {
 		},
 		cardsCaptionsInput: {
 			get() { return this.cardsCaptions; },
-			set(v) { this.$emit('set-cards-captions', v); }
+			set(v) { this.$emit('setCardsCaptions', v); }
 		},
 		layoutInput: {
 			get() { return this.layout; },
-			set(v) { this.$emit('set-layout', v); }
+			set(v) { this.$emit('setLayout', v); }
 		},
 		pageLimitInput: {
 			get() { return this.pageLimit; },
-			set(v) { this.$emit('set-page-limit', parseInt(v, 10)); }
+			set(v) { this.$emit('setPageLimit', parseInt(v, 10)); }
 		},
 
 		// simple
@@ -314,7 +314,7 @@ export default {
 				}
 			};
 
-			this.$emit('set-column-ids-by-user', outCols);
+			this.$emit('setColumnIdsByUser', outCols);
 			this.setBatchOrder(outSort, outCols);
 		},
 		dropBatchSort(v) {
@@ -351,7 +351,7 @@ export default {
 						batchSortShown[i]--;
 				}
 			}
-			this.$emit('set-column-batch-sort', [batchSortShown, batchSortAll]);
+			this.$emit('setColumnBatchSort', [batchSortShown, batchSortAll]);
 		},
 		setSettingGlobal(name, value) {
 			this.setSettingSingle(name, value);

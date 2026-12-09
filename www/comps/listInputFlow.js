@@ -12,8 +12,8 @@ export default {
 					<template v-for="(ci,cii) in b.columnIndexes">
 						<my-value-rich class="context-list-input"
 							v-if="r.values[ci] !== null"
-							@trigger="$emit('clickedColumnAction',columns[ci],r,false)"
-							@triggerMiddle="$emit('clickedColumnAction',columns[ci],r,true)"
+							@trigger="$emit('clickedColumn',columns[ci],r,false)"
+							@triggerMiddle="$emit('clickedColumn',columns[ci],r,true)"
 							:alignEnd="columns[ci].flags.alignEnd"
 							:alignMid="columns[ci].flags.alignMid"
 							:attributeId="columns[ci].attributeId"
@@ -59,7 +59,7 @@ export default {
 		rows: { type: Array, required: true },
 		showOpen: { type: Boolean, required: true }
 	},
-	emits: ['clickedColumnAction', 'clickedOpen', 'clickedOpenMiddle', 'clickedRow'],
+	emits: ['clickedColumn', 'clickedOpen', 'clickedOpenMiddle', 'clickedRow'],
 	computed: {
 		rowLastIndexActive: s => {
 			for (let i = s.rows.length - 1; i >= 0; i--) {

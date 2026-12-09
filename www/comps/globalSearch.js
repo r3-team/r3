@@ -14,9 +14,9 @@ const MyGlobalSearchModuleSearchBar = {
 	components: { MyList },
 	template: `<div class="global-search-bar" v-show="resultCount !== 0">
 		<my-list
-			@open-form="openForm"
-			@record-count-change="resultCountUpdate"
-			@set-login-option="setListOption"
+			@openForm="openForm"
+			@recordCountChange="resultCountUpdate"
+			@setLoginOption="setListOption"
 			:blockDuringLoad="false"
 			:columns="columnsProcessed"
 			:columnsAll="columns"

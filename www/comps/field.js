@@ -68,11 +68,10 @@ export default {
 				<!-- calendar -->
 				<my-calendar
 					v-if="isCalendar && !field.gantt"
+					@clickColumn="columnAction"
 					@clipboard="$emit('clipboard')"
 					@closeInline="closeInline"
-					@executeFunction="(...args) => $emit('executeFunction',...args)"
-					@openDoc="openDoc"
-					@openForm="(...args) => openForm(args[0],args[1],args[2],null,args[3])"
+					@openForm="(...args) => openForm(args[0],args[1],args[2],null,null)"
 					@recordCountChange="$emit('set-counter',field.id,$event)"
 					@setArgs="(...args) => $emit('set-form-args',...args)"
 					@setCollectionIndexes="setCollectionIndexes"
@@ -110,9 +109,8 @@ export default {
 				<my-gantt
 					v-if="isCalendar && field.gantt"
 					@closeInline="closeInline"
-					@executeFunction="(...args) => $emit('executeFunction',...args)"
-					@openDoc="openDoc"
-					@openForm="(...args) => openForm(args[0],args[1],args[2],null,args[3])"
+					@clickColumn="columnAction"
+					@openForm="(...args) => openForm(args[0],args[1],args[2],null,null)"
 					@setArgs="(...args) => $emit('set-form-args',...args)"
 					@setCollectionIndexes="setCollectionIndexes"
 					@setLoginOption="setLoginOption"
@@ -149,11 +147,10 @@ export default {
 				<!-- kanban -->
 				<my-kanban
 					v-if="isKanban"
+					@clickColumn="columnAction"
 					@clipboard="$emit('clipboard')"
 					@closeInline="closeInline"
-					@executeFunction="(...args) => $emit('executeFunction',...args)"
-					@openDoc="openDoc"
-					@openForm="(...args) => openForm(args[0],args[1],args[2],null,args[3])"
+					@openForm="(...args) => openForm(args[0],args[1],args[2],null,null)"
 					@recordCountChange="$emit('set-counter',field.id,$event)"
 					@setCollectionIndexes="setCollectionIndexes"
 					@setLoginOption="setLoginOption"
@@ -201,18 +198,17 @@ export default {
 				<!-- list -->
 				<my-list
 					v-if="isList"
+					@clickColumn="columnAction"
 					@clipboard="$emit('clipboard')"
-					@close-inline="closeInline"
-					@executeFunction="(...args) => $emit('executeFunction',...args)"
-					@open-doc="openDoc"
-					@open-form="(...args) => openForm(args[0],[],args[1],null,args[2])"
-					@open-form-bulk="(...args) => openForm(args[0],[],args[1],'bulk',args[2])"
-					@record-count-change="$emit('set-counter',field.id,$event)"
-					@set-args="(...args) => $emit('set-form-args',...args)"
-					@set-column-ids-by-user="setColumnIdsByUser"
-					@set-collection-indexes="setCollectionIndexes"
-					@set-index-record-ids="$emit('set-index-record-ids',field.id,$event)"
-					@set-login-option="setLoginOption"
+					@closeInline="closeInline"
+					@openForm="(...args) => openForm(args[0],[],args[1],null,args[2])"
+					@openFormBulk="(...args) => openForm(args[0],[],args[1],'bulk',args[2])"
+					@recordCountChange="$emit('set-counter',field.id,$event)"
+					@setArgs="(...args) => $emit('set-form-args',...args)"
+					@setColumnIdsByUser="setColumnIdsByUser"
+					@setCollectionIndexes="setCollectionIndexes"
+					@setIndexRecordIds="$emit('set-index-record-ids',field.id,$event)"
+					@setLoginOption="setLoginOption"
 					:autoRenewDefault="field.autoRenew"
 					:caption="isAlone ? caption : ''"
 					:choices
@@ -597,13 +593,12 @@ export default {
 				<!-- relationship input -->
 				<my-list
 					v-if="isRelationship"
-					@executeFunction="(...args) => $emit('executeFunction',...args)"
-					@open-doc="openDoc"
-					@open-form="(...args) => openForm(args[0],[],args[1],null,args[2])"
-					@record-removed="relationshipRecordRemoved"
-					@records-selected="relationshipRecordsSelected($event,false)"
-					@records-selected-original="relationshipRecordsSelected($event,true)"
-					@set-login-option="setLoginOption"
+					@clickColumn="columnAction"
+					@openForm="(...args) => openForm(args[0],[],args[1],null,args[2])"
+					@recordRemoved="relationshipRecordRemoved"
+					@recordsSelected="relationshipRecordsSelected($event,false)"
+					@recordsSelectedOriginal="relationshipRecordsSelected($event,true)"
+					@setLoginOption="setLoginOption"
 					@showDropdown="dropdownShow = $event"
 					@showHelp="showHelp"
 					:choices
@@ -1345,6 +1340,25 @@ export default {
 		},
 
 		// actions
+		columnAction(c, row, middleClick) {
+			if (c.action === null)
+				return;
+
+			if (c.action.openDoc !== null && row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
+				this.openDoc(row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
+			}
+			if (c.action.openForm !== null) {
+				this.openForm([row], [], middleClick, null, c.action.openForm);
+			}
+			if (c.action.jsFunctionId !== null) {
+				const argValues = [];
+				for (const a of c.action.arguments) {
+					if (a.joinIndexRecordId !== null)
+						argValues.push(row.indexRecordIds[a.joinIndexRecordId] ?? null);
+				}
+				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
+			}
+		},
 		copyToClipboard() {
 			const value = !this.isBarcode || this.value === null
 				? this.value
