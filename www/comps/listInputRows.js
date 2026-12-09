@@ -61,6 +61,7 @@ export default {
 									:boolAtrIcon="columns[ci].flags.boolAtrIcon"
 									:clipboard="columns[ci].flags.clipboard"
 									:display="columns[ci].display"
+									:iconIdAction="columns[ci].iconIdAction"
 									:italic="columns[ci].flags.italic"
 									:key="ci"
 									:length="columns[ci].length"
