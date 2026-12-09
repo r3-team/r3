@@ -21,9 +21,9 @@ const MyKanbanCard = {
 		></div>
 
 		<div class="kanban-card-content"
-			@click.ctrl.exact="$emit('click-middle')"
+			@click.ctrl.exact="$emit('clickMiddle')"
 			@click.left.exact="$emit('click')"
-			@click.middle.exact="$emit('click-middle')"
+			@click.middle.exact="$emit('clickMiddle')"
 			:class="{ clickable:clickable, template:isTemplate }"
 		>
 			<span v-if="isTemplate">{{ capGen.button.new }}</span>
@@ -35,21 +35,24 @@ const MyKanbanCard = {
 						<td>
 							<div class="columnBatch" :class="{ vertical:b.vertical }">
 								<my-value-rich
-									v-for="ind in b.columnIndexes.filter(v => values[v] !== null || columns[v].display === 'gallery')"
+									v-for="ind in b.columnIndexes.filter(v => row.values[v] !== null || columns[v].display === 'gallery')"
 									@clipboard="$emit('clipboard')"
+									@trigger="columnAction(columns[ind],false)"
+									@triggerMiddle="columnAction(columns[ind],true)"
 									:attributeId="columns[ind].attributeId"
 									:basis="columns[ind].basis"
 									:bold="columns[ind].flags.bold"
 									:boolAtrIcon="columns[ind].flags.boolAtrIcon"
 									:clipboard="columns[ind].flags.clipboard"
 									:display="columns[ind].display"
+									:iconIdAction="columns[ind].iconIdAction"
 									:italic="columns[ind].flags.italic"
 									:key="ind"
 									:length="columns[ind].length"
 									:monospace="columns[ind].flags.monospace"
 									:noShrink="columns[ind].flags.noShrink"
 									:noThousandsSep="columns[ind].flags.noThousandsSep"
-									:value="values[ind]"
+									:value="row.values[ind]"
 									:valueContent="columns[ind].value.content"
 									:valueLength="columns[ind].value.length"
 									:valueLengthFract="columns[ind].value.lengthFract"
@@ -62,17 +65,38 @@ const MyKanbanCard = {
 			</table>
 		</div>
 	</div>`,
-	emits: ['click', 'click-middle', 'clipboard'],
+	emits: ['click', 'clickMiddle', 'clipboard', 'executeFunction', 'openDoc', 'openForm'],
 	props: {
 		clickable: { type: Boolean, required: true },
 		columns: { type: Array, required: true },
 		columnBatches: { type: Array, required: true },
 		headerStyle: { type: String, required: true },
 		isTemplate: { type: Boolean, required: true },
-		values: { type: Array, required: true }
+		row: { type: Object, required: false, default: () => { return {}; } }
 	},
 	computed: {
 		capGen: s => s.$store.getters.captions.generic
+	},
+	methods: {
+		columnAction(c, middleClick) {
+			if (this.isTemplate || c.action === null)
+				return;
+
+			if (c.action.openDoc !== null && this.row.indexRecordIds[c.action.openDoc.relationIndexOpen] !== undefined) {
+				this.$emit('openDoc', this.row.indexRecordIds[c.action.openDoc.relationIndexOpen], c.action.openDoc);
+			}
+			if (c.action.openForm !== null) {
+				this.$emit('openForm', [this.row], [], middleClick, c.action.openForm);
+			}
+			if (c.action.jsFunctionId !== null) {
+				const argValues = [];
+				for (const a of c.action.arguments) {
+					if (a.joinIndexRecordId !== null)
+						argValues.push(this.row.indexRecordIds[a.joinIndexRecordId] ?? null);
+				}
+				this.$emit('executeFunction', c.action.jsFunctionId, argValues);
+			}
+		},
 	}
 };
 
@@ -81,39 +105,41 @@ const MyKanbanBox = {
 	components: { MyKanbanCard },
 	template: `<draggable class="kanban-box" handle=".dragAnchor" group="cards" itemKey="id" animation="150" direction="vertical"
 		@change="changed"
-		@end="$emit('drag-active',false)"
-		@start="$emit('drag-active',true)"
+		@end="$emit('dragActive',false)"
+		@start="$emit('dragActive',true)"
 		:class="{ dragActive:dragActive, hasCreate:hasCreate }"
 		:list="cardsShown"
 	>
 		<template #item="{element,index}">
 			<my-kanban-card
 				@click="click(element,false,false)"
-				@click-middle="click(element,false,true)"
+				@clickMiddle="click(element,false,true)"
 				@clipboard="$emit('clipboard')"
+				@executeFunction="(...args) => $emit('executeFunction',...args)"
+				@openDoc="(...args) => $emit('openDoc',...args)"
+				@openForm="(...args) => $emit('openForm',...args)"
 				:clickable="hasUpdate"
 				:columns
 				:columnBatches
 				:headerStyle
 				:isTemplate="false"
-				:values="element.values"
+				:row="element"
 			/>
 		</template>
 		<template #footer>
 			<my-kanban-card
 				v-if="hasCreate && !dragActive"
 				@click="click(null,true,false)"
-				@click-middle="click(null,true,true)"
+				@clickMiddle="click(null,true,true)"
 				:clickable="hasCreate"
 				:columns
 				:columnBatches
 				:headerStyle
 				:isTemplate="true"
-				:values="[]"
 			/>
 		</template>
 	</draggable>`,
-	emits: ['card-create', 'cards-changed', 'clipboard', 'drag-active', 'open-form'],
+	emits: ['cardCreate', 'cardsChanged', 'clipboard', 'executeFunction', 'dragActive', 'openDoc', 'openForm'],
 	props: {
 		cards: { type: Array, required: true },
 		columns: { type: Array, required: true },
@@ -170,7 +196,7 @@ const MyKanbanBox = {
 			else if (typeof e.removed !== 'undefined') event = 'removed';
 			else return;
 
-			this.$emit('cards-changed',
+			this.$emit('cardsChanged',
 				e[event].element.indexRecordIds[this.relationIndexData],
 				event,
 				JSON.parse(JSON.stringify(this.cardsShown))
@@ -181,9 +207,9 @@ const MyKanbanBox = {
 			if (!isTemplate && !this.hasUpdate) return;
 
 			if (isTemplate)
-				return this.$emit('card-create', middleClick);
+				return this.$emit('cardCreate', middleClick);
 
-			return this.$emit('open-form', element, middleClick);
+			return this.$emit('openForm', [element], [], middleClick);
 		}
 	}
 };
@@ -203,14 +229,14 @@ const MyKanban = {
 				/>
 				<my-button image="search.png"
 					v-if="!isMobile"
-					@trigger="$emit('set-login-option','kanbanZoom',zoomDefault)"
+					@trigger="$emit('setLoginOption','kanbanZoom',zoomDefault)"
 					:active="zoom !== zoomDefault"
 					:captionTitle="capGen.button.zoomReset"
 					:naked="true"
 				/>
 				<input class="zoom-factor clickable" type="range" min="1" max="10"
 					v-if="!isMobile"
-					@change="$emit('set-login-option','kanbanZoom',parseInt($event.target.value))"
+					@change="$emit('setLoginOption','kanbanZoom',parseInt($event.target.value))"
 					:value="zoom"
 				/>
 			</div>
@@ -227,7 +253,7 @@ const MyKanban = {
 				/>
 				<my-input-collection class="selector"
 					v-for="c in collections"
-					@update:modelValue="$emit('set-collection-indexes',c.collectionId,$event)"
+					@update:modelValue="$emit('setCollectionIndexes',c.collectionId,$event)"
 					:collectionId="c.collectionId"
 					:columnIdDisplay="c.columnIdDisplay"
 					:key="c.collectionId"
@@ -237,7 +263,7 @@ const MyKanban = {
 				/>
 				<select class="selector"
 					v-if="hasChoices"
-					@change="$emit('set-login-option','choiceId',$event.target.value)"
+					@change="$emit('setLoginOption','choiceId',$event.target.value)"
 					:value="choiceId"
 				>
 					<option v-for="c in choices" :value="c.id">
@@ -245,7 +271,7 @@ const MyKanban = {
 					</option>
 				</select>
 				<my-button
-					@trigger="$emit('set-login-option','kanbanShowCaptions',!showCaptions)"
+					@trigger="$emit('setLoginOption','kanbanShowCaptions',!showCaptions)"
 					:caption="capGen.label"
 					:image="showCaptions ? 'visible1.png' : 'visible0.png'"
 				/>
@@ -311,10 +337,12 @@ const MyKanban = {
 							<td v-if="hasNullsInX">
 								<my-kanban-box
 									@clipboard="$emit('clipboard')"
-									@card-create="cardCreate(null,null,$event)"
-									@cards-changed="(...args) => set(null,null,args[0],args[1],args[2])"
-									@drag-active="dragActive = $event"
-									@open-form="openForm"
+									@cardCreate="cardCreate(null,null,$event)"
+									@cardsChanged="(...args) => set(null,null,args[0],args[1],args[2])"
+									@dragActive="dragActive = $event"
+									@executeFunction="(...args) => $emit('executeFunction',...args)"
+									@openDoc="(...args) => $emit('openDoc',...args)"
+									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY['null']['null']"
 									:columns
 									:columnBatches
@@ -329,10 +357,12 @@ const MyKanban = {
 							<td v-for="x in axisEntriesX">
 								<my-kanban-box
 									@clipboard="$emit('clipboard')"
-									@card-create="cardCreate(x.id,null,$event)"
-									@cards-changed="(...args) => set(x.id,null,args[0],args[1],args[2])"
-									@drag-active="dragActive = $event"
-									@open-form="openForm"
+									@cardCreate="cardCreate(x.id,null,$event)"
+									@cardsChanged="(...args) => set(x.id,null,args[0],args[1],args[2])"
+									@dragActive="dragActive = $event"
+									@executeFunction="(...args) => $emit('executeFunction',...args)"
+									@openDoc="(...args) => $emit('openDoc',...args)"
+									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY[x.id]['null']"
 									:columns
 									:columnBatches
@@ -382,10 +412,12 @@ const MyKanban = {
 							<td v-if="hasNullsInX">
 								<my-kanban-box
 									@clipboard="$emit('clipboard')"
-									@card-create="cardCreate(null,y.id,$event)"
-									@cards-changed="(...args) => set(null,y.id,args[0],args[1],args[2])"
-									@drag-active="dragActive = $event"
-									@open-form="openForm"
+									@cardCreate="cardCreate(null,y.id,$event)"
+									@cardsChanged="(...args) => set(null,y.id,args[0],args[1],args[2])"
+									@dragActive="dragActive = $event"
+									@executeFunction="(...args) => $emit('executeFunction',...args)"
+									@openDoc="(...args) => $emit('openDoc',...args)"
+									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY['null'][y.id]"
 									:columns
 									:columnBatches
@@ -403,10 +435,12 @@ const MyKanban = {
 							<td v-for="x in axisEntriesX">
 								<my-kanban-box
 									@clipboard="$emit('clipboard')"
-									@card-create="cardCreate(x.id,y.id,$event)"
-									@cards-changed="(...args) => set(x.id,y.id,args[0],args[1],args[2])"
-									@drag-active="dragActive = $event"
-									@open-form="openForm"
+									@cardCreate="cardCreate(x.id,y.id,$event)"
+									@cardsChanged="(...args) => set(x.id,y.id,args[0],args[1],args[2])"
+									@dragActive="dragActive = $event"
+									@executeFunction="(...args) => $emit('executeFunction',...args)"
+									@openDoc="(...args) => $emit('openDoc',...args)"
+									@openForm="(...args) => $emit('openForm',...args)"
 									:cards="recordIdMapAxisXY[x.id][y.id]"
 									:columns
 									:columnBatches
@@ -434,7 +468,7 @@ const MyKanban = {
 			<!-- inline form -->
 			<my-form class="inline"
 				v-if="popUpFormInline !== null"
-				@close="$emit('close-inline')"
+				@close="$emit('closeInline')"
 				@record-deleted="get"
 				@record-updated="get"
 				@records-open="popUpFormInline.recordIds = $event"
@@ -471,7 +505,7 @@ const MyKanban = {
 		relationIndexAxisX: { type: Number, required: true },               // relation by index, serving as base for X axis (columns)
 		relationIndexAxisY: { type: Number, required: false, default: null } // relation by index, serving as base for Y axis (rows), multi-axis kanban
 	},
-	emits: ['clipboard', 'close-inline', 'open-form', 'record-count-change', 'set-args', 'set-collection-indexes', 'set-login-option'],
+	emits: ['clipboard', 'closeInline', 'executeFunction', 'openDoc', 'openForm', 'recordCountChange', 'setCollectionIndexes', 'setLoginOption'],
 	data() {
 		return {
 			axisEntriesX: [],      // entries for the X axis (columns)
@@ -579,10 +613,7 @@ const MyKanban = {
 			if (recordIdY !== null) attributes.push(`${this.attributeIdAxisY}_${recordIdY}`);
 
 			const args = attributes.length === 0 ? [] : [`attributes=${attributes.join(',')}`];
-			this.$emit('open-form', [], args, middleClick);
-		},
-		openForm(row, middleClick) {
-			this.$emit('open-form', [row], [], middleClick);
+			this.$emit('openForm', [], args, middleClick);
 		},
 
 		// presentation
@@ -723,7 +754,7 @@ const MyKanban = {
 							res.payload.rows[0].indexRecordIds[this.relationIndexAxisY] === undefined
 						)
 					) {
-						this.$emit('record-count-change', 0);
+						this.$emit('recordCountChange', 0);
 						return;
 					}
 
@@ -739,7 +770,7 @@ const MyKanban = {
 						this.recordIdMapAxisXY[r.indexRecordIds[this.relationIndexAxisX]][keyY].push(r);
 						rowCount++;
 					}
-					this.$emit('record-count-change', rowCount);
+					this.$emit('recordCountChange', rowCount);
 				},
 				this.$root.genericError
 			);
@@ -799,12 +830,8 @@ const MyKanban = {
 				}
 			}
 
-			if (requests.length !== 0) {
-				ws.sendMultiple(requests, true).then(
-					() => { },
-					this.$root.genericError
-				);
-			}
+			if (requests.length !== 0)
+				ws.sendMultiple(requests, true).then(() => { }, this.$root.genericError);
 		}
 	}
 };

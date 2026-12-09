@@ -146,12 +146,13 @@ export default {
 				<my-kanban
 					v-if="isKanban"
 					@clipboard="$emit('clipboard')"
-					@close-inline="closeInline"
-					@open-form="(...args) => openForm(args[0],args[1],args[2],null,null)"
-					@record-count-change="$emit('set-counter',field.id,$event)"
-					@set-args="(...args) => $emit('set-form-args',...args)"
-					@set-collection-indexes="setCollectionIndexes"
-					@set-login-option="setLoginOption"
+					@closeInline="closeInline"
+					@executeFunction="(...args) => $emit('executeFunction',...args)"
+					@openDoc="openDoc"
+					@openForm="(...args) => openForm(args[0],args[1],args[2],null,args[3])"
+					@recordCountChange="$emit('set-counter',field.id,$event)"
+					@setCollectionIndexes="setCollectionIndexes"
+					@setLoginOption="setLoginOption"
 					:attributeIdSort="field.attributeIdSort"
 					:choices
 					:columns
