@@ -174,7 +174,7 @@ export function getTemplateRepo(id) {
 // login sync
 const loginSync = `/*
 	# Introduction
-	This is the template for the user sync function. A user sync serves to
+	This is a template for the user sync function. A user sync serves to
 	inform an application about changed users so that it can update data
 	associated with them. It is executed whenever a user is changed.
 
@@ -187,56 +187,56 @@ const loginSync = `/*
 	# Use
 	A user sync function always receives two arguments.
 	The first argument '_event' (TEXT) contains the reason for the user sync:
-	* 'UPDATE' if user was created or changed.
-	* 'DELETE' if user was deleted.
+	* 'UPDATE' = user was created or changed
+	* 'DELETE' = user was deleted
 
 	The second argument '_user' contains the meta data of the affected user:
-	* id             INTEGER // ID of the user
-	* username       TEXT    // username of the user
-	* is_active      BOOLEAN
-	* is_admin       BOOLEAN
-	* is_limited     BOOLEAN
-	* is_public      BOOLEAN
-	* department     TEXT
-	* email          TEXT
-	* location       TEXT
-	* name_display   TEXT
-	* name_fore      TEXT
-	* name_sur       TEXT
-	* notes          TEXT
-	* organization   TEXT
-	* phone_fax      TEXT
-	* phone_mobile   TEXT
-	* phone_landline TEXT
+	* id                INTEGER // ID of the user
+	* username          TEXT    // username of the user
+	* is_active         BOOLEAN
+	* is_admin          BOOLEAN
+	* is_limited        BOOLEAN
+	* is_public         BOOLEAN
+	* department        TEXT
+	* division          TEXT
+	* email             TEXT
+	* employee_number   TEXT
+	* employee_position TEXT
+	* employee_title    TEXT
+	* gender            TEXT
+	* location          TEXT
+	* name_display      TEXT
+	* name_fore         TEXT
+	* name_initials     TEXT
+	* name_middle       TEXT
+	* name_sur          TEXT
+	* notes             TEXT
+	* organization      TEXT
+	* phone_fax         TEXT
+	* phone_mobile      TEXT
+	* phone_landline    TEXT
+	* text1-10          TEXT // 10 custom text fields
 */
 $BODY$
 DECLARE
 BEGIN
 	/* Example implementation
-	In update event, check if a record for the current user ID already exists;
+	In update event, check if a record for the current user already exists;
 	if not, create one - update otherwise.
 	In delete event, remove the user association but keep the user record.
 
 	IF _event = 'UPDATED' THEN
-		IF (
-			SELECT id
+		IF EXISTS(
+			SELECT 1
 			FROM my_app.my_users
 			WHERE user_id = _user.id
-		) IS NULL THEN
-			INSERT INTO my_app.my_users (
-				firstname,
-				lastname,
-				user_id
-			) VALUES (
-				_user.name_fore,
-				_user.name_sur,
-				_user.id
-			);
+			LIMIT 1
+		) = FALSE THEN
+			INSERT INTO my_app.my_users (firstname, lastname, user_id)
+			VALUES (_user.name_fore, _user.name_sur, _user.id);
 		ELSE
 			UPDATE my_app.my_users
-			SET
-				firstname = _user.name_fore,
-				lastname  = _user.name_sur
+			SET firstname = _user.name_fore, lastname = _user.name_sur
 			WHERE user_id = _user.id;
 		END IF;
 	ELSE
