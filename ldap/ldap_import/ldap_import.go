@@ -9,6 +9,7 @@ import (
 	"r3/ldap/ldap_conn"
 	"r3/log"
 	"r3/login"
+	"r3/login/login_metaMap"
 	"r3/types"
 	"slices"
 	"strings"
@@ -63,40 +64,8 @@ func run(ldapId int64) error {
 		attributes = append(attributes, "userAccountControl")
 	}
 
-	// add login meta attributes if set
-	if ldap.LoginMetaMap.Department != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.Department)
-	}
-	if ldap.LoginMetaMap.Email != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.Email)
-	}
-	if ldap.LoginMetaMap.Location != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.Location)
-	}
-	if ldap.LoginMetaMap.NameDisplay != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.NameDisplay)
-	}
-	if ldap.LoginMetaMap.NameFore != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.NameFore)
-	}
-	if ldap.LoginMetaMap.NameSur != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.NameSur)
-	}
-	if ldap.LoginMetaMap.Notes != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.Notes)
-	}
-	if ldap.LoginMetaMap.Organization != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.Organization)
-	}
-	if ldap.LoginMetaMap.PhoneFax != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.PhoneFax)
-	}
-	if ldap.LoginMetaMap.PhoneLandline != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.PhoneLandline)
-	}
-	if ldap.LoginMetaMap.PhoneMobile != "" {
-		attributes = append(attributes, ldap.LoginMetaMap.PhoneMobile)
-	}
+	// add login meta attributes
+	attributes = append(attributes, getAttributesForLoginMeta(ldap.LoginMetaMap)...)
 
 	// MS AD: we have two choices to lookup nested groups
 	// 1. lookup memberships of user (member attribute with LDAP_MATCHING_RULE_IN_CHAIN)
@@ -219,39 +188,12 @@ func run(ldapId int64) error {
 					}
 				}
 
-				if ldap.LoginMetaMap.Department != "" {
-					l.meta.Department = entry.GetAttributeValue(ldap.LoginMetaMap.Department)
+				// apply meta data values from LDAP entry
+				entryValueMap := make(map[string]any)
+				for _, attr := range entry.Attributes {
+					entryValueMap[attr.Name] = entry.GetAttributeValue(attr.Name)
 				}
-				if ldap.LoginMetaMap.Email != "" {
-					l.meta.Email = entry.GetAttributeValue(ldap.LoginMetaMap.Email)
-				}
-				if ldap.LoginMetaMap.Location != "" {
-					l.meta.Location = entry.GetAttributeValue(ldap.LoginMetaMap.Location)
-				}
-				if ldap.LoginMetaMap.NameDisplay != "" {
-					l.meta.NameDisplay = entry.GetAttributeValue(ldap.LoginMetaMap.NameDisplay)
-				}
-				if ldap.LoginMetaMap.NameFore != "" {
-					l.meta.NameFore = entry.GetAttributeValue(ldap.LoginMetaMap.NameFore)
-				}
-				if ldap.LoginMetaMap.NameSur != "" {
-					l.meta.NameSur = entry.GetAttributeValue(ldap.LoginMetaMap.NameSur)
-				}
-				if ldap.LoginMetaMap.Notes != "" {
-					l.meta.Notes = entry.GetAttributeValue(ldap.LoginMetaMap.Notes)
-				}
-				if ldap.LoginMetaMap.Organization != "" {
-					l.meta.Organization = entry.GetAttributeValue(ldap.LoginMetaMap.Organization)
-				}
-				if ldap.LoginMetaMap.PhoneFax != "" {
-					l.meta.PhoneFax = entry.GetAttributeValue(ldap.LoginMetaMap.PhoneFax)
-				}
-				if ldap.LoginMetaMap.PhoneLandline != "" {
-					l.meta.PhoneLandline = entry.GetAttributeValue(ldap.LoginMetaMap.PhoneLandline)
-				}
-				if ldap.LoginMetaMap.PhoneMobile != "" {
-					l.meta.PhoneMobile = entry.GetAttributeValue(ldap.LoginMetaMap.PhoneMobile)
-				}
+				l.meta = login_metaMap.ReadMetaFromMapIf(ldap.LoginMetaMap, entryValueMap)
 
 				// role ID is empty if just users are queried
 				if ldap.AssignRoles && role.RoleId != uuid.Nil && !slices.Contains(l.roleIds, role.RoleId) {
@@ -286,4 +228,94 @@ func run(ldapId int64) error {
 
 	log.Info(log.ContextLdap, fmt.Sprintf("finished login import for '%s'", ldap.Name))
 	return nil
+}
+
+func getAttributesForLoginMeta(loginMetaMap types.LoginMeta) []string {
+	atrs := make([]string, 0)
+
+	if loginMetaMap.Department != "" {
+		atrs = append(atrs, loginMetaMap.Department)
+	}
+	if loginMetaMap.Division != "" {
+		atrs = append(atrs, loginMetaMap.Division)
+	}
+	if loginMetaMap.Email != "" {
+		atrs = append(atrs, loginMetaMap.Email)
+	}
+	if loginMetaMap.EmployeeNumber != "" {
+		atrs = append(atrs, loginMetaMap.EmployeeNumber)
+	}
+	if loginMetaMap.EmployeePosition != "" {
+		atrs = append(atrs, loginMetaMap.EmployeePosition)
+	}
+	if loginMetaMap.EmployeeTitle != "" {
+		atrs = append(atrs, loginMetaMap.EmployeeTitle)
+	}
+	if loginMetaMap.Gender != "" {
+		atrs = append(atrs, loginMetaMap.Gender)
+	}
+	if loginMetaMap.Location != "" {
+		atrs = append(atrs, loginMetaMap.Location)
+	}
+	if loginMetaMap.NameDisplay != "" {
+		atrs = append(atrs, loginMetaMap.NameDisplay)
+	}
+	if loginMetaMap.NameFore != "" {
+		atrs = append(atrs, loginMetaMap.NameFore)
+	}
+	if loginMetaMap.NameInitials != "" {
+		atrs = append(atrs, loginMetaMap.NameInitials)
+	}
+	if loginMetaMap.NameMiddle != "" {
+		atrs = append(atrs, loginMetaMap.NameMiddle)
+	}
+	if loginMetaMap.NameSur != "" {
+		atrs = append(atrs, loginMetaMap.NameSur)
+	}
+	if loginMetaMap.Notes != "" {
+		atrs = append(atrs, loginMetaMap.Notes)
+	}
+	if loginMetaMap.Organization != "" {
+		atrs = append(atrs, loginMetaMap.Organization)
+	}
+	if loginMetaMap.PhoneFax != "" {
+		atrs = append(atrs, loginMetaMap.PhoneFax)
+	}
+	if loginMetaMap.PhoneLandline != "" {
+		atrs = append(atrs, loginMetaMap.PhoneLandline)
+	}
+	if loginMetaMap.PhoneMobile != "" {
+		atrs = append(atrs, loginMetaMap.PhoneMobile)
+	}
+	if loginMetaMap.Text1 != "" {
+		atrs = append(atrs, loginMetaMap.Text1)
+	}
+	if loginMetaMap.Text2 != "" {
+		atrs = append(atrs, loginMetaMap.Text2)
+	}
+	if loginMetaMap.Text3 != "" {
+		atrs = append(atrs, loginMetaMap.Text3)
+	}
+	if loginMetaMap.Text4 != "" {
+		atrs = append(atrs, loginMetaMap.Text4)
+	}
+	if loginMetaMap.Text5 != "" {
+		atrs = append(atrs, loginMetaMap.Text5)
+	}
+	if loginMetaMap.Text6 != "" {
+		atrs = append(atrs, loginMetaMap.Text6)
+	}
+	if loginMetaMap.Text7 != "" {
+		atrs = append(atrs, loginMetaMap.Text7)
+	}
+	if loginMetaMap.Text8 != "" {
+		atrs = append(atrs, loginMetaMap.Text8)
+	}
+	if loginMetaMap.Text9 != "" {
+		atrs = append(atrs, loginMetaMap.Text9)
+	}
+	if loginMetaMap.Text10 != "" {
+		atrs = append(atrs, loginMetaMap.Text10)
+	}
+	return atrs
 }

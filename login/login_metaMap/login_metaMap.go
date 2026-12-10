@@ -101,7 +101,7 @@ func Set_tx(ctx context.Context, tx pgx.Tx, loginProvider types.DbSchemaInstance
 
 // for every meta field mapped, check if there is any difference between old and new login meta data
 // returns updated login meta data and TRUE if a change occured
-func UpdateChangedMeta(metaMap types.LoginMeta, metaOld types.LoginMeta, metaNew types.LoginMeta) (types.LoginMeta, bool) {
+func UpdateChangedMeta(metaMap, metaOld, metaNew types.LoginMeta) (types.LoginMeta, bool) {
 	updated := false
 	if metaMap.Department != "" && metaNew.Department != metaOld.Department {
 		metaOld.Department = metaNew.Department
@@ -218,7 +218,7 @@ func UpdateChangedMeta(metaMap types.LoginMeta, metaOld types.LoginMeta, metaNew
 	return metaOld, updated
 }
 
-func ReadMetaFromMapIf(metaMap types.LoginMeta, dataIf map[string]interface{}) types.LoginMeta {
+func ReadMetaFromMapIf(metaMap types.LoginMeta, dataIf map[string]any) types.LoginMeta {
 	var metaNew types.LoginMeta
 
 	if metaMap.Department != "" {
