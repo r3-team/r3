@@ -111,7 +111,6 @@ func OpenId(ctx context.Context, oauthClientId int64, code, codeVerifier string)
 	var tokenExpiryHours pgtype.Int4
 	var roleIds []uuid.UUID
 	var roleIdsEx []uuid.UUID
-	var metaEx types.LoginMeta
 	var limited = false
 	var newLogin = false
 	var loginMigrate = false
@@ -175,10 +174,11 @@ func OpenId(ctx context.Context, oauthClientId int64, code, codeVerifier string)
 
 	// read mapped login meta data from ID token claims
 	meta := login_metaMap.ReadMetaFromMapIf(c.LoginMetaMap, claims)
+	metaEx := types.LoginMeta{}
 	if newLogin {
 		metaEx = meta
 	} else {
-		metaEx, err := login_meta.Get_tx(ctx, tx, l.Id)
+		metaEx, err = login_meta.Get_tx(ctx, tx, l.Id)
 		if err != nil {
 			return types.LoginAuthResult{}, err
 		}
