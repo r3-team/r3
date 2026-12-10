@@ -277,6 +277,215 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			ALTER TABLE app.column_argument ADD   COLUMN join_index_record_id SMALLINT;
 			ALTER TABLE app.column_argument DROP  CONSTRAINT column_argument_pkey;
 			ALTER TABLE app.column_argument ADD   CONSTRAINT column_argument_pkey PRIMARY KEY (column_id, "content", "position");
+
+			-- new login meta values
+			UPDATE instance.login_meta SET department = '' WHERE department IS NULL;
+			UPDATE instance.login_meta SET email = '' WHERE email IS NULL;
+			UPDATE instance.login_meta SET phone_mobile = '' WHERE phone_mobile IS NULL;
+			UPDATE instance.login_meta SET phone_landline = '' WHERE phone_landline IS NULL;
+			UPDATE instance.login_meta SET phone_fax = '' WHERE phone_fax IS NULL;
+			UPDATE instance.login_meta SET notes = '' WHERE notes IS NULL;
+			UPDATE instance.login_meta SET name_fore = '' WHERE name_fore IS NULL;
+			UPDATE instance.login_meta SET name_sur = '' WHERE name_sur IS NULL;
+			UPDATE instance.login_meta SET name_display = '' WHERE name_display IS NULL;
+			UPDATE instance.login_meta SET organization = '' WHERE organization IS NULL;
+			UPDATE instance.login_meta SET location = '' WHERE location IS NULL;
+
+			ALTER TABLE instance.login_meta ALTER COLUMN department SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN email SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN phone_mobile SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN phone_landline SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN phone_fax SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN notes SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN name_fore SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN name_sur SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN name_display SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN organization SET NOT NULL;
+			ALTER TABLE instance.login_meta ALTER COLUMN location SET NOT NULL;
+
+			UPDATE instance.login_meta_map SET department = '' WHERE department IS NULL;
+			UPDATE instance.login_meta_map SET email = '' WHERE email IS NULL;
+			UPDATE instance.login_meta_map SET phone_mobile = '' WHERE phone_mobile IS NULL;
+			UPDATE instance.login_meta_map SET phone_landline = '' WHERE phone_landline IS NULL;
+			UPDATE instance.login_meta_map SET phone_fax = '' WHERE phone_fax IS NULL;
+			UPDATE instance.login_meta_map SET notes = '' WHERE notes IS NULL;
+			UPDATE instance.login_meta_map SET name_fore = '' WHERE name_fore IS NULL;
+			UPDATE instance.login_meta_map SET name_sur = '' WHERE name_sur IS NULL;
+			UPDATE instance.login_meta_map SET name_display = '' WHERE name_display IS NULL;
+			UPDATE instance.login_meta_map SET organization = '' WHERE organization IS NULL;
+			UPDATE instance.login_meta_map SET location = '' WHERE location IS NULL;
+
+			ALTER TABLE instance.login_meta_map ALTER COLUMN department SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN email SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN phone_mobile SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN phone_landline SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN phone_fax SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN notes SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN name_fore SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN name_sur SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN name_display SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN organization SET NOT NULL;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN location SET NOT NULL;
+
+			ALTER TABLE instance.login_meta
+				ADD COLUMN division VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN employee_number VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN employee_position VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN employee_title VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN gender VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN name_initials VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN name_middle VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text1 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text2 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text3 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text4 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text5 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text6 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text7 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text8 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text9 VARCHAR(512) NOT NULL DEFAULT '',
+				ADD COLUMN text10 VARCHAR(512) NOT NULL DEFAULT '';
+
+			ALTER TABLE instance.login_meta ALTER COLUMN division DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN employee_number DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN employee_position DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN employee_title DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN gender DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN name_initials DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN name_middle DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text1 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text2 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text3 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text4 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text5 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text6 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text7 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text8 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text9 DROP DEFAULT;
+			ALTER TABLE instance.login_meta ALTER COLUMN text10 DROP DEFAULT;
+
+			ALTER TABLE instance.login_meta_map
+				ADD COLUMN division TEXT NOT NULL DEFAULT '',
+				ADD COLUMN employee_number TEXT NOT NULL DEFAULT '',
+				ADD COLUMN employee_position TEXT NOT NULL DEFAULT '',
+				ADD COLUMN employee_title TEXT NOT NULL DEFAULT '',
+				ADD COLUMN gender TEXT NOT NULL DEFAULT '',
+				ADD COLUMN name_initials TEXT NOT NULL DEFAULT '',
+				ADD COLUMN name_middle TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text1 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text2 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text3 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text4 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text5 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text6 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text7 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text8 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text9 TEXT NOT NULL DEFAULT '',
+				ADD COLUMN text10 TEXT NOT NULL DEFAULT '';
+
+			ALTER TABLE instance.login_meta_map ALTER COLUMN division DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN employee_number DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN employee_position DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN employee_title DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN gender DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN name_initials DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN name_middle DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text1 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text2 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text3 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text4 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text5 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text6 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text7 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text8 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text9 DROP DEFAULT;
+			ALTER TABLE instance.login_meta_map ALTER COLUMN text10 DROP DEFAULT;
+
+			CREATE UNIQUE INDEX ind_ldap_unique         ON instance.login_meta_map (ldap_id);
+			CREATE UNIQUE INDEX ind_oauth_client_unique ON instance.login_meta_map (oauth_client_id);
+
+			ALTER TYPE instance.user_data
+				ADD ATTRIBUTE division VARCHAR(512),
+				ADD ATTRIBUTE employee_number VARCHAR(512),
+				ADD ATTRIBUTE employee_position VARCHAR(512),
+				ADD ATTRIBUTE employee_title VARCHAR(512),
+				ADD ATTRIBUTE gender VARCHAR(512),
+				ADD ATTRIBUTE name_initials VARCHAR(512),
+				ADD ATTRIBUTE name_middle VARCHAR(512),
+				ADD ATTRIBUTE text1 VARCHAR(512),
+				ADD ATTRIBUTE text2 VARCHAR(512),
+				ADD ATTRIBUTE text3 VARCHAR(512),
+				ADD ATTRIBUTE text4 VARCHAR(512),
+				ADD ATTRIBUTE text5 VARCHAR(512),
+				ADD ATTRIBUTE text6 VARCHAR(512),
+				ADD ATTRIBUTE text7 VARCHAR(512),
+				ADD ATTRIBUTE text8 VARCHAR(512),
+				ADD ATTRIBUTE text9 VARCHAR(512),
+				ADD ATTRIBUTE text10 VARCHAR(512);
+
+			CREATE OR REPLACE FUNCTION instance.user_sync(
+				_module_name TEXT,
+				_pg_function_name TEXT,
+				_login_id INTEGER,
+				_event TEXT)
+				RETURNS void
+				LANGUAGE 'plpgsql'
+			AS $BODY$
+			DECLARE
+				_d   instance.user_data;
+				_rec RECORD;
+				_sql TEXT;
+			BEGIN
+				IF _event <> 'DELETED' AND _event <> 'UPDATED' THEN
+					RETURN;
+				END IF;
+
+				_sql := FORMAT('SELECT "%s"."%s"($1,$2)', _module_name, _pg_function_name);
+
+				FOR _rec IN (
+					SELECT
+						l.id, l.name, l.active, l.admin, l.limited, l.no_auth,
+						m.department, m.division, m.email, m.gender, m.location,
+						m.employee_number, m.employee_position, m.employee_title,
+						m.name_display, m.name_fore, m.name_initials, m.name_middle, m.name_sur,
+						m.notes, m.organization, m.phone_fax, m.phone_mobile, m.phone_landline
+					FROM      instance.login      AS l
+					LEFT JOIN instance.login_meta AS m ON m.login_id = l.id
+					WHERE _login_id IS NULL
+					OR    _login_id = l.id
+				) LOOP
+					-- login
+					_d.id         := _rec.id;
+					_d.username   := _rec.name;
+					_d.is_active  := _rec.active;
+					_d.is_admin   := _rec.admin;
+					_d.is_limited := _rec.limited;
+					_d.is_public  := _rec.no_auth;
+
+					-- meta
+					_d.department        := COALESCE(_rec.department, '');
+					_d.division          := COALESCE(_rec.division, '');
+					_d.email             := COALESCE(_rec.email, '');
+					_d.gender            := COALESCE(_rec.gender, '');
+					_d.employee_number   := COALESCE(_rec.employee_number, '');
+					_d.employee_position := COALESCE(_rec.employee_position, '');
+					_d.employee_title    := COALESCE(_rec.employee_title, '');
+					_d.location          := COALESCE(_rec.location, '');
+					_d.name_display      := COALESCE(_rec.name_display, '');
+					_d.name_fore         := COALESCE(_rec.name_fore, '');
+					_d.name_initials     := COALESCE(_rec.name_initials, '');
+					_d.name_middle       := COALESCE(_rec.name_middle, '');
+					_d.name_sur          := COALESCE(_rec.name_sur, '');
+					_d.notes             := COALESCE(_rec.notes, '');
+					_d.organization      := COALESCE(_rec.organization, '');
+					_d.phone_fax         := COALESCE(_rec.phone_fax, '');
+					_d.phone_mobile      := COALESCE(_rec.phone_mobile, '');
+					_d.phone_landline    := COALESCE(_rec.phone_landline, '');
+
+					EXECUTE _sql USING _event, _d;
+				END LOOP;
+			END;
+			$BODY$;
 		`); err != nil {
 			return "", err
 		}

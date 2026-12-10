@@ -365,21 +365,31 @@
 			"tokenExpiryHours": "Maksimālais sesijas laiks stundās"
 		},
 		"loginMeta": {
+			"custom": "Custom fields",
 			"department": "Department",
 			"dialog": {
 				"notUniqueEmail": "The same email address has also been assigned to a different user."
 			},
+			"division": "Division",
 			"email": "Email",
+			"employeeNumber": "Number",
+			"employeePosition": "Position",
+			"employeeTitle": "Title",
+			"employment": "Employment",
+			"gender": "Gender",
 			"location": "Location",
 			"nameDisplay": "Display name",
 			"nameFore": "Forename",
+			"nameInitials": "Initials",
+			"nameMiddle": "Middle name(s)",
 			"nameSur": "Surname",
 			"notes": "Description",
 			"organization": "Organization",
 			"phone": "Phone",
 			"phoneFax": "Fax",
 			"phoneLandline": "Landline",
-			"phoneMobile": "Mobile"
+			"phoneMobile": "Mobile",
+			"text": "Text"
 		},
 		"loginSessions": {
 			"noData": "No sessions available",

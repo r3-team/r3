@@ -365,21 +365,31 @@
 			"tokenExpiryHours": "Maks. saat cinsinden oturum süresi"
 		},
 		"loginMeta": {
+			"custom": "Custom fields",
 			"department": "Departman",
 			"dialog": {
 				"notUniqueEmail": "Aynı e-posta adresi farklı bir kullanıcıya da atandı."
 			},
+			"division": "Division",
 			"email": "E-posta",
+			"employeeNumber": "Number",
+			"employeePosition": "Position",
+			"employeeTitle": "Title",
+			"employment": "Employment",
+			"gender": "Gender",
 			"location": "Konum",
 			"nameDisplay": "Ekran adı",
 			"nameFore": "Adı",
+			"nameInitials": "Initials",
+			"nameMiddle": "Middle name(s)",
 			"nameSur": "Soyadı",
 			"notes": "Tanım",
 			"organization": "Organizasyon",
 			"phone": "Telefon",
 			"phoneFax": "Faks",
 			"phoneLandline": "Sabit hat",
-			"phoneMobile": "Mobil"
+			"phoneMobile": "Mobil",
+			"text": "Text"
 		},
 		"loginSessions": {
 			"noData": "Mevcut oturum yok",

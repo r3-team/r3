@@ -68,17 +68,34 @@ type LoginFavorite struct {
 	Title    pgtype.Text `json:"title"`    // user defined title of favorite, empty if not set
 }
 type LoginMeta struct {
-	Department    string `json:"department"`
-	Email         string `json:"email"`
-	Location      string `json:"location"`
-	Notes         string `json:"notes"`
-	Organization  string `json:"organization"`
-	PhoneFax      string `json:"phoneFax"`
-	PhoneLandline string `json:"phoneLandline"`
-	PhoneMobile   string `json:"phoneMobile"`
-	NameDisplay   string `json:"nameDisplay"`
-	NameFore      string `json:"nameFore"`
-	NameSur       string `json:"nameSur"`
+	Department       string `json:"department"`
+	Division         string `json:"division"`
+	Email            string `json:"email"`
+	EmployeeNumber   string `json:"employeeNumber"`
+	EmployeePosition string `json:"employeePosition"`
+	EmployeeTitle    string `json:"employeeTitle"`
+	Gender           string `json:"gender"`
+	Location         string `json:"location"`
+	NameDisplay      string `json:"nameDisplay"`
+	NameFore         string `json:"nameFore"`
+	NameInitials     string `json:"nameInitials"`
+	NameMiddle       string `json:"nameMiddle"`
+	NameSur          string `json:"nameSur"`
+	Notes            string `json:"notes"`
+	Organization     string `json:"organization"`
+	PhoneFax         string `json:"phoneFax"`
+	PhoneLandline    string `json:"phoneLandline"`
+	PhoneMobile      string `json:"phoneMobile"`
+	Text1            string `json:"text1"`
+	Text2            string `json:"text2"`
+	Text3            string `json:"text3"`
+	Text4            string `json:"text4"`
+	Text5            string `json:"text5"`
+	Text6            string `json:"text6"`
+	Text7            string `json:"text7"`
+	Text8            string `json:"text8"`
+	Text9            string `json:"text9"`
+	Text10           string `json:"text10"`
 }
 type LoginMfaToken struct {
 	Id   int64  `json:"id"`

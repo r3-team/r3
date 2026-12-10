@@ -316,6 +316,11 @@
 }
 
 /* login meta */
+.admin-login-meta .title-cell {
+	display: flex;
+	flex-flow: row nowrap;
+	align-items: center;
+}
 .admin-login-meta .title-cell > img {
 	width: 16px;
 	height: 16px;

@@ -365,21 +365,31 @@
 			"tokenExpiryHours": "Tempo máximo de sessão em horas"
 		},
 		"loginMeta": {
+			"custom": "Custom fields",
 			"department": "Departamento",
 			"dialog": {
 				"notUniqueEmail": "O mesmo endereço de e-mail também foi atribuído a um utilizador diferente."
 			},
+			"division": "Division",
 			"email": "E-mail",
+			"employeeNumber": "Number",
+			"employeePosition": "Position",
+			"employeeTitle": "Title",
+			"employment": "Employment",
+			"gender": "Gender",
 			"location": "Localização",
 			"nameDisplay": "Nome a exibir",
 			"nameFore": "Primeiro nome",
+			"nameInitials": "Initials",
+			"nameMiddle": "Middle name(s)",
 			"nameSur": "Apelido",
 			"notes": "Descrição",
 			"organization": "Organização",
 			"phone": "Telefone",
 			"phoneFax": "Fax",
 			"phoneLandline": "Telefone fixo",
-			"phoneMobile": "Telemóvel"
+			"phoneMobile": "Telemóvel",
+			"text": "Text"
 		},
 		"loginSessions": {
 			"noData": "Não há sessões disponíveis",

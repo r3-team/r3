@@ -12,6 +12,7 @@ import (
 	"r3/log"
 	"r3/login"
 	"r3/login/login_clusterEvent"
+	"r3/login/login_meta"
 	"r3/login/login_metaMap"
 	"r3/types"
 	"r3/types/constants"
@@ -126,53 +127,40 @@ func OpenId(ctx context.Context, oauthClientId int64, code, codeVerifier string)
 	defer tx.Rollback(ctx)
 
 	if err := tx.QueryRow(ctx, `
-		SELECT l.id, l.name, l.salt_kdf, l.admin, l.limited, l.token_expiry_hours, l.active,
+		SELECT id, name, salt_kdf, admin, limited, token_expiry_hours, active,
 			(
-				l.oauth_client_id IS DISTINCT FROM $1 AND
-				l.oauth_iss       IS DISTINCT FROM $2 AND
-				l.oauth_sub       IS DISTINCT FROM $3 AND
-				TRUE              = $4
+				oauth_client_id IS DISTINCT FROM $1 AND
+				oauth_iss       IS DISTINCT FROM $2 AND
+				oauth_sub       IS DISTINCT FROM $3 AND
+				TRUE            = $4
 			) AS login_migrate,
 			ARRAY(
 				SELECT role_id
 				FROM instance.login_role
 				WHERE login_id = l.id
 				ORDER BY role_id
-			)::UUID[],
-			COALESCE(m.department, ''),
-			COALESCE(m.email, ''),
-			COALESCE(m.location, ''),
-			COALESCE(m.name_display, ''),
-			COALESCE(m.name_fore, ''),
-			COALESCE(m.name_sur, ''),
-			COALESCE(m.notes, ''),
-			COALESCE(m.organization, ''),
-			COALESCE(m.phone_fax, ''),
-			COALESCE(m.phone_landline, ''),
-			COALESCE(m.phone_mobile, '')
-		FROM      instance.login      AS l
-		LEFT JOIN instance.login_meta AS m ON m.login_id = l.id
+			)::UUID[]
+		FROM instance.login AS l
 		WHERE (
 			-- known login for this OAuth client
-			l.oauth_client_id = $1 AND
-			l.oauth_iss       = $2 AND
-			l.oauth_sub       = $3
+			oauth_client_id = $1 AND
+			oauth_iss       = $2 AND
+			oauth_sub       = $3
 		)
 		OR (
 			-- migration option: login matched by username
-			l.oauth_client_id IS DISTINCT FROM $1 AND
-			l.oauth_iss       IS DISTINCT FROM $2 AND
-			l.oauth_sub       IS DISTINCT FROM $3 AND
-			TRUE              = $4 AND
-			l.name            = $5
+			oauth_client_id IS DISTINCT FROM $1 AND
+			oauth_iss       IS DISTINCT FROM $2 AND
+			oauth_sub       IS DISTINCT FROM $3 AND
+			TRUE            = $4 AND
+			name            = $5
 		)
 		-- order by client ID to get valid login first (edge case: both client and other login with same name exist)
-		ORDER BY CASE WHEN l.oauth_client_id = $1 THEN 0 ELSE 1 END
+		ORDER BY CASE WHEN oauth_client_id = $1 THEN 0 ELSE 1 END
 		LIMIT 1
-	`, oauthClientId, idToken.Issuer, idToken.Subject, c.MigrateByName, username).Scan(&l.Id, &l.Name, &l.SaltKdf, &l.Admin,
-		&limited, &tokenExpiryHours, &activeEx, &loginMigrate, &roleIdsEx, &metaEx.Department, &metaEx.Email, &metaEx.Location,
-		&metaEx.NameDisplay, &metaEx.NameFore, &metaEx.NameSur, &metaEx.Notes, &metaEx.Organization, &metaEx.PhoneFax,
-		&metaEx.PhoneLandline, &metaEx.PhoneMobile); err != nil {
+	`, oauthClientId, idToken.Issuer, idToken.Subject, c.MigrateByName, username).Scan(
+		&l.Id, &l.Name, &l.SaltKdf, &l.Admin, &limited, &tokenExpiryHours,
+		&activeEx, &loginMigrate, &roleIdsEx); err != nil {
 
 		if err == pgx.ErrNoRows {
 			newLogin = true
@@ -190,6 +178,10 @@ func OpenId(ctx context.Context, oauthClientId int64, code, codeVerifier string)
 	if newLogin {
 		metaEx = meta
 	} else {
+		metaEx, err := login_meta.Get_tx(ctx, tx, l.Id)
+		if err != nil {
+			return types.LoginAuthResult{}, err
+		}
 		metaEx, metaChanged = login_metaMap.UpdateChangedMeta(c.LoginMetaMap, metaEx, meta)
 	}
 

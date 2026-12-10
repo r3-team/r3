@@ -365,21 +365,31 @@
 			"tokenExpiryHours": "Max. Sitzungszeit in Stunden"
 		},
 		"loginMeta": {
+			"custom": "Eigene Felder",
 			"department": "Abteilung",
 			"dialog": {
 				"notUniqueEmail": "Die gleiche Email-Adresse wurde bereits einem anderen Benutzer zugewiesen."
 			},
+			"division": "Bereich",
 			"email": "E-Mail",
+			"employeeNumber": "Nummer",
+			"employeePosition": "Position",
+			"employeeTitle": "Titel",
+			"employment": "Anstellung",
+			"gender": "Geschlecht",
 			"location": "Standort",
 			"nameDisplay": "Anzeigename",
 			"nameFore": "Vorname",
+			"nameInitials": "Initialen",
+			"nameMiddle": "Mittelname(n)",
 			"nameSur": "Nachname",
 			"notes": "Beschreibung",
 			"organization": "Organisation",
 			"phone": "Telefon",
 			"phoneFax": "Fax",
 			"phoneLandline": "Festnetz",
-			"phoneMobile": "Mobil"
+			"phoneMobile": "Mobil",
+			"text": "Text"
 		},
 		"loginSessions": {
 			"noData": "Keine Sitzungen verfügbar",

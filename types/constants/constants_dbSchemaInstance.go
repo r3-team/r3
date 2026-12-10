@@ -27,5 +27,6 @@ const (
 )
 
 var (
-	DbSyncJobTypesSend = []types.DbSyncJobType{DbSyncJobTypeSendDelete, DbSyncJobTypeSendInsert, DbSyncJobTypeSendUpdate}
+	DbLoginProviderMetaMap = []types.DbSchemaInstance{DbLoginProviderOauth, DbLoginProviderLdap}
+	DbSyncJobTypesSend     = []types.DbSyncJobType{DbSyncJobTypeSendDelete, DbSyncJobTypeSendInsert, DbSyncJobTypeSendUpdate}
 )
