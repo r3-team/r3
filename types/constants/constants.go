@@ -21,6 +21,8 @@ const (
 
 	DbEmbeddedDefaultPw string = "app"
 
+	GeoJsonSridDefault types.GeoSrid = 4326
+
 	LoginMfaIntervalSec int64 = 30 // MFA interval window size (in seconds)
 
 	LoginTypeFixed  types.LoginType = "fixed"  // auth via fixed token, used for ICS & fat client

@@ -35,5 +35,3 @@ type GeoLayerBase struct {
 	Srid       int64           `json:"srid"`       // SRID (identifier, like 4326) for the chosen CRS (coordinate reference system, like 'WGS 84') for the layer
 	Url        string          `json:"url"`        // main URL for WMS provider
 }
-
-const GeoJsonSridDefault GeoSrid = 4326

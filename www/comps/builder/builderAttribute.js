@@ -141,7 +141,10 @@ export default {
 											<option value="barcode_upc_e" :disabled="!isNew && !isBarcode">UPC E</option>
 										</optgroup>
 										<optgroup :label="capGen.geoData" :disabled="!isNew" v-if="isGeoEnabled">
-											<option value="geometry" :disabled="!isNew && !isGeometry">{{ capGen.geometry }}</option>
+											<option value="geometry"            :disabled="!isNew && !isGeometry">{{ capGen.geometry }}</option>
+											<option value="geometry_POINT"      :disabled="!isNew && !isGeometry">{{ capGen.geometryPoint }}</option>
+											<option value="geometry_LINESTRING" :disabled="!isNew && !isGeometry">{{ capGen.geometryLineString }}</option>
+											<option value="geometry_POLYGON"    :disabled="!isNew && !isGeometry">{{ capGen.geometryPolygon }}</option>
 										</optgroup>
 										<optgroup :label="capApp.expert" :disabled="!isNew && !isFloat && !isUuid">
 											<option value="float"     :disabled="!isNew && !isFloat">{{ capApp.option.float }}</option>
@@ -464,6 +467,18 @@ export default {
 					// geometry uses
 					case 'geometry':
 						this.values.content = 'geometry';
+						this.values.contentUse = 'default';
+						break;
+					case 'geometry_LINESTRING':
+						this.values.content = 'geometry_LINESTRING';
+						this.values.contentUse = 'default';
+						break;
+					case 'geometry_POINT':
+						this.values.content = 'geometry_POINT';
+						this.values.contentUse = 'default';
+						break;
+					case 'geometry_POLYGON':
+						this.values.content = 'geometry_POLYGON';
 						this.values.contentUse = 'default';
 						break;
 

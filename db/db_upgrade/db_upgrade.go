@@ -489,6 +489,14 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 
 			-- new customizing option
 			INSERT INTO instance.config (name,value) VALUES ('loginCredsCollapse','0');
+
+			-- new attribute content
+			ALTER TYPE app.attribute_content ADD VALUE 'geometry_LINESTRING';
+			ALTER TYPE app.attribute_content ADD VALUE 'geometry_MULTIPOINT';
+			ALTER TYPE app.attribute_content ADD VALUE 'geometry_MULTILINESTRING';
+			ALTER TYPE app.attribute_content ADD VALUE 'geometry_MULTIPOLYGON';
+			ALTER TYPE app.attribute_content ADD VALUE 'geometry_POINT';
+			ALTER TYPE app.attribute_content ADD VALUE 'geometry_POLYGON';
 		`); err != nil {
 			return "", err
 		}

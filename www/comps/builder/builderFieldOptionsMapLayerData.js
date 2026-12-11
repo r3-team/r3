@@ -7,6 +7,10 @@ import MyBuilderIndexAttributeInput from './builderIndexAttributeInput.js';
 import MyBuilderOpenForm from './builderOpenForm.js';
 import MyBuilderQuery from './builderQuery.js';
 
+const atrContentColor = ['varchar', 'text'];
+const atrContentGeo = ['geometry', 'geometry_LINESTRING', 'geometry_MULTIPOINT',
+	'geometry_MULTILINESTRING', 'geometry_MULTIPOLYGON', 'geometry_POINT', 'geometry_POLYGON'];
+
 export default {
 	name: 'my-builder-field-options-map-layer-data',
 	components: {
@@ -59,7 +63,7 @@ export default {
 						<my-builder-index-attribute-input
 							v-model:attributeId="layer.attributeIdData"
 							v-model:relationIndex="layer.indexData"
-							:attributeContentWhitelist="['geometry']"
+							:attributeContentWhitelist="atrContentGeo"
 							:joins="layer.query.joins"
 							:readonly
 						/>
@@ -71,7 +75,7 @@ export default {
 						<my-builder-index-attribute-input
 							v-model:attributeId="layer.attributeIdDataColor"
 							v-model:relationIndex="layer.indexDataColor"
-							:attributeContentWhitelist="['varchar','text']"
+							:attributeContentWhitelist="atrContentColor"
 							:joins="layer.query.joins"
 							:readonly
 						/>
@@ -121,6 +125,8 @@ export default {
 		},
 
 		// simple
+		atrContentColor: () => atrContentColor,
+		atrContentGeo: () => atrContentGeo,
 		query: s => s.layer.query !== null ? s.layer.query : s.getTemplateQuery(),
 		joinsIndexMapField: s => s.layer.query !== null ? s.getJoinsIndexMap(s.layer.query.joins) : {},
 		module: s => s.moduleIdMap[s.moduleId],

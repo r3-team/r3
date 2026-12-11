@@ -22,11 +22,13 @@ import (
 var contentTypes = []types.DbSchemaAppAttributeContent{
 	constants.DbAttributeContentBigint, constants.DbAttributeContentBoolean,
 	constants.DbAttributeContentDouble, constants.DbAttributeContentFiles,
-	constants.DbAttributeContentGeometry, constants.DbAttributeContentInteger,
-	constants.DbAttributeContentNumeric, constants.DbAttributeContentReal,
-	constants.DbAttributeContentRegconfig, constants.DbAttributeContentRel11,
-	constants.DbAttributeContentRelN1, constants.DbAttributeContentText,
-	constants.DbAttributeContentUuid, constants.DbAttributeContentVarchar}
+	constants.DbAttributeContentGeometry, constants.DbAttributeContentGeometryLineString,
+	constants.DbAttributeContentGeometryPoint, constants.DbAttributeContentGeometryPolygon,
+	constants.DbAttributeContentInteger, constants.DbAttributeContentNumeric,
+	constants.DbAttributeContentReal, constants.DbAttributeContentRegconfig,
+	constants.DbAttributeContentRel11, constants.DbAttributeContentRelN1,
+	constants.DbAttributeContentText, constants.DbAttributeContentUuid,
+	constants.DbAttributeContentVarchar}
 
 var contentUseTypes = []types.DbSchemaAppAttributeContentUse{
 	constants.DbAttributeContentUseBarcode, constants.DbAttributeContentUseBarcodeCodabar,
@@ -215,8 +217,15 @@ func Set_tx(ctx context.Context, tx pgx.Tx, onlyCreate bool, atr types.Attribute
 		case constants.DbAttributeContentNumeric: // keep numeric
 			contentUpdateOk = atr.Content == constants.DbAttributeContentNumeric
 
-		case constants.DbAttributeContentGeometry: // keep geometry
-			contentUpdateOk = atr.Content == constants.DbAttributeContentGeometry
+		case constants.DbAttributeContentGeometry,
+			constants.DbAttributeContentGeometryLineString,
+			constants.DbAttributeContentGeometryPoint,
+			constants.DbAttributeContentGeometryPolygon: // keep geometry types
+
+			contentUpdateOk = atr.Content == constants.DbAttributeContentGeometry ||
+				atr.Content == constants.DbAttributeContentGeometryLineString ||
+				atr.Content == constants.DbAttributeContentGeometryPoint ||
+				atr.Content == constants.DbAttributeContentGeometryPolygon
 
 		case constants.DbAttributeContentReal, constants.DbAttributeContentDouble: // keep real/double or downgrade/upgrade
 			contentUpdateOk = atr.Content == constants.DbAttributeContentReal || atr.Content == constants.DbAttributeContentDouble
@@ -537,6 +546,20 @@ func getContentColumnDefinition(content types.DbSchemaAppAttributeContent, lengt
 
 	// special cases
 	switch content {
+	case constants.DbAttributeContentGeometry:
+		columnDef = "geometry(GEOMETRY)"
+	case constants.DbAttributeContentGeometryPoint:
+		columnDef = "geometry(POINT)"
+	case constants.DbAttributeContentGeometryPolygon:
+		columnDef = "geometry(POLYGON)"
+	case constants.DbAttributeContentGeometryLineString:
+		columnDef = "geometry(LINESTRING)"
+	case constants.DbAttributeContentGeometryMultiLineString:
+		columnDef = "geometry(MULTILINESTRING)"
+	case constants.DbAttributeContentGeometryMultiPoint:
+		columnDef = "geometry(MULTIPOINT)"
+	case constants.DbAttributeContentGeometryMultiPolygon:
+		columnDef = "geometry(MULTIPOLYGON)"
 	case constants.DbAttributeContentNumeric:
 		if length != 0 {
 			if lengthFract != 0 {

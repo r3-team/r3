@@ -243,7 +243,7 @@ func setForIndex_tx(ctx context.Context, tx pgx.Tx, index int, dataSetsByIndex m
 
 		// process attribute values for this relation tuple
 		isGeom := schema.IsContentGeometry(atr.Content)
-		geomSrid := types.GeoJsonSridDefault
+		geomSrid := constants.GeoJsonSridDefault
 		if isGeom && attribute.Value != nil {
 			geoIf, err := json.Marshal(attribute.Value)
 			if err != nil {
@@ -270,7 +270,7 @@ func setForIndex_tx(ctx context.Context, tx pgx.Tx, index int, dataSetsByIndex m
 		param := fmt.Sprintf(`$%d`, len(values))
 
 		if isGeom && attribute.Value != nil {
-			if geomSrid == types.GeoJsonSridDefault {
+			if geomSrid == constants.GeoJsonSridDefault {
 				param = fmt.Sprintf(`ST_GeomFromGeoJSON($%d)`, len(values))
 			} else {
 				// convert to non-default SRID, GeoJSON always sends 4326

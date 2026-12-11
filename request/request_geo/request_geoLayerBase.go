@@ -31,15 +31,15 @@ func LayerBaseGet_tx(ctx context.Context, tx pgx.Tx) (any, error) {
 	}
 	defer rows.Close()
 
-	var res []types.GeoLayerBase
+	layers := make([]types.GeoLayerBase, 0)
 	for rows.Next() {
 		var l types.GeoLayerBase
 		if err := rows.Scan(&l.Id, &l.Name, &l.Parameters, &l.Srid, &l.Url); err != nil {
 			return nil, err
 		}
-		res = append(res, l)
+		layers = append(layers, l)
 	}
-	return res, nil
+	return layers, nil
 }
 
 func LayerBaseSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) error {

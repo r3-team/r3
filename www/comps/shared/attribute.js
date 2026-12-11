@@ -3,6 +3,7 @@ import MyStore from '../../stores/store.js';
 const attributeContentNames = {
 	decimal: ['numeric', 'real', 'double precision'],
 	float: ['real', 'double precision'],
+	geometry: ['geometry', 'geometry_LINESTRING', 'geometry_MULTIPOINT', 'geometry_MULTILINESTRING', 'geometry_MULTIPOLYGON', 'geometry_POINT', 'geometry_POLYGON'],
 	integer: ['integer', 'bigint'],
 	relationship: ['1:1', 'n:1', '1:n'],
 	text: ['varchar', 'text']
@@ -182,7 +183,7 @@ export function getAttributeContentUsedFor(content, use) {
 		return use === 'default' ? 'number' : use;
 
 	if (isAttributeBoolean(content)) return 'boolean';
-	if (isAttributeGeometry(content)) return 'geometry';
+	if (isAttributeGeometry(content)) return content;
 	if (isAttributeNumeric(content)) return 'decimal';
 	if (isAttributeFiles(content)) return 'files';
 	if (isAttributeFloat(content)) return 'float';
@@ -233,7 +234,7 @@ export function isAttributeBoolean(content) { return content === 'boolean'; };
 export function isAttributeDecimal(content) { return attributeContentNames.decimal.includes(content); };
 export function isAttributeFiles(content) { return content === 'files'; };
 export function isAttributeFloat(content) { return attributeContentNames.float.includes(content); };
-export function isAttributeGeometry(content) { return content === 'geometry'; };
+export function isAttributeGeometry(content) { return attributeContentNames.geometry.includes(content); };
 export function isAttributeInteger(content) { return attributeContentNames.integer.includes(content); };
 export function isAttributeNumeric(content) { return content === 'numeric'; };
 export function isAttributeRegconfig(content) { return content === 'regconfig'; };
