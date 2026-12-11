@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Image used for progressive web app icons. Must be PNG file, max. 128kb and precisely 192x192 pixels in size.",
 			"iconPwa2": "Icon, large",
 			"iconPwa2Hint": "Image used for progressive web app icons. Must be PNG file, max. 128kb and precisely 512x512 pixels in size.",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "Direct app access",
 			"pwaDomainHint": "Only the sub domain (as in 'my-app' from  'my-app.my-domain.com')",
 			"pwaDomainHint1": "Individual applications can be accessed directly and installed separately on devices as PWAs. They then have their own start page, icons and exclusive navigation. This requires a sub domain DNS record for each application so that the REI3 system is reachable via different domains. It also requires a wildcard certificate on the REI3 server to respond correctly to HTTPS requests.<br /><br />Once both DNS records and wildcard certificate are ready, please enter a sub domain for each desired application.",

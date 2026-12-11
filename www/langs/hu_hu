@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Kép, amelyet a Progressive Web App (PWA) ikonként használ. PNG fájl kell legyen, legfeljebb 128 kB méretű, és pontosan 192x192 képpont méretű.",
 			"iconPwa2": "Ikon, nagy",
 			"iconPwa2Hint": "Kép, amelyet a Progressive Web App (PWA) ikonként használ. PNG fájl kell legyen legfeljebb 128 kB méretű, és pontosan 512x512 képpont méretű.",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "Közvetlen hozzáférés az alkalmazásokhoz",
 			"pwaDomainHint": "Csak a subdomain (pl. 'my-app' a 'my-app.my-domain.com' például).",
 			"pwaDomainHint1": "Az egyes alkalmazásokhoz közvetlenül lehet hozzáférni, és különféle PWA-ként telepíthetők az eszközökre. Az alkalmazásoknak saját kezdőoldaluk, ikonjaik és kizárólagos navigációjuk van. Ehhez minden alkalmazásnak saját aldomain DNS-bejegyzésre van szüksége, hogy a REI3 rendszer különböző domaineken érhető el. Emellett egy wildcard tanúsítványra is szükség van ahhoz, hogy a REI3 szerver helyesen válaszoljon az HTTPS kérésekre.<br /><br />Miután beállították a DNS-bejegyzéseket és a wildcard tanúsítványt, minden kívánt alkalmazáshoz be kell írni egy aldomaint.",

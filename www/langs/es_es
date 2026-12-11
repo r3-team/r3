@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Imagen utilizada para los iconos de la aplicación web progresiva. Debe ser un archivo PNG, máx. 128kb y precisamente 192x192 píxeles de tamaño.",
 			"iconPwa2": "Icono, grande",
 			"iconPwa2Hint": "Imagen utilizada para los iconos de la aplicación web progresiva. Debe ser un archivo PNG, máx. 128kb y precisamente 512x512 píxeles de tamaño.",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "Acceso directo a la aplicación",
 			"pwaDomainHint": "Solo el subdominio (como 'mi-app' de 'mi-app.mi-dominio.com')",
 			"pwaDomainHint1": "Las aplicaciones individuales pueden accederse directamente e instalarse por separado en dispositivos como PWAs. Luego tienen su propia página de inicio, iconos y navegación exclusiva. Esto requiere un registro de DNS de subdominio para cada aplicación para que el sistema REI3 sea accesible a través de diferentes dominios. También requiere un certificado comodín en el servidor REI3 para responder correctamente a las solicitudes HTTPS.<br /><br />Una vez que ambos registros DNS y el certificado comodín estén listos, ingresa un subdominio para cada aplicación deseada.",

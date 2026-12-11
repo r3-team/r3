@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Image utilisée pour les icônes des applications web progressives (PWA). Doit être un fichier PNG, max. 128 ko et précisément de 192x192 pixels.",
 			"iconPwa2": "Icône, grande",
 			"iconPwa2Hint": "Image utilisée pour les icônes des applications web progressives (PWA). Doit être un fichier PNG, max. 128 ko et précisément de 512x512 pixels.",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "Accès direct à l'application",
 			"pwaDomainHint": "Uniquement le sous-domaine (comme 'my-app' de 'my-app.mon-domaine.com')",
 			"pwaDomainHint1": "Les applications individuelles peuvent être accessibles directement et installées séparément sur les appareils en tant qu'applications web progressives (PWAs). Elles ont alors leur propre page de démarrage, leurs propres icônes et une navigation exclusive. Cela nécessite un enregistrement DNS de sous-domaine pour chaque application afin que le système REI3 soit accessible via différents domaines. Il nécessite également un certificat wildcard sur le serveur REI3 pour répondre correctement aux demandes HTTPS.<br /><br />Une fois que les enregistrements DNS et le certificat wildcard sont prêts, veuillez saisir un sous-domaine pour chaque application souhaitée.",

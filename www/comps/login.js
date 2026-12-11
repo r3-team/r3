@@ -89,23 +89,34 @@ export default {
 
 			<!-- credentials input -->
 			<div class="credentials" v-if="!showMfa">
-				<div class="message" v-if="hasOpenIdClients">
-					<img src="images/server.png" />
-					<span>{{ message.authInt[language] }}</span>
+				<div class="message" v-if="hasOpenIdClients || credsCollapse">
+					<my-button
+						v-if="credsCollapse"
+						@trigger="isCredsCollapsed = !isCredsCollapsed"
+						:caption="message.authInt[language]"
+						:image="isCredsCollapsed ? 'triangleRight.png' : 'triangleDown.png'"
+						:naked="true"
+					/>
+					<template v-if="!credsCollapse">
+						<img src="images/server.png" />
+						<span>{{ message.authInt[language] }}</span>
+					</template>
 				</div>
-				<input autocomplete="username" class="placeholder-bright" type="text" spellcheck="false"
-					@keyup="isBadAuth = false"
-					@keyup.enter="authenticateByCred"
-					v-model="username"
-					v-focus
-					:placeholder="message.username[language]"
-				/>
-				<input autocomplete="current-password" class="placeholder-bright" type="password"
-					@keyup="isBadAuth = false"
-					@keyup.enter="authenticateByCred"
-					v-model="password"
-					:placeholder="message.password[language]"
-				/>
+				<template v-if="!isCredsCollapsed">
+					<input autocomplete="username" class="placeholder-bright" type="text" spellcheck="false"
+						@keyup="isBadAuth = false"
+						@keyup.enter="authenticateByCred"
+						v-model="username"
+						v-focus
+						:placeholder="message.username[language]"
+					/>
+					<input autocomplete="current-password" class="placeholder-bright" type="password"
+						@keyup="isBadAuth = false"
+						@keyup.enter="authenticateByCred"
+						v-model="password"
+						:placeholder="message.password[language]"
+					/>
+				</template>
 			</div>
 
 			<!-- MFA input -->
@@ -134,6 +145,7 @@ export default {
 					/>
 				</div>
 				<button
+					v-if="!isCredsCollapsed"
 					@click="authenticateByCred"
 					@keyup.enter="authenticateByCred"
 					:class="{ active:isValid, clickable:isValid }"
@@ -179,10 +191,11 @@ export default {
 			username: '',
 
 			// states
-			isAppInitErr: false,   // application failed to initialize
-			isBadAuth: false,      // authentication failed
-			isResetCodeErr: false, // reset code failed
-			licenseErrCode: null,  // error with system license
+			isAppInitErr: false,     // application failed to initialize
+			isBadAuth: false,        // authentication failed
+			isCredsCollapsed: false, // credentials input collapsed under title
+			isResetCodeErr: false,   // reset code failed
+			licenseErrCode: null,    // error with system license
 			loading: false,
 			showError: false,
 
@@ -299,6 +312,7 @@ export default {
 			background-color:${s.colorLogin.setAlpha(0.8).toString()};
 			border-color:${s.colorLogin.darken(30).toString()};
 		`,
+		credsCollapse: s => s.activated && s.loginCredsCollapse,
 		isValid: s => {
 			if (!s.showMfa)
 				return !s.isBadAuth && s.username !== '' && s.password !== '';
@@ -317,6 +331,7 @@ export default {
 		companyWelcome: s => s.$store.getters['local/companyWelcome'],
 		customLogo: s => s.$store.getters['local/customLogo'],
 		customLogoUrl: s => s.$store.getters['local/customLogoUrl'],
+		loginCredsCollapse: s => s.$store.getters['local/loginCredsCollapse'],
 		openIdAuthDetails: s => s.$store.getters['local/openIdAuthDetails'],
 		token: s => s.$store.getters['local/token'],
 		tokenKeep: s => s.$store.getters['local/tokenKeep'],
@@ -387,6 +402,10 @@ export default {
 
 		// set page title
 		this.$store.commit('pageTitle', this.message.login[this.language]);
+
+		// collapse credentials if option is set
+		if (this.credsCollapse)
+			this.isCredsCollapsed = true;
 
 		// clear token & login key, if available but not to be kept
 		if (!this.tokenKeep && this.token !== '') {

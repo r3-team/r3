@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Bild, welches als Icon für die Progressive-Web-App genutzt wird. Muss eine PNG-Datei mit max. 128kb und genau 192x192 Pixel groß sein.",
 			"iconPwa2": "Icon, groß",
 			"iconPwa2Hint": "Bild, welches als Icon für die Progressive-Web-App genutzt wird. Muss eine PNG-Datei mit max. 128kb und genau 512x512 Pixel groß sein.",
+			"loginCredsCollapse": "Eingaben für Zugangsdaten einklappen",
+			"loginCredsCollapseHint": "Zeigt beim Öffnen der Anmeldemaske Benutzername/Passwort-Eingaben eingeklappt unter einem Titel. Nützlich wenn andere Anmeldeoptionen (wie OpenID) Standard sind und Anmeldung mit Zugangsdaten nur als Backup dient.",
 			"pwaDomain": "Direkter Zugriff auf Anwendungen",
 			"pwaDomainHint": "Nur die Subdomäne (bspw. 'my-app' von 'my-app.my-domain.com')",
 			"pwaDomainHint1": "Auf individuelle Anwendungen kann direkt zugegriffen und diese können auch einzelnd als PWAs auf Geräten installiert werden. Anwendungen haben dann ihre eigenen Startseiten, Icons und exklusive Navigation. Hierfür muss ein Subdomänen-DNS-Eintrag für jede Anwendung gesetzt sein, damit das REI3-System über verschiedene Domänen erreichbar ist. Zusätzlich wird ein Wildcard-Zertifikat benötigt, damit der REI3-Server korrekt auf HTTPS-Anfragen reagieren kann.<br /><br />Sobald DNS-Einträge und Wildcard-Zertifikat gesetzt sind, muss eine Subdomäne je gewünschter Anwendung hier eingetragen werden.",

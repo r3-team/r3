@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Attēls, kas tiek izmantots progresīvo tīmekļa lietotņu ikonām. Jābūt PNG failam, maks. 128 kb un precīzi 192x192 pikseļi lielam.",
 			"iconPwa2": "Ikona, liela",
 			"iconPwa2Hint": "Attēls, kas tiek izmantots progresīvo tīmekļa lietotņu ikonām. Jābūt PNG failam, maks. 128 kb un precīzi 512x512 pikseļi lielam.",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "Tieša lietotnes piekļuve",
 			"pwaDomainHint": "Tikai apakšdomēns (piemēram, 'mana-lietotne' no 'mana-lietotne.mans-domenes.com')",
 			"pwaDomainHint1": "Atsevišķām lietotnēm ir iespējams piekļūt tieši un tās var instalēt atsevišķi ierīcēs kā PWAs. Tām tad ir savas sākuma lapas, ikonas un ekskluzīvā navigācija. Tam ir nepieciešams apakšdomēna DNS ieraksts katrai lietotnei, lai REI3 sistēmu būtu iespējams sasniegt dažādos domēnos. Tas prasa arī jokarto sertifikātu REI3 serverī, lai pareizi reaģētu uz HTTPS pieprasījumiem.<br /><br />Kad gan DNS ieraksti, gan jokarto sertifikāts ir gatavi, lūdzu, ievadiet apakšdomēnu katrai vēlamajai lietotnei.",

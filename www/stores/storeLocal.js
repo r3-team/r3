@@ -27,6 +27,7 @@ const MyStoreLocal = {
 			showHeader: false
 		},
 		loginBackground: 0,       // background image for login page
+		loginCredsCollapse: false, // hides credential inputs (user/pass) behind collapsable title (in case it´s used as fallback only)
 		loginFavorites: {         // favorites set by login
 			dateCache: 0,         // to check if current cached values are up-to-date
 			moduleIdMap: {}       // favorites by module ID
@@ -125,6 +126,10 @@ const MyStoreLocal = {
 			set('loginFavorites', s.loginFavorites);
 			set('loginOptions', s.loginOptions);
 			set('loginOptionsMobile', s.loginOptionsMobile);
+		},
+		loginCredsCollapse(s, p) {
+			s.loginCredsCollapse = p;
+			set('loginCredsCollapse', p);
 		},
 		loginFavorites(s, p) {
 			if (p.dateCache === s.loginFavorites.dateCache)
@@ -265,6 +270,7 @@ const MyStoreLocal = {
 		css: s => s.css,
 		globalSearchOptions: s => s.globalSearchOptions,
 		loginBackground: s => `background-image:url(${s.companyLoginImage === '' ? `../images/backgrounds/${s.loginBackground}.webp` : srcBase64NoExt(s.companyLoginImage)});`,
+		loginCredsCollapse: s => s.loginCredsCollapse,
 		loginFavorites: s => s.loginFavorites,
 		loginKeyAes: s => s.loginKeyAes,
 		loginKeySalt: s => s.loginKeySalt,
@@ -290,7 +296,7 @@ const init = function () {
 	}
 }();
 
-const set = function (name, value) {
+const set = (name, value) => {
 	if (value !== undefined)
 		localStorage.setItem(name, JSON.stringify(value));
 };

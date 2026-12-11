@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "الصورة المستخدمة لأيقونات تطبيقات الويب التقدمية. ",
 			"iconPwa2": "أيقونة، كبيرة",
 			"iconPwa2Hint": "الصورة المستخدمة لأيقونات تطبيقات الويب التقدمية. ",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "الوصول المباشر إلى التطبيق",
 			"pwaDomainHint": "النطاق الفرعي فقط (كما في \"my-app\" من \"my-app.my-domain.com\")",
 			"pwaDomainHint1": "يمكن الوصول إلى التطبيقات الفردية مباشرة وتثبيتها بشكل منفصل على الأجهزة مثل PWAs. <br /><br />بمجرد أن تصبح سجلات DNS وشهادة حرف البدل جاهزة، يرجى إدخال مجال فرعي لكل تطبيق مطلوب.",

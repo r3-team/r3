@@ -155,11 +155,12 @@
 	filter: var(--image-filter-bright-shade);
 }
 .login .message {
-	padding: 6px 10px;
+	height: 34px;
+	padding: 2px 8px;
 	display: flex;
 	flex-flow: row nowrap;
 	align-items: center;
-	gap: 12px;
+	gap: 10px;
 	color: #fff;
 	font-size: 110%;
 	background-color: rgba(0, 0, 0, 0.8);
@@ -169,7 +170,7 @@
 	background-color: rgba(125, 33, 33, 0.8);
 	border: 1px solid rgba(67, 0, 0, 1);
 }
-.login .message img {
+.login .message > img {
 	width: 24px;
 	margin: 0px 3px;
 	filter: var(--image-filter-bright-shade);

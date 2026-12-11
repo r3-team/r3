@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "Aşamalı web uygulaması simgeleri için kullanılan resim. PNG dosyası olmalı, maks. 128kb ve tam olarak 192x192 piksel boyutunda.",
 			"iconPwa2": "Simge, büyük",
 			"iconPwa2Hint": "Aşamalı web uygulaması simgeleri için kullanılan resim. PNG dosyası olmalı, maks. 128kb ve tam olarak 512x512 piksel boyutunda.",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "Doğrudan uygulama erişimi",
 			"pwaDomainHint": "Yalnızca alt alan adı ('my-app.my-domain.com'dan 'my-app'de olduğu gibi)",
 			"pwaDomainHint1": "Bireysel uygulamalara doğrudan erişilebilir ve PWA'lar olarak cihazlara ayrı ayrı kurulabilir. Daha sonra kendi başlangıç ​​sayfalarına, simgelere ve özel gezinmeye sahip olurlar. Bu, REI3 sistemine farklı etki alanları üzerinden erişilebilmesi için her uygulama için bir alt etki alanı DNS kaydı gerektirir. Ayrıca, HTTPS isteklerine doğru şekilde yanıt verebilmek için REI3 sunucusunda bir joker karakter sertifikası gerektirir.<br /><br />Hem DNS kayıtları hem de joker karakter sertifikası hazır olduğunda, lütfen istediğiniz her uygulama için bir alt etki alanı girin.",

@@ -134,6 +134,8 @@
 			"iconPwa1Hint": "用于渐进式 Web 应用图标的图像。必须是 PNG 文件，最大 128kb，精确尺寸为 192x192 像素。",
 			"iconPwa2": "图标，大",
 			"iconPwa2Hint": "用于渐进式 Web 应用图标的图像。必须是 PNG 文件，最大 128kb，精确尺寸为 512x512 像素。",
+			"loginCredsCollapse": "Collapse credential inputs",
+			"loginCredsCollapseHint": "When opening the login page, username/password-inputs are shown collapsed under a title. Useful if other login options (like OpenID) are default and credentials only serve as fallback.",
 			"pwaDomain": "直接应用访问",
 			"pwaDomainHint": "只有子域名（比如从 'my-app.my-domain.com' 中的 'my-app'）",
 			"pwaDomainHint1": "可单独访问个别应用，并将其安装为 PWAs 到设备上。它们将拥有自己的起始页面、图标和专属导航。这需要为每个应用程序设置子域 DNS 记录，以便通过不同的域名访问 REI3 系统。还需要在 REI3 服务器上设置通配符证书，以正确响应 HTTPS 请求。<br /><br />一旦 DNS 记录和通配符证书都准备就绪，请为每个所需应用程序输入一个子域名。",

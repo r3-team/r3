@@ -642,6 +642,7 @@ export default {
 					this.$store.commit('local/companyWelcome', res.payload.companyWelcome);
 					this.$store.commit('local/css', res.payload.css);
 					this.$store.commit('local/loginBackground', res.payload.loginBackground);
+					this.$store.commit('local/loginCredsCollapse', res.payload.loginCredsCollapse);
 					this.$store.commit('schema/languageCodes', res.payload.languageCodes);
 					this.$store.commit('schema/presetIdMapRecordId', res.payload.presetIdMapRecordId);
 					this.$store.commit('captionMapCustom', res.payload.captionMapCustom);

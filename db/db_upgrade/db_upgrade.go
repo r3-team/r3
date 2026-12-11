@@ -486,6 +486,9 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 				END LOOP;
 			END;
 			$BODY$;
+
+			-- new customizing option
+			INSERT INTO instance.config (name,value) VALUES ('loginCredsCollapse','0');
 		`); err != nil {
 			return "", err
 		}

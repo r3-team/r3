@@ -135,6 +135,11 @@ export default {
 						<td><my-bool-string-number v-model="configInput.tokenKeepEnable" :readonly="!activated" /></td>
 						<td>{{ capApp.tokenKeepEnableHint }}</td>
 					</tr>
+					<tr>
+						<td>{{ capApp.loginCredsCollapse }}</td>
+						<td><my-bool-string-number v-model="configInput.loginCredsCollapse" :readonly="!activated" /></td>
+						<td>{{ capApp.loginCredsCollapseHint }}</td>
+					</tr>
 
 					<!-- colors -->
 					<tr>

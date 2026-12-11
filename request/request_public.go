@@ -38,6 +38,7 @@ func PublicGet() (any, error) {
 		HotkeyModExcl          []string                          `json:"hotkeyModExcl"`
 		LanguageCodes          []string                          `json:"languageCodes"`
 		LoginBackground        uint64                            `json:"loginBackground"`
+		LoginCredsCollapse     bool                              `json:"loginCredsCollapse"`
 		Mirror                 bool                              `json:"mirror"`
 		ModuleIdMapMeta        map[uuid.UUID]types.ModuleMeta    `json:"moduleIdMapMeta"`
 		OauthClientIdMapOpenId map[int64]types.OauthClientOpenId `json:"oauthClientIdMapOpenId"`
@@ -66,6 +67,7 @@ func PublicGet() (any, error) {
 		HotkeyModExcl:          config.GetStringSlice("hotkeyModExcl"),
 		LanguageCodes:          cache.GetCaptionLanguageCodes(),
 		LoginBackground:        loginBackground,
+		LoginCredsCollapse:     config.GetUint64("loginCredsCollapse") == 1,
 		Mirror:                 config.File.Mirror,
 		ModuleIdMapMeta:        cache.GetModuleIdMapMeta(),
 		OauthClientIdMapOpenId: cache.GetOauthClientMapOpenId(),
