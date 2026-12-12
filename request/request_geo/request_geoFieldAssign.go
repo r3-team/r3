@@ -3,6 +3,8 @@ package request_geo
 import (
 	"context"
 	"encoding/json"
+	"r3/cache/cache_geo"
+	"r3/cluster"
 	"r3/types"
 	"slices"
 
@@ -11,43 +13,11 @@ import (
 )
 
 func FieldAssignGet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) (any, error) {
-
 	var fieldId uuid.UUID
 	if err := json.Unmarshal(reqJson, &fieldId); err != nil {
 		return nil, err
 	}
-
-	var fa types.GeoFieldAssign
-	err := tx.QueryRow(ctx, `
-		SELECT coord_lat, coord_lon, srid, zoom, ARRAY(
-			SELECT layer_base_id
-			FROM instance_geo.field_assign_layer_base
-			WHERE field_id = fa.field_id
-			ORDER BY position ASC
-		),ARRAY(
-			SELECT layer_base_id
-			FROM instance_geo.field_assign_layer_base
-			WHERE field_id = fa.field_id
-			AND   hidden   = true
-			ORDER BY position ASC
-		)
-		FROM instance_geo.field_assign AS fa
-		WHERE field_id = $1
-		LIMIT 1
-	`, fieldId).Scan(&fa.CoordLat, &fa.CoordLon, &fa.Srid, &fa.Zoom, &fa.LayerBaseIds, &fa.LayerBaseIdsHidden)
-
-	if err != nil && err != pgx.ErrNoRows {
-		return nil, err
-	}
-	if err == pgx.ErrNoRows {
-		fa.CoordLat = 0
-		fa.CoordLon = 0
-		fa.LayerBaseIds = make([]uuid.UUID, 0)
-		fa.LayerBaseIdsHidden = make([]uuid.UUID, 0)
-		fa.Srid = 3857
-		fa.Zoom = 2
-	}
-	return fa, nil
+	return cache_geo.GetFieldAssign(fieldId), nil
 }
 
 func FieldAssignSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) (any, error) {
@@ -85,10 +55,10 @@ func FieldAssignSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) 
 		return nil, err
 	}
 	for i, id := range fa.LayerBaseIds {
-		hide := slices.Contains(fa.LayerBaseIdsHidden, id)
-		if _, err := tx.Exec(ctx, "field_assign_layer_base", req.FieldId, id, hide, i); err != nil {
+		isHidden := slices.Contains(fa.LayerBaseIdsHidden, id)
+		if _, err := tx.Exec(ctx, "field_assign_layer_base", req.FieldId, id, isHidden, i); err != nil {
 			return nil, err
 		}
 	}
-	return fa, nil
+	return fa, cluster.GeoLayersBaseChanged_tx(ctx, tx, true)
 }

@@ -247,11 +247,7 @@ export default Vue.defineAsyncComponent(async () => {
 					const customSrids = [];
 					ws.send('geoLayerBase', 'get', null, true).then(
 						res => {
-							const layerBaseIdMap = {};
-							for (const l of res.payload) {
-								layerBaseIdMap[l.id] = l;
-							}
-							this.$store.commit('geoLayerBaseIdMap', layerBaseIdMap);
+							this.$store.commit('geoLayerBaseIdMap', res.payload);
 
 							// check for non-default CRS
 							if (!this.sridsDefault.includes(this.viewSrid))

@@ -15,6 +15,7 @@ import (
 	"r3/bruteforce"
 	"r3/cache"
 	"r3/cache/cache_dbSync"
+	"r3/cache/cache_geo"
 	"r3/cache/cache_mail"
 	"r3/cluster"
 	"r3/config"
@@ -639,6 +640,9 @@ func initCaches(ctx context.Context) error {
 	}
 	if err := cache.LoadLdapMap_tx(ctx, tx); err != nil {
 		return fmt.Errorf("failed to initialize LDAP cache, %v", err)
+	}
+	if err := cache_geo.Load_tx(ctx, tx); err != nil {
+		return fmt.Errorf("failed to initialize geo data cache, %v", err)
 	}
 	return tx.Commit(ctx)
 }

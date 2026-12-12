@@ -6,6 +6,7 @@ import (
 	"r3/bruteforce"
 	"r3/cache"
 	"r3/cache/cache_dbSync"
+	"r3/cache/cache_geo"
 	"r3/cache/cache_mail"
 	"r3/config"
 	"r3/db"
@@ -200,6 +201,14 @@ func FileRequested_tx(ctx context.Context, tx pgx.Tx, updateNodes bool, address 
 		Target:  target,
 	}
 	return nil
+}
+func GeoLayersBaseChanged_tx(ctx context.Context, tx pgx.Tx, updateNodes bool) error {
+	if updateNodes {
+		if err := createEventsForOtherNodes_tx(ctx, tx, constants.ClusterEventContentGeoLayersBaseChanged, nil, types.ClusterEventTarget{}); err != nil {
+			return err
+		}
+	}
+	return cache_geo.Load_tx(ctx, tx)
 }
 func JsFunctionCalled_tx(ctx context.Context, tx pgx.Tx, updateNodes bool, address string,
 	loginId int64, moduleId uuid.UUID, jsFunctionId uuid.UUID, arguments []interface{}) error {

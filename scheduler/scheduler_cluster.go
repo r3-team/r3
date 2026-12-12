@@ -126,6 +126,9 @@ func clusterProcessEvent(ctx context.Context, tx pgx.Tx, e types.ClusterEvent, c
 		err = cluster.FilesCopied_tx(ctx, tx, false, e.Target.Address,
 			e.Target.LoginId, p.AttributeId, p.FileIds, p.RecordId)
 
+	case constants.ClusterEventContentGeoLayersBaseChanged:
+		err = cluster.GeoLayersBaseChanged_tx(ctx, tx, false)
+
 	case constants.ClusterEventContentJsFunctionCalled:
 		var p types.ClusterEventJsFunctionCalled
 		if err := json.Unmarshal(jsonPayload, &p); err != nil {

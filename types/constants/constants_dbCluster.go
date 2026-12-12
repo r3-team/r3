@@ -10,6 +10,7 @@ const (
 	ClusterEventContentDbSyncChanged        types.ClusterEventContent = "dbSyncChanged"
 	ClusterEventContentFileRequested        types.ClusterEventContent = "fileRequested"
 	ClusterEventContentFilesCopied          types.ClusterEventContent = "filesCopied"
+	ClusterEventContentGeoLayersBaseChanged types.ClusterEventContent = "geoLayersBaseChanged"
 	ClusterEventContentJsFunctionCalled     types.ClusterEventContent = "jsFunctionCalled"
 	ClusterEventContentKeystrokesRequested  types.ClusterEventContent = "keystrokesRequested"
 	ClusterEventContentKick                 types.ClusterEventContent = "kick"

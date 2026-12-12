@@ -27,7 +27,7 @@ export default {
 		<div class="content grow">
 			<div class="generic-entry-list wide">
 				<div class="entry clickable"
-					v-for="l in layersBase"
+					v-for="l in layersBaseIdMap"
 					@click="open(l)"
 					:key="l.id"
 					:title="l.name"
@@ -55,7 +55,7 @@ export default {
 	data() {
 		return {
 			// data
-			layersBase: [],
+			layersBaseIdMap: {},
 
 			// states
 			isNew: false,
@@ -86,7 +86,7 @@ export default {
 		// backend calls
 		get() {
 			ws.send('geoLayerBase', 'get', null, true).then(
-				res => { this.layersBase = res.payload; },
+				res => { this.layersBaseIdMap = res.payload; },
 				this.$root.genericError
 			);
 		}

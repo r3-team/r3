@@ -2,7 +2,7 @@ import { getCaption } from '../shared/language.js';
 import MyAdminGeoFieldAssign from './adminGeoFieldAssign.js';
 
 export default {
-	name: 'my-admin-geo-fields-asign',
+	name: 'my-admin-geo-fields-assign',
 	components: { MyAdminGeoFieldAssign },
 	template: `<div class="admin-geo-fields-assign contentBox grow">
 		<div class="top">
@@ -41,7 +41,7 @@ export default {
 			v-if="fieldIdOpen !== null"
 			@close="close"
 			:fieldIdOpen
-			:layersBase
+			:layersBaseIdMap
 		/>
 	</div>`,
 	props: {
@@ -51,7 +51,7 @@ export default {
 		return {
 			fieldIdOpen: null,
 			formIdOpen: null,
-			layersBase: [],
+			layersBaseIdMap: {},
 		};
 	},
 	computed: {
@@ -123,7 +123,7 @@ export default {
 		// backend calls
 		get() {
 			ws.send('geoLayerBase', 'get', null, true).then(
-				res => { this.layersBase = res.payload; },
+				res => { this.layersBaseIdMap = res.payload; },
 				this.$root.genericError
 			);
 		}

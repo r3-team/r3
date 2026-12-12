@@ -249,6 +249,7 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			CREATE INDEX IF NOT EXISTS fki_credential_repo_id_fkey         ON instance.credential USING btree (repo_id         ASC NULLS LAST);
 
 			-- cluster events
+			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'geoLayersBaseChanged';
 			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'ldapsChanged';
 			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'oauthClientsChanged';
 

@@ -58,8 +58,8 @@ export default {
 							<td>{{ capApp.layerBaseIds }}</td>
 							<td colspan="2">
 								<div class="column gap">
-									<div class="row gap centered" v-for="id in fieldAssign.layerBaseIds.filter(v => layerBaseIdMap[v] !== undefined)">
-										<span>{{ layerBaseIdMap[id].name }}</span>
+									<div class="row gap centered" v-for="id in fieldAssign.layerBaseIds.filter(v => layersBaseIdMap[v] !== undefined)">
+										<span>{{ layersBaseIdMap[id].name }}</span>
 										<my-button
 											@trigger="layerToggleHide(id)"
 											:image="fieldAssign.layerBaseIdsHidden.includes(id) ? 'visible0.png' : 'visible1.png'"
@@ -72,7 +72,7 @@ export default {
 									</div>
 									<select @input="layerAdd($event.target.value)" :value="layerBase">
 										<option value="">- {{ capGen.button.add }} -</option>
-										<option v-for="l in layersBaseUnused" :value="l.id">{{ l.name }}</option>
+										<option v-for="id in layersBaseIdsUnused" :value="id">{{ layersBaseIdMap[id].name }}</option>
 									</select>
 								</div>
 							</td>
@@ -84,7 +84,7 @@ export default {
 	</div>`,
 	props: {
 		fieldIdOpen: { type: String, required: true },
-		layersBase: { type: Array, required: true }
+		layersBaseIdMap: { type: Object, required: true }
 	},
 	emits: ['close'],
 	data() {
@@ -99,16 +99,18 @@ export default {
 		};
 	},
 	computed: {
-		layerBaseIdMap: s => {
-			const out = {};
-			s.layersBase.forEach(v => { out[v.id] = v });
+		layersBaseIdsUnused: s => {
+			const out = [];
+			for (const id in s.layersBaseIdMap) {
+				if (!s.fieldAssign.layerBaseIds.includes(id))
+					out.push(id);
+			}
 			return out;
 		},
 
 		// simple
 		canSave: s => s.isReady && s.isChanged && s.fieldAssign.srid !== 0,
 		isChanged: s => !s.deepIsEqual(s.fieldAssign, s.fieldAssignOrg),
-		layersBaseUnused: s => s.layersBase.filter(v => !s.fieldAssign.layerBaseIds.includes(v.id)),
 
 		// stores
 		capApp: s => s.$store.getters.captions.admin.geoFieldAssign,

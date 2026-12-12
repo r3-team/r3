@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"r3/cache"
+	"r3/cache/cache_geo"
 	"r3/cache/cache_mail"
 	"r3/cluster"
 	"r3/config"
@@ -160,7 +161,7 @@ func Exec_tx(ctx context.Context, tx pgx.Tx, address string, loginId int64, isAd
 	case "geoLayerBase":
 		switch action {
 		case "get":
-			return request_geo.LayerBaseGet_tx(ctx, tx)
+			return cache_geo.GetLayersBaseMap(), nil
 		}
 	case "login":
 		switch action {
