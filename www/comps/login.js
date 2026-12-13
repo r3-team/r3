@@ -395,7 +395,10 @@ export default {
 		}
 	},
 	mounted() {
-		// set language by browser data
+		// set main document language by browser data
+		document.documentElement.lang = window.navigator.language;
+
+		// set login page language by browser data
 		const langCodeShort = window.navigator.language.substring(0, 2).toLowerCase();
 		if (this.languages.includes(langCodeShort))
 			this.language = langCodeShort;

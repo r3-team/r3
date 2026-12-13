@@ -778,6 +778,9 @@ export default {
 						this.$store.commit('mailSpoolerStuckOut', res[9].payload.outgoing);
 					}
 
+					// apply user language to document
+					document.documentElement.lang = this.settings.languageCode.substring(0, 2).toLowerCase();
+
 					// load captions, then collections
 					this.captionsReload().then(
 						() => this.updateCollections().then(
