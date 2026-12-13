@@ -33,11 +33,11 @@ self.addEventListener('fetch', event => {
 	if (event.request.method === 'POST')
 		return;
 
-	const url = new URL(event.request.url);
+	const request = event.request;
+	const url = new URL(request.url);
 
-	// skip unsupported schemes such as 'chrome-extension://'
-	const schemeOk = url.protocol === 'http:' || url.protocol === 'https:';
-	if (!schemeOk)
+	// only deal with supported schemes (http/https), skip schemes such as 'chrome-extension://'
+	if (url.protocol !== 'http:' && url.protocol !== 'https:')
 		return;
 
 	// skip service worker cache for non-static resources
@@ -49,12 +49,12 @@ self.addEventListener('fetch', event => {
 	// respond with cached resource or fetch it first
 	event.respondWith(
 		caches.open(appCacheName).then(cache => {
-			return caches.match(event.request).then(res => {
-				return res || fetch(event.request).then(res => {
+			return cache.match(request).then(res => {
+				return res || fetch(request).then(res => {
 					if (res.status === 200) {
 						// special case: module schema cache (as in 'schema.json?module_id=36954b7c-807f-4a29-988c-f3945172da71&date=1702894325')
 						// if new one comes in, existing versions are deleted
-						const rgxMatches = appCacheModuleFileRegex.exec(event.request.url);
+						const rgxMatches = appCacheModuleFileRegex.exec(request.url);
 						if (rgxMatches !== null && rgxMatches.length === 2) {
 							cache.matchAll().then(response => {
 								response.forEach((element, index, array) => {
@@ -65,7 +65,7 @@ self.addEventListener('fetch', event => {
 						}
 
 						// add fetched resource to cache
-						cache.put(event.request, res.clone());
+						cache.put(request, res.clone());
 					}
 					return res;
 				});
