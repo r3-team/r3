@@ -401,23 +401,10 @@ app.mount('#app-mount');
 // basic service worker
 // keep worker script name consistent so that browser can check for updates
 if ('serviceWorker' in navigator) {
+	const versionBuild = new URL(import.meta.url).searchParams.get('build');
 	window.addEventListener('load', () => {
 		navigator.serviceWorker
-			.register('/worker.js?build=REPLACE_BY_BUILD')
-			.then(reg => {
-				if (!navigator.serviceWorker.controller || reg.waiting || reg.installing)
-					return;
-
-				reg.addEventListener('updatefound', () => {
-					const worker = reg.installing;
-					worker.addEventListener('statechange', () => {
-
-						// reload page if new worker has been activated
-						if (worker.state === 'activated')
-							location.reload(false);
-					});
-				});
-			})
-			.catch(err => console.log('service worker not registered', err))
+			.register(`/worker.js?build=${versionBuild}`, { updateViaCache: 'none' })
+			.catch(err => console.error('service worker failed to register', err))
 	});
 }

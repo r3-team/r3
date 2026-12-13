@@ -1,31 +1,42 @@
 // service worker
 // updated when build number changes
 // attempts to fulfill from cache first, if not possible, gets resource from network
-const appCacheName = 'REPLACE_BY_BUILD'; // update this name to update worker cache
+const versionBuild = new URL(self.location).searchParams.get('build');
+const appCacheName = versionBuild; // new worker has new cache
 const appCacheBase = [
 	'/',
 	'/index.html',
-	'/scripts.js?build=REPLACE_BY_BUILD',
-	'/styles.css?build=REPLACE_BY_BUILD',
-	'/websocket.js?build=REPLACE_BY_BUILD'
+	`/scripts.js?build=${versionBuild}`,
+	`/styles.css?build=${versionBuild}`,
+	`/websocket.js?build=${versionBuild}`
 ];
 const appCacheModuleFileRegex = /schema\.json\?module_id=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
-
-// install new service worker
-self.addEventListener('install', event => {
-
-	// fetch and cache all base resources, others are fetched and cached on request
-	event.waitUntil(
-		caches.open(appCacheName).then(cache => {
-			cache.addAll(appCacheBase);
-		})
-	);
-
-	// immediately install new worker, this triggers page reload in scripts.js
-	event.waitUntil(self.skipWaiting());
+const responseFailedFetch = new Response('No network access, no cache available', {
+	status: 503,
+	headers: { 'Content-Type': 'text/plain' }
 });
 
-// request to fetch resource
+self.addEventListener('install', event => {
+	// fetch and cache base resources, then immediately activate new worker
+	event.waitUntil(
+		caches.open(appCacheName)
+			.then(cache => cache.addAll(appCacheBase))
+			.then(() => self.skipWaiting())
+	);
+});
+self.addEventListener('activate', event => {
+	// remove old caches
+	event.waitUntil(
+		caches.keys().then(cacheNames => {
+			return Promise.all(
+				cacheNames
+					.filter(name => name !== appCacheName)
+					.map(name => caches.delete(name))
+			);
+		})
+	);
+});
+
 self.addEventListener('fetch', event => {
 
 	// service worker cannot handle POST
@@ -45,6 +56,18 @@ self.addEventListener('fetch', event => {
 	//  at the moment (2026-02-04) only Chromium v123+ supports it so we cannot use it
 	if (url.pathname.includes('/doc/download/') || url.pathname.includes('/csv/download/'))
 		return;
+
+	// for main document, fetch from network first - if network fails, deliver from cache as base resource
+	if (request.method === 'GET' && request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
+		return event.respondWith(fetch(request)
+			.then(res => { return res; })
+			.catch(() => {
+				return caches.open(appCacheName).then(cache => {
+					return cache.match(request).then(res => { return res || responseFailedFetch; });
+				})
+			})
+		);
+	}
 
 	// respond with cached resource or fetch it first
 	event.respondWith(
@@ -70,22 +93,6 @@ self.addEventListener('fetch', event => {
 					return res;
 				});
 			});
-		})
-	);
-});
-
-// activate a new worker (when replacing previous one)
-self.addEventListener('activate', event => {
-
-	// remove old caches
-	event.waitUntil(
-		caches.keys().then(cacheNames => {
-			return Promise.all(
-				cacheNames.map(name => {
-					if (name !== appCacheName)
-						return caches.delete(name);
-				})
-			);
 		})
 	);
 });

@@ -34,9 +34,6 @@ func Handler(fs http.FileSystem) http.Handler {
 			w.Header().Set("Content-Security-Policy", cache_csp.Get())
 			modifyFile = true
 			modifyFileContent = "text/html; charset=utf-8"
-		case "/scripts.js", "/worker.js":
-			modifyFile = true
-			modifyFileContent = "application/javascript"
 		}
 
 		// headers for all static files
@@ -76,9 +73,7 @@ func Handler(fs http.FileSystem) http.Handler {
 			}
 		}
 		dst.Set("Content-Length", strconv.Itoa(len(body)))
-		if modifyFileContent != "" {
-			dst.Set("Content-Type", modifyFileContent)
-		}
+		dst.Set("Content-Type", modifyFileContent)
 		w.WriteHeader(http.StatusOK)
 
 		// if HEAD, only return headers, not body itself
