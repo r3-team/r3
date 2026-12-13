@@ -32,8 +32,6 @@ import (
 	"r3/handler/client_download"
 	"r3/handler/csv_download"
 	"r3/handler/csv_upload"
-	"r3/handler/data_access"
-	"r3/handler/data_auth"
 	"r3/handler/data_download"
 	"r3/handler/data_download_thumb"
 	"r3/handler/data_upload"
@@ -484,10 +482,6 @@ func (prg *program) execute(svc service.Service) {
 	mux.HandleFunc("/websocket", websocket.Handler)
 	mux.HandleFunc("/export/", transfer_export.Handler)
 	mux.HandleFunc("/import", transfer_import.Handler)
-
-	// legacy
-	mux.HandleFunc("/data/access", data_access.Handler)
-	mux.HandleFunc("/data/auth", data_auth.Handler)
 
 	webServerString := fmt.Sprintf("%s:%d", config.File.Web.Listen, config.File.Web.Port)
 	webListener, err := net.Listen("tcp", webServerString)
