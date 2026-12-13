@@ -403,7 +403,7 @@ app.mount('#app-mount');
 if ('serviceWorker' in navigator) {
 	window.addEventListener('load', () => {
 		navigator.serviceWorker
-			.register('/worker.js')
+			.register('/worker.js?build=REPLACE_BY_BUILD')
 			.then(reg => {
 				if (!navigator.serviceWorker.controller || reg.waiting || reg.installing)
 					return;

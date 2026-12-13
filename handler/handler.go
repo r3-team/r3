@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"mime/multipart"
 	"net/http"
-	"r3/cache/cache_csp"
 	"r3/log"
 	"strconv"
 
@@ -153,20 +152,4 @@ func ServeErrorPage(w http.ResponseWriter, code int, err error) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(code)
 	fmt.Fprintf(w, errHtml, code, err.Error())
-}
-
-func WithSecurityHeaders(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// apply HTTP headers
-		switch r.URL.Path {
-		case "/", "/index.html":
-			// main document
-			w.Header().Set("Cache-Control", "no-cache")
-			w.Header().Set("Content-Security-Policy", cache_csp.Get())
-		}
-		// all static files
-		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		next.ServeHTTP(w, r)
-	})
 }

@@ -44,6 +44,7 @@ import (
 	"r3/handler/transfer_export"
 	"r3/handler/transfer_import"
 	"r3/handler/websocket"
+	"r3/handler/www"
 	"r3/log"
 	"r3/login"
 	"r3/login/login_session"
@@ -448,9 +449,9 @@ func (prg *program) execute(svc service.Service) {
 			prg.executeAborted(svc, fmt.Errorf("failed to access embedded web file directory, %v", err))
 			return
 		}
-		wwwHandler = handler.WithSecurityHeaders(http.FileServer(http.FS(fsStaticWww)))
+		wwwHandler = www.Handler(http.FS(fsStaticWww))
 	} else {
-		wwwHandler = handler.WithSecurityHeaders(http.FileServer(http.Dir(cli.wwwPath)))
+		wwwHandler = www.Handler(http.Dir(cli.wwwPath))
 	}
 
 	fsStaticFont, err := fs.Sub(fs.FS(fsStatic), "www/font")
