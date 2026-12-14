@@ -87,6 +87,7 @@ export default {
 						<my-builder-open-form
 							v-model="layer.openForm"
 							:allowNewRecords="true"
+							:allowPopUpInline="true"
 							:joinsIndexMap
 							:joinsIndexMapField
 							:module

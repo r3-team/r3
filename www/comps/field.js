@@ -249,13 +249,15 @@ export default {
 
 				<!-- map -->
 				<my-map v-if="isMap"
-					@open-form="(...args) => $emit('open-form',...args)"
+					@closeInline="closeInline"
+					@openForm="(...args) => openForm(...args)"
 					:fieldId="field.id"
 					:formLoading
 					:isHidden
 					:layerDataDefinitions="field.layersData"
 					:layerIdMapFilters="layerFilters"
 					:moduleId
+					:popUpFormInline
 					:readonly="isReadonly"
 				/>
 

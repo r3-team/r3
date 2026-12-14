@@ -1,3 +1,4 @@
+import MyForm from './form.js';
 import {
 	isAttributeGeometryAll, isAttributeGeometryLineString,
 	isAttributeGeometryPoint, isAttributeGeometryPolygon
@@ -13,6 +14,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 	return {
 		name: "my-map",
+		components: {},
 		template: `<div class="my-map">
 			<div class="my-map-content" ref="map" @click.right.prevent="switchTool(null)"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
@@ -88,6 +90,23 @@ export default Vue.defineAsyncComponent(async () => {
 				<my-button image="add2.png" @trigger="mapZoomChange(true)" :naked="true" />
 				<my-button image="dash2.png" @trigger="mapZoomChange(false)" :naked="true" />
 			</div>
+
+			<!-- inline form -->
+			<div class="my-map-inline-form" v-if="popUpFormInline !== null">
+				<my-form class="inline"
+					@close="$emit('closeInline')"
+					@record-deleted="get"
+					@record-updated="get"
+					@records-open="popUpFormInline.recordIds = $event"
+					:attributeIdMapDef="popUpFormInline.attributeIdMapDef"
+					:formId="popUpFormInline.formId"
+					:isPopUp="true"
+					:isPopUpFloating="false"
+					:moduleId="popUpFormInline.moduleId"
+					:recordIds="popUpFormInline.recordIds"
+					:style="popUpFormInline.style"
+				/>
+			</div>
 		</div>`,
 		props: {
 			fieldId: { type: String, required: true },
@@ -96,9 +115,10 @@ export default Vue.defineAsyncComponent(async () => {
 			layerDataDefinitions: { type: Array, required: true },
 			layerIdMapFilters: { type: Object, required: true }, // processed filters for each layer
 			moduleId: { type: String, required: true },
+			popUpFormInline: { type: [Object, null], required: false, default: null },
 			readonly: { type: Boolean, required: true },
 		},
-		emits: ['open-form'],
+		emits: ['closeInline', 'openForm'],
 		data() {
 			return {
 				coordinatesStart: [0, 0],
@@ -221,6 +241,10 @@ export default Vue.defineAsyncComponent(async () => {
 			attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
 			capGen: s => s.$store.getters.captions.generic,
 			layerBaseIdMapInstance: s => s.$store.getters.geoLayerBaseIdMap,
+		},
+		beforeCreate() {
+			// import at runtime due to circular dependencies
+			this.$options.components.MyForm = MyForm;
 		},
 		mounted() {
 			this.geoJsonFormatter = new ol.format.GeoJSON();
@@ -476,12 +500,16 @@ export default Vue.defineAsyncComponent(async () => {
 
 					// click actions (record open/delete)
 					this.map.on('singleclick', e => {
+						let anyActionExecuted = false;
+
 						this.map.forEachFeatureAtPixel(e.pixel, f => {
 							if (this.layerDataEditActive === false)
 								return;
 
-							if (this.toolActive === 'delete')
+							if (this.toolActive === 'delete') {
+								anyActionExecuted = true;
 								return this.del(f);
+							}
 
 							if (this.toolActive === null && this.toolUseable.select) {
 								const l = this.layerDataEditActive;
@@ -490,13 +518,18 @@ export default Vue.defineAsyncComponent(async () => {
 									return console.warn("cannot find feature to open in data sources");
 
 								// open form for first valid feature with open-form action on layer
-								const indexRecordIds = f.get('indexRecordIds');
-								if (l.openForm !== null && indexRecordIds?.[l.indexData] !== undefined)
-									return this.$emit("open-form", [indexRecordIds[l.indexData]], l.openForm);
+								const row = { indexRecordIds: f.get('indexRecordIds') };
+								if (l.openForm !== null && row.indexRecordIds !== undefined) {
+									anyActionExecuted = true;
+									return this.$emit('openForm', [row], [], false, null, l.openForm);
+								}
 							}
 						}, {
 							layerFilter: l => l.get('id') === this.layerDataIdEdit
 						});
+
+						if (!anyActionExecuted && this.popUpFormInline !== null)
+							this.$emit('closeInline');
 					});
 
 					for (const b of this.layersBase) {

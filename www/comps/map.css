@@ -83,3 +83,10 @@
 	width: 22px;
 	border-top: 3px solid var(--color-border);
 }
+.my-map-inline-form {
+	position: absolute;
+	right: 0px;
+	top: 0px;
+	bottom: 0px;
+	display: flex;
+}
