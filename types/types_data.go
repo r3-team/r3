@@ -58,8 +58,8 @@ type DataGetArg struct {
 	AttributeId    pgtype.UUID `json:"attributeId"`    // ID of attribute to use as argument
 	AttributeIndex pgtype.Int4 `json:"attributeIndex"` // attribute relation index
 
-	// argument as fixed text value
-	Value pgtype.Text `json:"value"`
+	// argument as fixed value // usually text, if CONCAT/COALESCE
+	Value any `json:"value"`
 }
 
 // expression for retrieval via SELECT

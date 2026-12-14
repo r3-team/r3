@@ -7,8 +7,6 @@ import (
 	"github.com/gofrs/uuid/v5"
 )
 
-var ScalarFunctions = []string{"COALESCE", "CONCAT"}
-
 // an attribute is referenced by the relation code + the attribute name
 // due to the relation code, this will always uniquely identify an attribute from a specific index
 // example: _r3.surname maps to person.surname from index 3

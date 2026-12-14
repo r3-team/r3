@@ -105,6 +105,10 @@ const (
 
 	DbColumnArgumentContentAction     types.DbColumnArgumentContent = "action"
 	DbColumnArgumentContentExpression types.DbColumnArgumentContent = "expression"
+
+	DbScalarConcat            string = "CONCAT"
+	DbScalarCoalesce          string = "COALESCE"
+	DbScalarGisStMakeEnvelope string = "ST_MakeEnvelope"
 )
 
 var (
@@ -194,6 +198,9 @@ var (
 		DbDocContextFooter,
 		DbDocContextHeader,
 	}
+
+	// valid scalar functions
+	DbScalarValid = []string{DbScalarConcat, DbScalarCoalesce, DbScalarGisStMakeEnvelope}
 
 	// element transfer delete check
 	DbTransferDeleteField = []types.DbSchemaApp{

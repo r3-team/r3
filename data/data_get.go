@@ -361,10 +361,10 @@ func prepareQuery(data types.DataGet, indexRelationIds map[int]uuid.UUID, queryA
 
 		// scalar function expression
 		if expr.Scalar.Valid {
-			if !slices.Contains(data_sql.ScalarFunctions, expr.Scalar.String) {
+			if !slices.Contains(constants.DbScalarValid, expr.Scalar.String) {
 				return "", fmt.Errorf("unknown scalar function '%s'", expr.Scalar.String)
 			}
-			code, err := getArgumentCodes(expr.Arguments, queryArgs, nestingLevel)
+			code, err := getArgumentCodes(expr.Scalar, expr.Arguments, queryArgs, nestingLevel)
 			if err != nil {
 				return "", err
 			}
@@ -374,7 +374,7 @@ func prepareQuery(data types.DataGet, indexRelationIds map[int]uuid.UUID, queryA
 
 		// PG function expression
 		if expr.PgFunctionId.Valid {
-			code, err := getArgumentCodes(expr.Arguments, queryArgs, nestingLevel)
+			code, err := getArgumentCodes(expr.Scalar, expr.Arguments, queryArgs, nestingLevel)
 			if err != nil {
 				return "", err
 			}
@@ -748,10 +748,10 @@ func getQueryWhere(filter types.DataGetFilter, queryArgs *[]any, loginId int64, 
 
 		// scalar function filter
 		if s.Scalar.Valid {
-			if !slices.Contains(data_sql.ScalarFunctions, s.Scalar.String) {
+			if !slices.Contains(constants.DbScalarValid, s.Scalar.String) {
 				return "", fmt.Errorf("unknown scalar function '%s'", s.Scalar.String)
 			}
-			code, err := getArgumentCodes(s.Arguments, queryArgs, nestingLevel)
+			code, err := getArgumentCodes(s.Scalar, s.Arguments, queryArgs, nestingLevel)
 			if err != nil {
 				return "", err
 			}
@@ -760,7 +760,7 @@ func getQueryWhere(filter types.DataGetFilter, queryArgs *[]any, loginId int64, 
 
 		// PG function filter
 		if s.PgFunctionId.Valid {
-			code, err := getArgumentCodes(s.Arguments, queryArgs, nestingLevel)
+			code, err := getArgumentCodes(s.Scalar, s.Arguments, queryArgs, nestingLevel)
 			if err != nil {
 				return "", err
 			}
@@ -903,7 +903,7 @@ func getQueryLineOrderBy(data types.DataGet, nestingLevel int) (string, error) {
 	}
 	return fmt.Sprintf("\nORDER BY %s", strings.Join(orderItems, ", ")), nil
 }
-func getArgumentCodes(args []types.DataGetArg, queryArgs *[]any, nestingLevel int) (string, error) {
+func getArgumentCodes(scalarUsed pgtype.Text, args []types.DataGetArg, queryArgs *[]any, nestingLevel int) (string, error) {
 	parts := make([]string, 0)
 	for _, arg := range args {
 		if arg.AttributeId.Valid && arg.AttributeIndex.Valid {
@@ -914,7 +914,12 @@ func getArgumentCodes(args []types.DataGetArg, queryArgs *[]any, nestingLevel in
 			parts = append(parts, data_sql.GetAttributeCode(data_sql.GetRelationCode(int(arg.AttributeIndex.Int32), nestingLevel), atrName))
 		} else {
 			*queryArgs = append(*queryArgs, arg.Value)
-			parts = append(parts, fmt.Sprintf("$%d::TEXT", len(*queryArgs)))
+			if scalarUsed.Valid && (scalarUsed.String == constants.DbScalarConcat || scalarUsed.String == constants.DbScalarCoalesce) {
+				// for CONCAT, COALESCE scalars, parse direct values to TEXT
+				parts = append(parts, fmt.Sprintf("$%d::TEXT", len(*queryArgs)))
+			} else {
+				parts = append(parts, fmt.Sprintf("$%d", len(*queryArgs)))
+			}
 		}
 	}
 	return strings.Join(parts, ", "), nil

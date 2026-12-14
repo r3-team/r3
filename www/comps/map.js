@@ -7,6 +7,7 @@ import { getUuidV4 } from './shared/crypto.js';
 import { colorApplyAlpha, colorDarken } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
 import { getCaption } from './shared/language.js';
+import { getFiltersEncapsulated } from './shared/query.js';
 
 export default Vue.defineAsyncComponent(async () => {
 
@@ -19,7 +20,7 @@ export default Vue.defineAsyncComponent(async () => {
 			<div class="my-map-content" ref="map" @click.right.prevent="switchTool(null)"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
 
-				<div class="my-map-tool clickable" @click.left.exact="get" :title="capGen.button.refresh">
+				<div class="my-map-tool clickable" @click.left.exact="reloadDataLayers" :title="capGen.button.refresh">
 					<img src="images/refresh.png" />
 				</div>
 				<div class="my-map-spacer vertical"></div>
@@ -95,8 +96,8 @@ export default Vue.defineAsyncComponent(async () => {
 			<div class="my-map-inline-form" v-if="popUpFormInline !== null">
 				<my-form class="inline"
 					@close="$emit('closeInline')"
-					@record-deleted="get"
-					@record-updated="get"
+					@record-deleted="reloadDataLayers"
+					@record-updated="reloadDataLayers"
 					@records-open="popUpFormInline.recordIds = $event"
 					:attributeIdMapDef="popUpFormInline.attributeIdMapDef"
 					:formId="popUpFormInline.formId"
@@ -166,27 +167,72 @@ export default Vue.defineAsyncComponent(async () => {
 			// data layers (fetches data per query, writes back changes) with meta data (query, attributes, ...)
 			layersData: s => {
 				const out = [];
-				for (const d of s.layerDataDefinitions) {
-					if (d.query === null || d.query.joins.length === 0) continue;
+				for (const l of s.layerDataDefinitions) {
+					if (l.query === null || l.query.joins.length === 0) continue;
 
-					const source = new ol.source.Vector();
+					const source = new ol.source.Vector({
+						strategy: ol.loadingstrategy.bbox,
+						loader: (extent) => {
+							// arguments for bounding box filter: minX, minY, maxX, maxY, SRID
+							const bboxFilterArgs = [{ value: extent[0] }, { value: extent[1] }, { value: extent[2] }, { value: extent[3] }, { value: s.viewSrid }];
+
+							const filters = [{
+								connector: 'AND',
+								operator: '&&',
+								index: l.indexData,
+								side0: { brackets: 0, attributeId: l.attributeIdData, attributeIndex: l.indexData },
+								side1: { brackets: 0, scalar: 'ST_MakeEnvelope', arguments: bboxFilterArgs }
+							}];
+
+							if (s.layerIdMapFilters[l.id] !== undefined && s.layerIdMapFilters[l.id].length !== 0)
+								filters.push(s.getFiltersEncapsulated(s.layerIdMapFilters[l.id]));
+
+							const expressions = [{ attributeId: l.attributeIdData, index: l.indexData }];
+
+							if (l.attributeIdDataColor !== null)
+								expressions.push({ attributeId: l.attributeIdDataColor, index: l.indexDataColor });
+
+							return ws.send('data', 'get', {
+								relationId: l.query.relationId,
+								joins: l.query.joins,
+								expressions,
+								filters,
+								getIds: true,
+							}, true).then(res => {
+								const featureCollectionJson = { type: 'FeatureCollection', features: [] };
+								for (const r of res.payload.rows.filter(v => v.values[0] !== null)) {
+									const feature = { type: 'Feature', geometry: r.values[0], properties: { indexRecordIds: r.indexRecordIds } };
+
+									if (l.attributeIdDataColor !== null && r.values[1] !== null)
+										feature.properties.colorFill = r.values[1];
+
+									featureCollectionJson.features.push(feature);
+								}
+
+								// apply ID to features (unique in source), used by OL to discard duplicate features
+								const features = s.geoJsonFrom(featureCollectionJson);
+								features.forEach(f => { f.setId(f.get('indexRecordIds')[l.indexData]) });
+								return features;
+							}, s.$root.genericError);
+						}
+					});
 					const layer = new ol.layer.Vector({
 						source,
 						style: f => {
 							const isPoint = f.getGeometry().getType() === 'Point';
-							return s.getFeatureStyle(f.get('colorFill') ?? d.colorFill, false, isPoint);
+							return s.getFeatureStyle(f.get('colorFill') ?? l.colorFill, false, isPoint);
 						}
 					});
-					layer.set('id', d.id);
+					layer.set('id', l.id);
 
-					const atrData = s.attributeIdMap[d.attributeIdData];
+					const atrData = s.attributeIdMap[l.attributeIdData];
 					const isGeoMixed = s.isAttributeGeometryAll(atrData.content);
-					const writableCreate = d.query.joins[0].applyCreate;
-					const writableDelete = d.query.joins[0].applyDelete;
-					const writableUpdate = d.query.joins[0].applyUpdate;
+					const writableCreate = l.query.joins[0].applyCreate;
+					const writableDelete = l.query.joins[0].applyDelete;
+					const writableUpdate = l.query.joins[0].applyUpdate;
 
 					out.push({
-						...d,
+						...l,
 						...{
 							action: {
 								create: writableCreate,
@@ -250,14 +296,14 @@ export default Vue.defineAsyncComponent(async () => {
 			this.geoJsonFormatter = new ol.format.GeoJSON();
 
 			this.$watch('formLoading', v => {
-				if (!v) this.get();
+				if (!v) this.reloadDataLayers();
 			});
 			this.$watch('isHidden', v => {
 				if (!v) this.$nextTick(() => this.reset());
 			});
 			this.$watch('layerIdMapFilters', (v, o) => {
 				if (JSON.stringify(v) !== JSON.stringify(o))
-					this.get();
+					this.reloadDataLayers();
 			});
 
 			// fetch base layers assigned to field
@@ -327,6 +373,7 @@ export default Vue.defineAsyncComponent(async () => {
 			colorApplyAlpha,
 			colorDarken,
 			getCaption,
+			getFiltersEncapsulated,
 			getUuidV4,
 			isAttributeGeometryAll,
 			isAttributeGeometryLineString,
@@ -371,6 +418,11 @@ export default Vue.defineAsyncComponent(async () => {
 			},
 			mapZoomReset() {
 				this.map.getView().setZoom(this.zoomDefault);
+			},
+			reloadDataLayers() {
+				for (const l of this.layersData) {
+					l.data.refresh();
+				}
 			},
 			switchLayerData(id) {
 				this.layerDataIdEdit = id;
@@ -453,7 +505,7 @@ export default Vue.defineAsyncComponent(async () => {
 				this.toolActive = tool;
 			},
 
-			// conversions
+			// conversions GeoJSON (data is always EPSG:4326)
 			geoJsonFrom(featureCollectionJson) {
 				return this.geoJsonFormatter.readFeatures(featureCollectionJson, {
 					dataProjection: 'EPSG:4326',
@@ -465,10 +517,13 @@ export default Vue.defineAsyncComponent(async () => {
 					// GeoJSON does not natively support Circle geometries, conversion to polygon is required
 					feature.setGeometry(ol.geom.Polygon.fromCircle(feature.getGeometry()));
 				}
-				return this.geoJsonFormatter.writeFeatureObject(feature, {
+				const featureJson = this.geoJsonFormatter.writeFeatureObject(feature, {
 					dataProjection: 'EPSG:4326',
 					featureProjection: this.map.getView().getProjection(),
 				});
+				// remove feature ID (not part of GeoJSON standard)
+				delete featureJson.id;
+				return featureJson;
 			},
 
 			// system
@@ -545,7 +600,6 @@ export default Vue.defineAsyncComponent(async () => {
 					if (this.layersDataWritable.length !== 0)
 						this.layerDataIdEdit = this.layersDataWritable[0].id;
 				}
-				this.get();
 			},
 
 			// backend calls
@@ -576,53 +630,6 @@ export default Vue.defineAsyncComponent(async () => {
 					},
 					this.$root.genericError
 				);
-			},
-			get() {
-				if (this.layersData.length === 0)
-					return;
-
-				const requests = [];
-				for (const l of this.layersData) {
-					l.data.clear();
-					const expressions = [{ attributeId: l.attributeIdData, index: l.indexData }];
-
-					if (l.attributeIdDataColor !== null)
-						expressions.push({ attributeId: l.attributeIdDataColor, index: l.indexDataColor });
-
-					requests.push(
-						ws.prepare('data', 'get', {
-							relationId: l.query.relationId,
-							joins: l.query.joins,
-							expressions,
-							filters: this.layerIdMapFilters[l.id] ?? [],
-							getIds: true,
-						}),
-					);
-				}
-				ws.sendMultiple(requests, true).then((responses) => {
-					for (let i = 0, j = responses.length; i < j; i++) {
-						const res = responses[i];
-						const layer = this.layersData[i];
-						const featureCollectionJson = { type: 'FeatureCollection', features: [] };
-						for (const r of res.payload.rows) {
-							if (r.values[0] === null)
-								continue;
-
-							const feature = {
-								type: 'Feature',
-								geometry: r.values[0],
-								properties: { indexRecordIds: r.indexRecordIds },
-							};
-
-							if (layer.attributeIdDataColor !== null && r.values[1] !== null)
-								feature.properties.colorFill = r.values[1];
-
-							featureCollectionJson.features.push(feature);
-						}
-						if (featureCollectionJson.features.length !== 0)
-							layer.data.addFeatures(this.geoJsonFrom(featureCollectionJson));
-					}
-				}, this.$root.genericError);
 			},
 			set(features) {
 				const layer = this.layerDataIdMap[this.layerDataIdEdit];
@@ -663,8 +670,10 @@ export default Vue.defineAsyncComponent(async () => {
 
 				ws.sendMultiple(requests, true).then((results) => {
 					for (let i = 0, j = results.length; i < j; i++) {
-						if (features[i] !== undefined)
+						if (features[i] !== undefined) {
 							features[i].set('indexRecordIds', results[i].payload.indexRecordIds);
+							features[i].setId(results[i].payload.indexRecordIds[layer.indexData]);
+						}
 					}
 				}, this.$root.genericError);
 			},
