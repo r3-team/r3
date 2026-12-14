@@ -235,6 +235,10 @@ export function isAttributeDecimal(content) { return attributeContentNames.decim
 export function isAttributeFiles(content) { return content === 'files'; };
 export function isAttributeFloat(content) { return attributeContentNames.float.includes(content); };
 export function isAttributeGeometry(content) { return attributeContentNames.geometry.includes(content); };
+export function isAttributeGeometryAll(content) { return content === 'geometry' };
+export function isAttributeGeometryLineString(content) { return content === 'geometry_LINESTRING' };
+export function isAttributeGeometryPoint(content) { return content === 'geometry_POINT' };
+export function isAttributeGeometryPolygon(content) { return content === 'geometry_POLYGON' };
 export function isAttributeInteger(content) { return attributeContentNames.integer.includes(content); };
 export function isAttributeNumeric(content) { return content === 'numeric'; };
 export function isAttributeRegconfig(content) { return content === 'regconfig'; };

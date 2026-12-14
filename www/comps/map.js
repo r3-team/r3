@@ -1,3 +1,7 @@
+import {
+	isAttributeGeometryAll, isAttributeGeometryLineString,
+	isAttributeGeometryPoint, isAttributeGeometryPolygon
+} from './shared/attribute.js';
 import { getUuidV4 } from './shared/crypto.js';
 import { colorApplyAlpha, colorDarken } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
@@ -155,6 +159,8 @@ export default Vue.defineAsyncComponent(async () => {
 					});
 					layer.set('id', d.id);
 
+					const atrData = s.attributeIdMap[d.attributeIdData];
+					const isGeoMixed = s.isAttributeGeometryAll(atrData.content);
 					const writableCreate = d.query.joins[0].applyCreate;
 					const writableDelete = d.query.joins[0].applyDelete;
 					const writableUpdate = d.query.joins[0].applyUpdate;
@@ -166,6 +172,11 @@ export default Vue.defineAsyncComponent(async () => {
 								create: writableCreate,
 								delete: writableDelete,
 								update: writableUpdate,
+							},
+							content: {
+								lineString: isGeoMixed || s.isAttributeGeometryLineString(atrData.content),
+								point: isGeoMixed || s.isAttributeGeometryPoint(atrData.content),
+								polygon: isGeoMixed || s.isAttributeGeometryPolygon(atrData.content),
 							},
 							data: source,
 							layer,
@@ -191,12 +202,12 @@ export default Vue.defineAsyncComponent(async () => {
 			},
 			toolUseable: s => {
 				return {
-					circle: s.layerDataEditActive !== false && s.layerDataEditActive.action.create,
+					circle: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.polygon,
 					delete: s.layerDataEditActive !== false && s.layerDataEditActive.action.delete,
-					line: s.layerDataEditActive !== false && s.layerDataEditActive.action.create,
+					line: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.lineString,
 					modify: s.layerDataEditActive !== false && s.layerDataEditActive.action.update,
-					point: s.layerDataEditActive !== false && s.layerDataEditActive.action.create,
-					polygon: s.layerDataEditActive !== false && s.layerDataEditActive.action.create,
+					point: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.point,
+					polygon: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.polygon,
 					select: s.layerDataEditActive !== false && s.layerDataEditActive.action.update,
 				};
 			},
@@ -293,6 +304,10 @@ export default Vue.defineAsyncComponent(async () => {
 			colorDarken,
 			getCaption,
 			getUuidV4,
+			isAttributeGeometryAll,
+			isAttributeGeometryLineString,
+			isAttributeGeometryPoint,
+			isAttributeGeometryPolygon,
 
 			// actions
 			getFeatureStyle(colorFill, onHover, isPoint) {

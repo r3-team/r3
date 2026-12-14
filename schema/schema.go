@@ -23,7 +23,18 @@ func IsContentFiles(content types.DbSchemaAppAttributeContent) bool {
 	return content == constants.DbAttributeContentFiles
 }
 func IsContentGeometry(content types.DbSchemaAppAttributeContent) bool {
-	return content == constants.DbAttributeContentGeometry
+	switch content {
+	case constants.DbAttributeContentGeometry,
+		constants.DbAttributeContentGeometryLineString,
+		constants.DbAttributeContentGeometryMultiLineString,
+		constants.DbAttributeContentGeometryMultiPoint,
+		constants.DbAttributeContentGeometryMultiPolygon,
+		constants.DbAttributeContentGeometryPoint,
+		constants.DbAttributeContentGeometryPolygon:
+
+		return true
+	}
+	return false
 }
 func IsContentNumeric(content types.DbSchemaAppAttributeContent) bool {
 	return content == constants.DbAttributeContentNumeric
