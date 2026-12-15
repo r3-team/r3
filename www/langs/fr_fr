@@ -203,7 +203,11 @@
 			"srid": "SRID",
 			"sridHint": "Identifiant du système de référence spatiale (SRID) utilisé pour stocker les données dans ce champ cartographique.",
 			"title": "Configurer le champ de carte",
-			"zoom": "Lancer le zoom"
+			"zoom": "Standard zoom",
+			"zoomMax": "Max. zoom",
+			"zoomMaxHint": "Maximum zoom level, offered for this map field. The zoom level is relative and depends on the resolution of the map data. For street level maps, a maximum zoom level of 20 can be sensible.",
+			"zoomMin": "Min. zoom",
+			"zoomMinHint": "Minimum zoom level, offered for this map field. The zoom level starts at 0, which offers a fully zoomed-out view of the map data."
 		},
 		"geoLayerBase": {
 			"dialog": {
@@ -3161,6 +3165,9 @@
 		"pageLimit": "Résultats par page",
 		"quick": "Filtrer les résultats dans toutes les colonnes",
 		"valueLimit": "Seules les {CNT} premières valeurs sont chargées."
+	},
+	"map": {
+		"layerToggle": "Show/hide layer"
 	},
 	"pwChange": {
 		"message": {

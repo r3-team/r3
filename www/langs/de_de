@@ -203,7 +203,11 @@
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID), welcher für die Datenspeicherung von diesem Kartenfeld genutzt wird.",
 			"title": "Kartenfeld konfigurieren",
-			"zoom": "Startzoom-Faktor"
+			"zoom": "Standard-Zoom",
+			"zoomMax": "Max. Zoom",
+			"zoomMaxHint": "Maximaler Zoomlevel für dieses Kartenfeld. Der Zoomlevel ist relativ zur Auflösung der Kartendaten. Für Karten auf Straßenlevel kann ein maximaler Zoomlevel von 20 sinnvoll sein.",
+			"zoomMin": "Min. Zoom",
+			"zoomMinHint": "Minimaler Zoomlevel für dieses Kartenfeld. Der Zoomlevel startet bei 0, welche die größte Darstellung der Kartendaten ist."
 		},
 		"geoLayerBase": {
 			"dialog": {
@@ -3161,6 +3165,9 @@
 		"pageLimit": "Ergebnisse pro Seite",
 		"quick": "Ergebnisse in allen Spalten filtern",
 		"valueLimit": "Es werden nur die ersten {CNT} Werte geladen"
+	},
+	"map": {
+		"layerToggle": "Ebene anzeigen/verstecken"
 	},
 	"pwChange": {
 		"message": {

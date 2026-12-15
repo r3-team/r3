@@ -8,15 +8,28 @@ import (
 
 type GeoSrid int64
 
+// assigned settings for map field within an instance
+// includes which base layers are shown, default zoom, start coordinates, and so on
 type GeoFieldAssign struct {
-	LayerBaseIds       []uuid.UUID `json:"layerBaseIds"`       // base layers to include
-	LayerBaseIdsHidden []uuid.UUID `json:"layerBaseIdsHidden"` // base layers to keep hidden by default (subset of layerBaseIds)
-	Srid               int64       `json:"srid"`               // view SRID
-	CoordLat           float64     `json:"coordLat"`
-	CoordLon           float64     `json:"coordLon"`
-	Zoom               float64     `json:"zoom"` // default zoom level
+	CoordLat             float64                                     `json:"coordLat"`             // start coordinates
+	CoordLon             float64                                     `json:"coordLon"`             // start coordinates
+	LayerBaseIdMapOption map[uuid.UUID]GeoFieldAssignLayerBaseOption `json:"layerBaseIdMapOption"` // options for available base layers (includes only base layers that are to be shown)
+	LayerDataIdMapOption map[uuid.UUID]GeoFieldAssignLayerDataOption `json:"layerDataIdMapOption"` // options for available data layers (includes all data layers for map field)
+	Srid                 int64                                       `json:"srid"`                 // map view SRID
+	Zoom                 float64                                     `json:"zoom"`                 // default zoom level
+	ZoomMax              float64                                     `json:"zoomMax"`              // max. zoom level, highest value is dependent on map resolution, 20 is a good default for street level maps
+	ZoomMin              float64                                     `json:"zoomMin"`              // min. zoom level, 0 is lowest value
+}
+type GeoFieldAssignLayerBaseOption struct {
+	Hidden   bool `json:"hidden"`   // hidden by default
+	Position int  `json:"position"` // order position
+}
+type GeoFieldAssignLayerDataOption struct {
+	ZoomMax float64 `json:"zoomMax"` // max. zoom level at which to show data layer (ex. hiding country borders when zooming in)
+	ZoomMin float64 `json:"zoomMin"` // min. zoom level at which to show data layer (ex. showing trees only when zooming into a street)
 }
 
+// GeoJSON exchange format for sending/retrieving geo data to/from PostGIS
 type GeoJson struct {
 	Type     string `json:"type"` // "feature"
 	Geometry struct {
@@ -28,6 +41,7 @@ type GeoJson struct {
 	} `json:"properties"`
 }
 
+// definition of a base layer within an instance
 type GeoLayerBase struct {
 	Id         uuid.UUID       `json:"id"`
 	Name       string          `json:"name"`       // internal name

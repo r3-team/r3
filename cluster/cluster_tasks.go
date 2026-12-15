@@ -202,9 +202,9 @@ func FileRequested_tx(ctx context.Context, tx pgx.Tx, updateNodes bool, address 
 	}
 	return nil
 }
-func GeoLayersBaseChanged_tx(ctx context.Context, tx pgx.Tx, updateNodes bool) error {
+func GeoLayersChanged_tx(ctx context.Context, tx pgx.Tx, updateNodes bool) error {
 	if updateNodes {
-		if err := createEventsForOtherNodes_tx(ctx, tx, constants.ClusterEventContentGeoLayersBaseChanged, nil, types.ClusterEventTarget{}); err != nil {
+		if err := createEventsForOtherNodes_tx(ctx, tx, constants.ClusterEventContentGeoLayersChanged, nil, types.ClusterEventTarget{}); err != nil {
 			return err
 		}
 	}

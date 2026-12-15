@@ -69,6 +69,9 @@ export function getTemplateGeoLayerBase() {
 		url: '',
 	};
 };
+export function getTemplateGeoFieldAssignLayerBaseOption(position) {
+	return { hidden: false, position };
+};
 export function getTemplateLdap() {
 	return {
 		id: 0,

@@ -249,7 +249,7 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			CREATE INDEX IF NOT EXISTS fki_credential_repo_id_fkey         ON instance.credential USING btree (repo_id         ASC NULLS LAST);
 
 			-- cluster events
-			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'geoLayersBaseChanged';
+			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'geoLayersChanged';
 			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'ldapsChanged';
 			ALTER TYPE instance_cluster.node_event_content ADD VALUE 'oauthClientsChanged';
 
@@ -491,13 +491,34 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			-- new customizing option
 			INSERT INTO instance.config (name,value) VALUES ('loginCredsCollapse','0');
 
-			-- new attribute content
+			-- new attribute geometry content
 			ALTER TYPE app.attribute_content ADD VALUE 'geometry_LINESTRING';
 			ALTER TYPE app.attribute_content ADD VALUE 'geometry_MULTIPOINT';
 			ALTER TYPE app.attribute_content ADD VALUE 'geometry_MULTILINESTRING';
 			ALTER TYPE app.attribute_content ADD VALUE 'geometry_MULTIPOLYGON';
 			ALTER TYPE app.attribute_content ADD VALUE 'geometry_POINT';
 			ALTER TYPE app.attribute_content ADD VALUE 'geometry_POLYGON';
+
+			-- changes to map field assignments
+			ALTER TABLE instance_geo.field_assign ADD   COLUMN zoom_max real NOT NULL DEFAULT 0.0;
+			ALTER TABLE instance_geo.field_assign ALTER COLUMN zoom_max DROP DEFAULT;
+			ALTER TABLE instance_geo.field_assign ADD   COLUMN zoom_min real NOT NULL DEFAULT 0.0;
+			ALTER TABLE instance_geo.field_assign ALTER COLUMN zoom_min DROP DEFAULT;
+
+			ALTER TABLE instance_geo.field_assign_layer_base DROP CONSTRAINT field_assign_layer_base_pkey;
+			ALTER TABLE instance_geo.field_assign_layer_base ADD  CONSTRAINT field_assign_layer_base_pkey PRIMARY KEY (field_id, layer_base_id);
+
+			CREATE TABLE IF NOT EXISTS instance_geo.field_assign_layer_data (
+			    layer_data_id uuid NOT NULL,
+			    zoom_max real NOT NULL,
+			    zoom_min real NOT NULL,
+			    CONSTRAINT field_assign_layer_data_pkey PRIMARY KEY (layer_data_id),
+			    CONSTRAINT field_assign_layer_data_layer_data_id_fkey FOREIGN KEY (layer_data_id)
+			        REFERENCES app.field_map_layer_data (id) MATCH SIMPLE
+			        ON UPDATE CASCADE
+			        ON DELETE CASCADE
+			        DEFERRABLE INITIALLY DEFERRED
+			);
 		`); err != nil {
 			return "", err
 		}

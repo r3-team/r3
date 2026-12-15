@@ -18,7 +18,7 @@ func LayerBaseDel_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) er
 	if _, err := tx.Exec(ctx, `DELETE FROM instance_geo.layer_base WHERE id = $1`, id); err != nil {
 		return err
 	}
-	return cluster.GeoLayersBaseChanged_tx(ctx, tx, true)
+	return cluster.GeoLayersChanged_tx(ctx, tx, true)
 }
 
 func LayerBaseSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) error {
@@ -34,5 +34,5 @@ func LayerBaseSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) er
 	`, l.Id, l.Name, l.Parameters, l.Srid, l.Url); err != nil {
 		return err
 	}
-	return cluster.GeoLayersBaseChanged_tx(ctx, tx, true)
+	return cluster.GeoLayersChanged_tx(ctx, tx, true)
 }

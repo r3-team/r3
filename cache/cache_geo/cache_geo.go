@@ -26,12 +26,14 @@ func GetFieldAssign(fieldId uuid.UUID) types.GeoFieldAssign {
 		return fa
 	}
 	return types.GeoFieldAssign{
-		CoordLat:           0,
-		CoordLon:           0,
-		LayerBaseIds:       make([]uuid.UUID, 0),
-		LayerBaseIdsHidden: make([]uuid.UUID, 0),
-		Srid:               3857,
-		Zoom:               2,
+		CoordLat:             0,
+		CoordLon:             0,
+		LayerBaseIdMapOption: make(map[uuid.UUID]types.GeoFieldAssignLayerBaseOption),
+		LayerDataIdMapOption: make(map[uuid.UUID]types.GeoFieldAssignLayerDataOption),
+		Srid:                 3857,
+		Zoom:                 2,
+		ZoomMax:              20,
+		ZoomMin:              0,
 	}
 }
 func GetLayersBaseMap() map[uuid.UUID]types.GeoLayerBase {
@@ -55,21 +57,60 @@ func Load_tx(ctx context.Context, tx pgx.Tx) error {
 
 func loadFieldAssign_tx(ctx context.Context, tx pgx.Tx) error {
 
+	var loadBaseOptions = func(fieldId uuid.UUID) error {
+		rows, err := tx.Query(ctx, `
+			SELECT layer_base_id, hidden, position
+			FROM instance_geo.field_assign_layer_base
+			WHERE field_id = $1
+		`, fieldId)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		fa := fieldIdMapAssign[fieldId]
+		for rows.Next() {
+			var layerBaseId uuid.UUID
+			var opt types.GeoFieldAssignLayerBaseOption
+			if err := rows.Scan(&layerBaseId, &opt.Hidden, &opt.Position); err != nil {
+				return err
+			}
+			fa.LayerBaseIdMapOption[layerBaseId] = opt
+		}
+		fieldIdMapAssign[fieldId] = fa
+		return nil
+	}
+	var loadDataOptions = func(fieldId uuid.UUID) error {
+		rows, err := tx.Query(ctx, `
+			SELECT layer_data_id, zoom_max, zoom_min
+			FROM instance_geo.field_assign_layer_data
+			WHERE layer_data_id IN (
+				SELECT id
+				FROM app.field_map_layer_data
+				WHERE field_id = $1
+			)
+		`, fieldId)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		fa := fieldIdMapAssign[fieldId]
+		for rows.Next() {
+			var layerDataId uuid.UUID
+			var opt types.GeoFieldAssignLayerDataOption
+			if err := rows.Scan(&layerDataId, &opt.ZoomMax, &opt.ZoomMin); err != nil {
+				return err
+			}
+			fa.LayerDataIdMapOption[layerDataId] = opt
+		}
+		fieldIdMapAssign[fieldId] = fa
+		return nil
+	}
+
 	rows, err := tx.Query(ctx, `
-		SELECT field_id, coord_lat, coord_lon, srid, zoom, ARRAY(
-			SELECT layer_base_id
-			FROM instance_geo.field_assign_layer_base
-			WHERE field_id = fa.field_id
-			ORDER BY position ASC
-		),ARRAY(
-			SELECT layer_base_id
-			FROM instance_geo.field_assign_layer_base
-			WHERE field_id = fa.field_id
-			AND   hidden   = true
-			ORDER BY position ASC
-		)
-		FROM instance_geo.field_assign AS fa
-		LIMIT 1
+		SELECT field_id, coord_lat, coord_lon, srid, zoom, zoom_max, zoom_min
+		FROM instance_geo.field_assign
 	`)
 	if err != nil {
 		return err
@@ -78,12 +119,24 @@ func loadFieldAssign_tx(ctx context.Context, tx pgx.Tx) error {
 
 	fieldIdMapAssign = make(map[uuid.UUID]types.GeoFieldAssign)
 	for rows.Next() {
-		var id uuid.UUID
+		var fieldId uuid.UUID
 		var fa types.GeoFieldAssign
-		if err := rows.Scan(&id, &fa.CoordLat, &fa.CoordLon, &fa.Srid, &fa.Zoom, &fa.LayerBaseIds, &fa.LayerBaseIdsHidden); err != nil {
+		if err := rows.Scan(&fieldId, &fa.CoordLat, &fa.CoordLon, &fa.Srid, &fa.Zoom, &fa.ZoomMax, &fa.ZoomMin); err != nil {
 			return err
 		}
-		fieldIdMapAssign[id] = fa
+		fa.LayerBaseIdMapOption = make(map[uuid.UUID]types.GeoFieldAssignLayerBaseOption)
+		fa.LayerDataIdMapOption = make(map[uuid.UUID]types.GeoFieldAssignLayerDataOption)
+		fieldIdMapAssign[fieldId] = fa
+	}
+	rows.Close()
+
+	for fieldId := range fieldIdMapAssign {
+		if err := loadBaseOptions(fieldId); err != nil {
+			return err
+		}
+		if err := loadDataOptions(fieldId); err != nil {
+			return err
+		}
 	}
 	return nil
 }

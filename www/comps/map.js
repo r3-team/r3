@@ -66,6 +66,7 @@ export default Vue.defineAsyncComponent(async () => {
 						/>
 						<my-button
 							@trigger="switchLayerVisibility(l.id,true)"
+							:captionTitle="capApp.layerToggle"
 							:image="layerDataIdsHidden.includes(l.id) ? 'visible0.png' : 'visible1.png'"
 							:naked="true"
 						/>
@@ -80,6 +81,7 @@ export default Vue.defineAsyncComponent(async () => {
 						<span>{{ l.name }}</span>
 						<my-button
 							@trigger="switchLayerVisibility(l.id,false)"
+							:captionTitle="capApp.layerToggle"
 							:image="layerBaseIdsHidden.includes(l.id) ? 'visible0.png' : 'visible1.png'"
 							:naked="true"
 						/>
@@ -87,9 +89,20 @@ export default Vue.defineAsyncComponent(async () => {
 				</template>
 
 				<div class="my-map-spacer horizontal"></div>
-				<my-button image="search.png" @trigger="mapZoomReset" :naked="true" />
-				<my-button image="add2.png" @trigger="mapZoomChange(true)" :naked="true" />
-				<my-button image="dash2.png" @trigger="mapZoomChange(false)" :naked="true" />
+				<div class="row gap nowrap centered">
+					<my-button image="search.png" @trigger="mapZoomReset" :naked="true" />
+					<span>{{ zoom }}</span>
+					<my-button image="add2.png"
+						@trigger="mapZoomChange(true,false)"
+						@trigger-shift="mapZoomChange(true,true)"
+						:naked="true"
+					/>
+					<my-button image="dash2.png"
+						@trigger="mapZoomChange(false,false)"
+						@trigger-shift="mapZoomChange(false,true)"
+						:naked="true"
+					/>
+				</div>
 			</div>
 
 			<!-- inline form -->
@@ -137,7 +150,10 @@ export default Vue.defineAsyncComponent(async () => {
 				toolActive: null,
 				tools: ['point', 'line', 'polygon', 'circle', 'modify'],
 				viewSrid: 3857, // view projection and CRS vectors are stored in
+				zoom: 0,
 				zoomDefault: 2,
+				zoomMax: 20,
+				zoomMin: 0,
 			};
 		},
 		computed: {
@@ -285,6 +301,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 			// stores
 			attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
+			capApp: s => s.$store.getters.captions.map,
 			capGen: s => s.$store.getters.captions.generic,
 			layerBaseIdMapInstance: s => s.$store.getters.geoLayerBaseIdMap,
 		},
@@ -311,15 +328,23 @@ export default Vue.defineAsyncComponent(async () => {
 				res => {
 					let isUnknownLayerBase = false;
 					this.coordinatesStart = [res.payload.coordLon, res.payload.coordLat];
-					this.layerBaseIds = res.payload.layerBaseIds;
-					this.layerBaseIdsHidden = res.payload.layerBaseIdsHidden;
-					this.viewSrid = res.payload.srid;
-					this.zoomDefault = res.payload.zoom;
+					this.layerBaseIds = [];
+					this.layerBaseIdsHidden = [];
+					const layerBaseIdsSorted = Object.keys(res.payload.layerBaseIdMapOption).sort((a, b) => a.position - b.position);
+					for (const layerBaseId of layerBaseIdsSorted) {
+						this.layerBaseIds.push(layerBaseId);
 
-					for (const id of this.layerBaseIds) {
-						if (this.layerBaseIdMapInstance[id] === undefined)
+						if (res.payload.layerBaseIdMapOption[layerBaseId].hidden)
+							this.layerBaseIdsHidden.push(layerBaseId);
+
+						if (this.layerBaseIdMapInstance[layerBaseId] === undefined)
 							isUnknownLayerBase = true;
 					}
+					this.viewSrid = res.payload.srid;
+					this.zoom = res.payload.zoom;
+					this.zoomDefault = res.payload.zoom;
+					this.zoomMax = res.payload.zoomMax;
+					this.zoomMin = res.payload.zoomMin;
 
 					if (!isUnknownLayerBase)
 						return this.reset();
@@ -413,11 +438,15 @@ export default Vue.defineAsyncComponent(async () => {
 					stroke: new ol.style.Stroke({ color: this.colorDarken(colorFill, 70), width: borderWidth }),
 				});
 			},
-			mapZoomChange(add) {
-				this.map.getView().setZoom(this.map.getView().getZoom() + (add ? 1 : -1));
+			mapZoomChange(add, shiftClick) {
+				const v = shiftClick ? 3 : 1;
+				this.map.getView().setZoom(this.map.getView().getZoom() + (add ? v : v * -1));
 			},
 			mapZoomReset() {
 				this.map.getView().setZoom(this.zoomDefault);
+			},
+			mapZoomUpdated() {
+				this.zoom = parseInt(this.map.getView().getZoom(), 10);
 			},
 			reloadDataLayers() {
 				for (const l of this.layersData) {
@@ -536,6 +565,8 @@ export default Vue.defineAsyncComponent(async () => {
 						view: new ol.View({
 							// lon/lat coordinates are assumed to be WGS 84 (EPSG:4326), we transform them to the view SRID
 							center: ol.proj.fromLonLat(this.coordinatesStart, `EPSG:${this.viewSrid}`),
+							maxZoom: this.zoomMax,
+							minZoom: this.zoomMin,
 							projection: `EPSG:${this.viewSrid}`,
 							zoom: this.zoomDefault,
 						}),
@@ -552,6 +583,9 @@ export default Vue.defineAsyncComponent(async () => {
 						}
 					});
 					this.map.addInteraction(this.interactionHover);
+
+					// zoom events
+					this.map.getView().on('change:resolution', this.mapZoomUpdated);
 
 					// click actions (record open/delete)
 					this.map.on('singleclick', e => {

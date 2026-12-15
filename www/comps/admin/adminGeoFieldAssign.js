@@ -1,6 +1,7 @@
 import MyInputDecimal from '../inputDecimal.js';
 import { dialogCloseAsk, dialogDeleteAsk } from '../shared/dialog.js';
 import { deepIsEqual } from '../shared/generic.js';
+import { getTemplateGeoFieldAssignLayerBaseOption } from '../shared/templates.js';
 
 export default {
 	name: 'my-admin-geo-field-assign',
@@ -24,7 +25,7 @@ export default {
 				<div class="area">
 					<my-button image="save.png"
 						@trigger="set"
-						:active="canSave"
+						:active="isSaveAllowed"
 						:caption="capGen.button.save"
 					/>
 					<my-button image="refresh.png"
@@ -40,39 +41,53 @@ export default {
 						<tr>
 							<td>{{ capApp.srid }}*</td>
 							<td><my-input-decimal v-model="fieldAssign.srid" :min="0" :allowNull="false" :lengthFract="0" /></td>
-							<td>{{ capApp.sridHint }}</td>
+							<td><my-button image="question.png" @trigger="showHelp(capApp.sridHint)" /></td>
 						</tr>
 						<tr>
 							<td>{{ capApp.coordinates }}*</td>
 							<td>
-								<my-input-decimal class="short" v-model="fieldAssign.coordLat" :min="0" :allowNull="false" :lengthFract="5" />
-								<my-input-decimal class="short" v-model="fieldAssign.coordLon" :min="0" :allowNull="false" :lengthFract="5" />
+								<div class="row gap centered">
+									<my-input-decimal class="short" v-model="fieldAssign.coordLat" :min="0" :allowNull="false" :lengthFract="5" />
+									<my-input-decimal class="short" v-model="fieldAssign.coordLon" :min="0" :allowNull="false" :lengthFract="5" />
+								</div>
 							</td>
-							<td>{{ capApp.coordinatesHint }}</td>
+							<td><my-button image="question.png" @trigger="showHelp(capApp.coordinatesHint)" /></td>
 						</tr>
 						<tr>
 							<td>{{ capApp.zoom }}*</td>
 							<td colspan="2"><my-input-decimal class="short" v-model="fieldAssign.zoom" :min="0" :allowNull="false" :lengthFract="1" /></td>
 						</tr>
 						<tr>
+							<td>{{ capApp.zoomMin }}*</td>
+							<td><my-input-decimal class="short" v-model="fieldAssign.zoomMin" :min="0" :allowNull="false" :lengthFract="1" /></td>
+							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMinHint)" /></td>
+						</tr>
+						<tr>
+							<td>{{ capApp.zoomMax }}*</td>
+							<td><my-input-decimal class="short" v-model="fieldAssign.zoomMax" :min="0" :allowNull="false" :lengthFract="1" /></td>
+							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMaxHint)" /></td>
+						</tr>
+						<tr>
 							<td>{{ capApp.layerBaseIds }}</td>
 							<td colspan="2">
 								<div class="column gap">
-									<div class="row gap centered" v-for="id in fieldAssign.layerBaseIds.filter(v => layersBaseIdMap[v] !== undefined)">
+									<div class="row gap centered" v-for="(opt,id) in fieldAssign.layerBaseIdMapOption">
 										<span>{{ layersBaseIdMap[id].name }}</span>
 										<my-button
-											@trigger="layerToggleHide(id)"
-											:image="fieldAssign.layerBaseIdsHidden.includes(id) ? 'visible0.png' : 'visible1.png'"
+											@trigger="layerBaseToggleHidden(id)"
+											:image="fieldAssign.layerBaseIdMapOption[id].hidden ? 'visible0.png' : 'visible1.png'"
 											:naked="true"
 										/>
 										<my-button image="cancel.png"
-											@trigger="layerDelete(id)"
+											@trigger="layerBaseDelete(id)"
 											:naked="true"
 										/>
 									</div>
-									<select @input="layerAdd($event.target.value)" :value="layerBase">
+									<select @input="layerBaseAdd($event.target.value)" :value="layerBaseAddInput">
 										<option value="">- {{ capGen.button.add }} -</option>
-										<option v-for="id in layersBaseIdsUnused" :value="id">{{ layersBaseIdMap[id].name }}</option>
+										<template v-for="(l,id) in layersBaseIdMap">
+											<option v-if="fieldAssign.layerBaseIdMapOption[id] === undefined" :value="id">{{ l.name }}</option>
+										</template>
 									</select>
 								</div>
 							</td>
@@ -92,25 +107,15 @@ export default {
 			// inputs
 			fieldAssign: {},
 			fieldAssignOrg: {},
-			layerBase: '',
+			layerBaseAddInput: '',
 
 			// states
 			isReady: false,
 		};
 	},
 	computed: {
-		layersBaseIdsUnused: s => {
-			const out = [];
-			for (const id in s.layersBaseIdMap) {
-				if (!s.fieldAssign.layerBaseIds.includes(id))
-					out.push(id);
-			}
-			return out;
-		},
-
-		// simple
-		canSave: s => s.isReady && s.isChanged && s.fieldAssign.srid !== 0,
 		isChanged: s => !s.deepIsEqual(s.fieldAssign, s.fieldAssignOrg),
+		isSaveAllowed: s => s.isReady && s.isChanged && s.fieldAssign.srid !== 0,
 
 		// stores
 		capApp: s => s.$store.getters.captions.admin.geoFieldAssign,
@@ -133,6 +138,7 @@ export default {
 		deepIsEqual,
 		dialogCloseAsk,
 		dialogDeleteAsk,
+		getTemplateGeoFieldAssignLayerBaseOption,
 
 		// actions
 		closeAsk() {
@@ -141,24 +147,30 @@ export default {
 		close() {
 			this.$emit('close');
 		},
-		layerAdd(id) {
+		showHelp(msg) {
+			this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.contextHelp });
+		},
+
+		// base layer actions
+		layerBaseAdd(id) {
 			if (id === '')
 				return;
 
-			if (!this.fieldAssign.layerBaseIds.includes(id))
-				this.fieldAssign.layerBaseIds.push(id);
-
-			this.layerBase = '';
+			let posHighest = -1;
+			for (const k in this.fieldAssign.layerBaseIdMapOption) {
+				if (this.fieldAssign.layerBaseIdMapOption[k].position > posHighest)
+					posHighest = this.fieldAssign.layerBaseIdMapOption.position;
+			}
+			this.fieldAssign.layerBaseIdMapOption[id] = this.getTemplateGeoFieldAssignLayerBaseOption(posHighest + 1);
+			this.layerBaseAddInput = '';
 		},
-		layerDelete(id) {
-			const pos = this.fieldAssign.layerBaseIds.indexOf(id);
-			if (pos !== -1)
-				this.fieldAssign.layerBaseIds.splice(pos, 1);
+		layerBaseDelete(id) {
+			delete this.fieldAssign.layerBaseIdMapOption[id];
 		},
-		layerToggleHide(id) {
-			const pos = this.fieldAssign.layerBaseIdsHidden.indexOf(id);
-			if (pos === -1) this.fieldAssign.layerBaseIdsHidden.push(id);
-			else this.fieldAssign.layerBaseIdsHidden.splice(pos, 1);
+		layerBaseToggleHidden(id) {
+			if (this.fieldAssign.layerBaseIdMapOption[id] !== undefined)
+				this.fieldAssign.layerBaseIdMapOption[id].hidden =
+					!this.fieldAssign.layerBaseIdMapOption[id].hidden;
 		},
 
 		// backend calls
@@ -176,10 +188,7 @@ export default {
 			ws.send('geoFieldAssign', 'set', {
 				fieldId: this.fieldIdOpen,
 				fieldAssign: this.fieldAssign,
-			}, true).then(
-				this.close,
-				this.$root.genericError
-			);
+			}, true).then(this.close, this.$root.genericError);
 		}
 	}
 };
