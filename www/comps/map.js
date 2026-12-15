@@ -16,7 +16,7 @@ export default Vue.defineAsyncComponent(async () => {
 	return {
 		name: "my-map",
 		components: {},
-		template: `<div class="my-map">
+		template: `<div class="my-map" :class="{ isSingleField }">
 			<div class="my-map-content" ref="map" @click.right.prevent="switchTool(null)"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
 
@@ -140,6 +140,7 @@ export default Vue.defineAsyncComponent(async () => {
 			fieldId: { type: String, required: true },
 			formLoading: { type: Boolean, required: true },
 			isHidden: { type: Boolean, required: false, default: false },
+			isSingleField: { type: Boolean, required: true },
 			layerDataDefinitions: { type: Array, required: true },
 			layerIdMapFilters: { type: Object, required: true }, // processed filters for each layer
 			moduleId: { type: String, required: true },

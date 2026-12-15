@@ -254,6 +254,7 @@ export default {
 					:fieldId="field.id"
 					:formLoading
 					:isHidden
+					:isSingleField="isAlone"
 					:layerDataDefinitions="field.layersData"
 					:layerIdMapFilters="layerFilters"
 					:moduleId
