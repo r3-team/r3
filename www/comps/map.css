@@ -13,7 +13,7 @@
 	position: absolute;
 	top: 5px;
 	left: 5px;
-	padding: 5px;
+	padding: 4px;
 	border: var(--border-input);
 	border-radius: var(--border-input-radius);
 	background-color: var(--color-input);
@@ -34,7 +34,7 @@
 }
 .my-map-tool.clickable.active {
 	outline: var(--outline-input-focus);
-	border-radius: var(--border-input-radius);
+	border-radius: calc(var(--border-input-radius) / 1.5);
 }
 .my-map-tool img {
 	width: calc(var(--my-tool-size) - (var(--my-tool-size-hover-delta) * 2));
@@ -52,36 +52,32 @@
 .my-map-layers {
 	position: absolute;
 	top: 5px;
-	left: 50px;
+	left: 58px;
 	display: flex;
 	flex-flow: row wrap;
 	align-items: center;
-	gap: calc(var(--spacing) / 1.5);
-	padding: 5px 8px;
+	gap: calc(var(--spacing) / 3);
+	padding: 4px;
 	border: var(--border-input);
 	border-radius: var(--border-input-radius);
 	background-color: var(--color-input);
 	opacity: 0.8;
 }
-.my-map-layer {
-	border-radius: 3px;
-	padding: 0px 8px 0px 5px;
+.my-map-action-set {
+	border-radius: calc(var(--border-input-radius) / 1.5);
 	background-color: rgba(0, 0, 0, 0.1);
+	padding: 0px 5px;
 	display: flex;
 	flex-flow: row nowrap;
 	align-items: center;
-	gap: calc(var(--spacing) / 2);
+	gap: calc(var(--spacing) / 2.5);
 }
-.my-map-layer.active {
+.my-map-action-set.active {
 	outline: var(--outline-input-focus);
 }
-.my-map-spacer.horizontal {
-	height: 22px;
-	border-left: 3px solid var(--color-border);
-}
-.my-map-spacer.vertical {
-	width: 22px;
-	border-top: 3px solid var(--color-border);
+.my-map-action-set.vertical {
+	flex-flow: column nowrap;
+	padding: 5px 4px;
 }
 .my-map-inline-form {
 	position: absolute;
@@ -89,4 +85,8 @@
 	top: 0px;
 	bottom: 0px;
 	display: flex;
+}
+.my-map-zoom-label {
+	width: 2ch;
+	text-align: center;
 }

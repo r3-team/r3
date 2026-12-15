@@ -20,43 +20,74 @@ export default Vue.defineAsyncComponent(async () => {
 			<div class="my-map-content" ref="map" @click.right.prevent="switchTool(null)"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
 
-				<div class="my-map-tool clickable" @click.left.exact="reloadDataLayers" :title="capGen.button.refresh">
-					<img src="images/refresh.png" />
+				<div class="my-map-action-set vertical">
+					<div class="my-map-tool"
+						@click.left.exact="switchTool('modify')"
+						@click.right.exact.prevent="switchTool(null)"
+						:class="{ clickable:toolUseable.modify, active:toolActive === 'modify' }"
+						:title="toolMeta.modify.hint"
+					>
+						<img :src="'images/'+toolMeta.modify.image" />
+					</div>
 				</div>
-				<div class="my-map-spacer vertical"></div>
-				<div class="my-map-tool"
-					v-for="t in tools"
-					@click.left.exact="switchTool(t)"
-					@click.right.exact.prevent="switchTool(null)"
-					:class="{ clickable:toolUseable[t], active:toolActive === t }"
-					:title="toolMeta[t].hint"
-				>
-					<img :src="'images/'+toolMeta[t].image" />
+				<div class="my-map-action-set vertical">
+					<div class="my-map-tool"
+						v-for="t in tools"
+						@click.left.exact="switchTool(t)"
+						@click.right.exact.prevent="switchTool(null)"
+						:class="{ clickable:toolUseable[t], active:toolActive === t }"
+						:title="toolMeta[t].hint"
+					>
+						<img :src="'images/'+toolMeta[t].image" />
+					</div>
 				</div>
 
-				<div class="my-map-spacer vertical"></div>
-				<div class="my-map-tool"
-					@click.left.exact="switchTool(null)"
-					:class="{ clickable:toolUseable.select, active:toolActive === null }"
-					:title="capGen.recordOpen"
-				>
-					<img src="images/open.png" />
-				</div>
-				<div class="my-map-tool"
-					@click.left.exact="switchTool('delete')"
-					@click.right.exact.prevent="switchTool(null)"
-					:class="{ clickable:toolUseable.delete, active:toolActive === 'delete' }"
-					:title="capGen.recordRemove"
-				>
-					<img src="images/delete.png" />
+				<div class="my-map-action-set vertical">
+					<div class="my-map-tool"
+						@click.left.exact="switchTool(null)"
+						:class="{ clickable:toolUseable.select, active:toolActive === null }"
+						:title="capGen.recordOpen"
+					>
+						<img src="images/open.png" />
+					</div>
+					<div class="my-map-tool"
+						@click.left.exact="switchTool('delete')"
+						@click.right.exact.prevent="switchTool(null)"
+						:class="{ clickable:toolUseable.delete, active:toolActive === 'delete' }"
+						:title="capGen.recordRemove"
+					>
+						<img src="images/delete.png" />
+					</div>
+					<div class="my-map-tool clickable" @click.left.exact="reloadDataLayers" :title="capGen.button.refresh">
+						<img src="images/refresh.png" />
+					</div>
 				</div>
 			</div>
 			<div class="my-map-layers">
+				<!-- zoom level -->
+				<my-button image="search.png"
+					@trigger="mapZoomReset"
+					:captionTitle="capGen.button.zoomReset"
+					:naked="true"
+				/>
+				<div class="my-map-action-set">
+					<my-button image="add2.png"
+						@trigger="mapZoomChange(true,false)"
+						@trigger-shift="mapZoomChange(true,true)"
+						:naked="true"
+					/>
+					<span class="my-map-zoom-label">{{ zoom }}</span>
+					<my-button image="dash2.png"
+						@trigger="mapZoomChange(false,false)"
+						@trigger-shift="mapZoomChange(false,true)"
+						:naked="true"
+					/>
+				</div>
 
 				<!-- data layer selection -->
 				<template v-if="layersData.length !== 0">
 					<my-label image="database.png" :captionTitle="capGen.layersData" />
-					<div class="my-map-layer" v-for="(l,i) in layersData" :class="{ active:layerDataIdEdit === l.id && !layerDataIdsHidden.includes(l.id) }">
+					<div class="my-map-action-set" v-for="(l,i) in layersData" :class="{ active:layerDataIdEdit === l.id && !layerDataIdsHidden.includes(l.id) }">
 						<my-button
 							@trigger="switchLayerData(l.id)"
 							:active="!l.readonly && !layerDataIdsHidden.includes(l.id)"
@@ -75,9 +106,8 @@ export default Vue.defineAsyncComponent(async () => {
 
 				<!-- base layer selection -->
 				<template v-if="layersBase.length !== 0">
-					<div class="my-map-spacer horizontal"></div>
 					<my-label image="map.png" :captionTitle="capGen.layersBase"  />
-					<div class="my-map-layer" v-for="(l,i) in layersBase">
+					<div class="my-map-action-set" v-for="(l,i) in layersBase">
 						<span>{{ l.name }}</span>
 						<my-button
 							@trigger="switchLayerVisibility(l.id,false)"
@@ -87,22 +117,6 @@ export default Vue.defineAsyncComponent(async () => {
 						/>
 					</div>
 				</template>
-
-				<div class="my-map-spacer horizontal"></div>
-				<div class="row gap nowrap centered">
-					<my-button image="search.png" @trigger="mapZoomReset" :naked="true" />
-					<span>{{ zoom }}</span>
-					<my-button image="add2.png"
-						@trigger="mapZoomChange(true,false)"
-						@trigger-shift="mapZoomChange(true,true)"
-						:naked="true"
-					/>
-					<my-button image="dash2.png"
-						@trigger="mapZoomChange(false,false)"
-						@trigger-shift="mapZoomChange(false,true)"
-						:naked="true"
-					/>
-				</div>
 			</div>
 
 			<!-- inline form -->
@@ -148,7 +162,7 @@ export default Vue.defineAsyncComponent(async () => {
 				map: null,
 				sridsDefault: [3857, 4326], // supported by openlayers by default
 				toolActive: null,
-				tools: ['point', 'line', 'polygon', 'circle', 'modify'],
+				tools: ['point', 'line', 'polygon', 'circle'],
 				viewSrid: 3857, // view projection and CRS vectors are stored in
 				zoom: 0,
 				zoomDefault: 2,
@@ -279,7 +293,7 @@ export default Vue.defineAsyncComponent(async () => {
 					line: { hint: `${s.capGen.draw}: ${s.capGen.line}`, image: 'dotLine.png' },
 					point: { hint: `${s.capGen.draw}: ${s.capGen.point}`, image: 'dot.png' },
 					polygon: { hint: `${s.capGen.draw}: ${s.capGen.polygon}`, image: 'dotPolygon.png' },
-					modify: { hint: s.capGen.button.edit, image: 'dotModify.png' },
+					modify: { hint: s.capGen.button.edit, image: 'edit.png' },
 				};
 			},
 			toolUseable: s => {
