@@ -159,6 +159,7 @@ export default Vue.defineAsyncComponent(async () => {
 				layerBaseIdsHidden: [], // IDs of hidden base layers
 				layerDataIdEdit: null, // ID of data layer active for editing
 				layerDataIdsHidden: [], // IDs of hidden data layers
+				layerDataIdMapOptions: {}, // map of field assign options
 				geoJsonFormatter: null,
 				map: null,
 				sridsDefault: [3857, 4326], // supported by openlayers by default
@@ -248,11 +249,10 @@ export default Vue.defineAsyncComponent(async () => {
 						}
 					});
 					const layer = new ol.layer.Vector({
+						maxZoom: s.layerDataIdMapOptions[l.id]?.zoomMax ?? s.zoomMax,
+						minZoom: s.layerDataIdMapOptions[l.id]?.zoomMin ?? s.zoomMin,
 						source,
-						style: f => {
-							const isPoint = f.getGeometry().getType() === 'Point';
-							return s.getFeatureStyle(f.get('colorFill') ?? l.colorFill, false, isPoint);
-						}
+						style: f => s.getFeatureStyle(f.get('colorFill') ?? l.colorFill, false, f.getGeometry().getType()),
 					});
 					layer.set('id', l.id);
 
@@ -338,11 +338,22 @@ export default Vue.defineAsyncComponent(async () => {
 					this.reloadDataLayers();
 			});
 
-			// fetch base layers assigned to field
+			// fetch options assigned to map field
 			ws.send('geoFieldAssign', 'get', this.fieldId, true).then(
 				res => {
-					let isUnknownLayerBase = false;
+					// general options
 					this.coordinatesStart = [res.payload.coordLon, res.payload.coordLat];
+					this.viewSrid = res.payload.srid;
+					this.zoom = res.payload.zoom;
+					this.zoomDefault = res.payload.zoom;
+					this.zoomMax = res.payload.zoomMax;
+					this.zoomMin = res.payload.zoomMin;
+
+					// data layers options
+					this.layerDataIdMapOptions = res.payload.layerDataIdMapOption;
+
+					// base layers options
+					let isUnknownLayerBase = false;
 					this.layerBaseIds = [];
 					this.layerBaseIdsHidden = [];
 					const layerBaseIdsSorted = Object.keys(res.payload.layerBaseIdMapOption).sort((a, b) => a.position - b.position);
@@ -355,11 +366,6 @@ export default Vue.defineAsyncComponent(async () => {
 						if (this.layerBaseIdMapInstance[layerBaseId] === undefined)
 							isUnknownLayerBase = true;
 					}
-					this.viewSrid = res.payload.srid;
-					this.zoom = res.payload.zoom;
-					this.zoomDefault = res.payload.zoom;
-					this.zoomMax = res.payload.zoomMax;
-					this.zoomMin = res.payload.zoomMin;
 
 					if (!isUnknownLayerBase)
 						return this.reset();
@@ -421,36 +427,43 @@ export default Vue.defineAsyncComponent(async () => {
 			isAttributeGeometryPolygon,
 
 			// actions
-			getFeatureStyle(colorFill, onHover, isPoint) {
+			getFeatureStyle(colorFill, onHover, geoType) {
 				const alpha = onHover ? 0.7 : 0.4;
 				const borderWidth = onHover ? 3.5 : 2.5;
+				const lineWidth = onHover ? 9 : 8;
 				const scaleImage = onHover ? 0.8 : 0.6;
 				colorFill = this.colorApplyAlpha(`#${colorFill}`, alpha);
+				const colorStroke = this.colorDarken(colorFill, 70);
 
-				if (isPoint) {
-					return [
-						new ol.style.Style({
-							image: new ol.style.Circle({
-								radius: 8,
-								fill: new ol.style.Fill({ color: colorFill }),
-								stroke: new ol.style.Stroke({ color: this.colorDarken(colorFill, 70), width: borderWidth }),
+				switch (geoType) {
+					case 'LineString':
+						return new ol.style.Style({
+							stroke: new ol.style.Stroke({ color: colorStroke, width: lineWidth }),
+						});
+					case 'Point':
+						return [
+							new ol.style.Style({
+								image: new ol.style.Circle({
+									radius: 8,
+									fill: new ol.style.Fill({ color: colorFill }),
+									stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
+								})
+							}),
+							new ol.style.Style({
+								image: new ol.style.Icon({
+									anchor: [0.5, 1],
+									anchorXUnits: 'fraction',
+									anchorYUnits: 'fraction',
+									opacity: 0.8,
+									src: 'images/location.png',
+									scale: scaleImage,
+								})
 							})
-						}),
-						new ol.style.Style({
-							image: new ol.style.Icon({
-								anchor: [0.5, 1],
-								anchorXUnits: 'fraction',
-								anchorYUnits: 'fraction',
-								opacity: 0.8,
-								src: 'images/location.png',
-								scale: scaleImage,
-							})
-						})
-					];
+						];
 				}
 				return new ol.style.Style({
 					fill: new ol.style.Fill({ color: colorFill }),
-					stroke: new ol.style.Stroke({ color: this.colorDarken(colorFill, 70), width: borderWidth }),
+					stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
 				});
 			},
 			mapZoomChange(add, shiftClick) {
@@ -590,12 +603,8 @@ export default Vue.defineAsyncComponent(async () => {
 					// default hover action
 					this.interactionHover = new ol.interaction.Select({
 						condition: ol.events.condition.pointerMove,
-						filter: (f, l) => this.toolHoverEnabled && l.get('id') === this.layerDataIdEdit,
-						style: f => {
-							const l = this.layerDataEditActive;
-							const isPoint = f.getGeometry().getType() === 'Point';
-							return this.getFeatureStyle(f.get('colorFill') ?? l.colorFill, true, isPoint);
-						}
+						filter: (_f, l) => this.toolHoverEnabled && l.get('id') === this.layerDataIdEdit,
+						style: f => this.getFeatureStyle(f.get('colorFill') ?? this.layerDataEditActive.colorFill, true, f.getGeometry().getType())
 					});
 					this.map.addInteraction(this.interactionHover);
 

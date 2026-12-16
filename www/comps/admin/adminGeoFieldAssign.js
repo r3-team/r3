@@ -1,7 +1,11 @@
 import MyInputDecimal from '../inputDecimal.js';
 import { dialogCloseAsk, dialogDeleteAsk } from '../shared/dialog.js';
 import { deepIsEqual } from '../shared/generic.js';
-import { getTemplateGeoFieldAssignLayerBaseOption } from '../shared/templates.js';
+import { getCaption } from '../shared/language.js';
+import {
+	getTemplateGeoFieldAssignLayerBaseOption,
+	getTemplateGeoFieldAssignLayerDataOption
+} from '../shared/templates.js';
 
 export default {
 	name: 'my-admin-geo-field-assign',
@@ -68,28 +72,85 @@ export default {
 							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMaxHint)" /></td>
 						</tr>
 						<tr>
-							<td>{{ capApp.layerBaseIds }}</td>
+							<td>{{ capGen.layersBase }}</td>
 							<td colspan="2">
 								<div class="column gap">
-									<div class="row gap centered" v-for="(opt,id) in fieldAssign.layerBaseIdMapOption">
-										<span>{{ layersBaseIdMap[id].name }}</span>
-										<my-button
-											@trigger="layerBaseToggleHidden(id)"
-											:image="fieldAssign.layerBaseIdMapOption[id].hidden ? 'visible0.png' : 'visible1.png'"
-											:naked="true"
-										/>
-										<my-button image="cancel.png"
-											@trigger="layerBaseDelete(id)"
-											:naked="true"
-										/>
-									</div>
 									<select @input="layerBaseAdd($event.target.value)" :value="layerBaseAddInput">
 										<option value="">- {{ capGen.button.add }} -</option>
 										<template v-for="(l,id) in layersBaseIdMap">
 											<option v-if="fieldAssign.layerBaseIdMapOption[id] === undefined" :value="id">{{ l.name }}</option>
 										</template>
 									</select>
+									<table>
+										<tbody>
+											<tr v-for="(opt,id) in fieldAssign.layerBaseIdMapOption">
+												<td>{{ layersBaseIdMap[id].name }}</td>
+												<td>
+													<my-button
+														@trigger="layerBaseToggleHidden(id)"
+														:image="fieldAssign.layerBaseIdMapOption[id].hidden ? 'visible0.png' : 'visible1.png'"
+														:naked="true"
+													/>
+												</td>
+												<td>
+													<my-button image="cancel.png"
+														@trigger="layerBaseDelete(id)"
+														:naked="true"
+													/>
+												</td>
+											</tr>
+										</tbody>
+									</table>
 								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>{{ capGen.layersData }}</td>
+							<td colspan="2">
+								<table>
+									<thead>
+										<tr>
+											<th>{{ capGen.layer }}</th>
+											<th>
+												<div class="row gap centered">
+													<span>{{ capApp.zoomMin }}</span>
+													<my-button image="question.png" @trigger="showHelp(capApp.zoomMinHintData)" />
+												</div>
+											</th>
+											<th>
+												<div class="row gap centered">
+													<span>{{ capApp.zoomMax }}</span>
+													<my-button image="question.png" @trigger="showHelp(capApp.zoomMaxHintData)" />
+												</div>
+											</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr v-for="(l,i) in fieldOpen.layersData">
+											<td>{{ getCaption('fieldMapLayerDataTitle',moduleIdOpen,l.id,l.captions,capGen.layer + ' ' + (i+1)) }}</td>
+											<td>
+												<my-input-decimal class="short"
+													@update:modelValue="layerDataSet(l.id,'zoomMin',$event)"
+													:allowNull="false"
+													:max="fieldAssign.zoomMax"
+													:min="fieldAssign.zoomMin"
+													:lengthFract="1"
+													:modelValue="fieldAssign.layerDataIdMapOption[l.id]?.zoomMin ?? fieldAssign.zoomMin"
+												/>
+											</td>
+											<td>
+												<my-input-decimal class="short"
+													@update:modelValue="layerDataSet(l.id,'zoomMax',$event)"
+													:allowNull="false"
+													:max="fieldAssign.zoomMax"
+													:min="fieldAssign.zoomMin"
+													:lengthFract="1"
+													:modelValue="fieldAssign.layerDataIdMapOption[l.id]?.zoomMax ?? fieldAssign.zoomMax"
+												/>
+											</td>
+										</tr>
+									</tbody>
+								</table>
 							</td>
 						</tr>
 					</tbody>
@@ -98,8 +159,9 @@ export default {
 		</div>
 	</div>`,
 	props: {
-		fieldIdOpen: { type: String, required: true },
-		layersBaseIdMap: { type: Object, required: true }
+		fieldOpen: { type: Object, required: true },
+		layersBaseIdMap: { type: Object, required: true },
+		moduleIdOpen: { type: String, required: true },
 	},
 	emits: ['close'],
 	data() {
@@ -138,7 +200,9 @@ export default {
 		deepIsEqual,
 		dialogCloseAsk,
 		dialogDeleteAsk,
+		getCaption,
 		getTemplateGeoFieldAssignLayerBaseOption,
+		getTemplateGeoFieldAssignLayerDataOption,
 
 		// actions
 		closeAsk() {
@@ -173,9 +237,17 @@ export default {
 					!this.fieldAssign.layerBaseIdMapOption[id].hidden;
 		},
 
+		// data layer actions
+		layerDataSet(id, content, value) {
+			if (this.fieldAssign.layerDataIdMapOption[id] === undefined)
+				this.fieldAssign.layerDataIdMapOption[id] = this.getTemplateGeoFieldAssignLayerDataOption(this.fieldAssign.zoomMax, this.fieldAssign.zoomMin);
+
+			this.fieldAssign.layerDataIdMapOption[id][content] = value;
+		},
+
 		// backend calls
 		get() {
-			ws.send('geoFieldAssign', 'get', this.fieldIdOpen, true).then(
+			ws.send('geoFieldAssign', 'get', this.fieldOpen.id, true).then(
 				res => {
 					this.fieldAssign = JSON.parse(JSON.stringify(res.payload));
 					this.fieldAssignOrg = JSON.parse(JSON.stringify(res.payload));
@@ -186,7 +258,7 @@ export default {
 		},
 		set() {
 			ws.send('geoFieldAssign', 'set', {
-				fieldId: this.fieldIdOpen,
+				fieldId: this.fieldOpen.id,
 				fieldAssign: this.fieldAssign,
 			}, true).then(this.close, this.$root.genericError);
 		}

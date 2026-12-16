@@ -199,15 +199,16 @@
 		"geoFieldAssign": {
 			"coordinates": "Coordonnées de départ",
 			"coordinatesHint": "latitude/longitude, in WGS 84 (EPSG:4326)",
-			"layerBaseIds": "Couches de base",
 			"srid": "SRID",
 			"sridHint": "Identifiant du système de référence spatiale (SRID) utilisé pour stocker les données dans ce champ cartographique.",
 			"title": "Configurer le champ de carte",
 			"zoom": "Standard zoom",
 			"zoomMax": "Max. zoom",
 			"zoomMaxHint": "Maximum zoom level, offered for this map field. The zoom level is relative and depends on the resolution of the map data. For street level maps, a maximum zoom level of 20 can be sensible.",
+			"zoomMaxHintData": "Maximum zoom level to display data from this layer. Used to hide data once a user zooms in too deeply. Example: Hiding large features (like countries or states) when zooming into a city.",
 			"zoomMin": "Min. zoom",
-			"zoomMinHint": "Minimum zoom level, offered for this map field. The zoom level starts at 0, which offers a fully zoomed-out view of the map data."
+			"zoomMinHint": "Minimum zoom level, offered for this map field. The zoom level starts at 0, which offers a fully zoomed-out view of the map data.",
+			"zoomMinHintData": "Minimum zoom level to display data from this layer. Used to show data once a user zooms in enough. Example: Showing small features (like trees or signs) when zooming into a street."
 		},
 		"geoLayerBase": {
 			"dialog": {

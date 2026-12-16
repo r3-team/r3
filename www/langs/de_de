@@ -199,15 +199,16 @@
 		"geoFieldAssign": {
 			"coordinates": "Startkoordinaten",
 			"coordinatesHint": "Breitengrad/Längengrad, in WGS 84 (EPSG:4326)",
-			"layerBaseIds": "Basisebenen",
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID), welcher für die Datenspeicherung von diesem Kartenfeld genutzt wird.",
 			"title": "Kartenfeld konfigurieren",
 			"zoom": "Standard-Zoom",
 			"zoomMax": "Max. Zoom",
 			"zoomMaxHint": "Maximaler Zoomlevel für dieses Kartenfeld. Der Zoomlevel ist relativ zur Auflösung der Kartendaten. Für Karten auf Straßenlevel kann ein maximaler Zoomlevel von 20 sinnvoll sein.",
+			"zoomMaxHintData": "Maximaler Zoomlevel mit welchem Daten für diese Ebene angezeigt werden. Wird verwendet, um Daten zu verstecken, wenn ein Benutzer zu starken Zoom verwendet. Beispiel: Große Elemente (wie Bundesländer) verstecken wenn Karte nur eine Stadt umfassen kann.",
 			"zoomMin": "Min. Zoom",
-			"zoomMinHint": "Minimaler Zoomlevel für dieses Kartenfeld. Der Zoomlevel startet bei 0, welche die größte Darstellung der Kartendaten ist."
+			"zoomMinHint": "Minimaler Zoomlevel für dieses Kartenfeld. Der Zoomlevel startet bei 0, welche die größte Darstellung der Kartendaten ist.",
+			"zoomMinHintData": "Minimaler Zoomlevel mit welchem Daten für diese Ebene angezeigt werden. Wird verwendet, um Daten anzuzeigen, wenn Benutzer ausreichend Zoom verwendet. Beispiel: Kleine Elemente (wie Bäume oder Schilder) anzeigen, wenn Karte eine Straße in ausreichender Größe zeigt."
 		},
 		"geoLayerBase": {
 			"dialog": {

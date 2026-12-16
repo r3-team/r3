@@ -1,3 +1,4 @@
+import { getFieldMap } from '../shared/form.js';
 import { getCaption } from '../shared/language.js';
 import MyAdminGeoFieldAssign from './adminGeoFieldAssign.js';
 
@@ -38,10 +39,11 @@ export default {
 		</div>
 
 		<my-admin-geo-field-assign
-			v-if="fieldIdOpen !== null"
+			v-if="fieldOpen !== null"
 			@close="close"
-			:fieldIdOpen
+			:fieldOpen
 			:layersBaseIdMap
+			:moduleIdOpen
 		/>
 	</div>`,
 	props: {
@@ -49,9 +51,9 @@ export default {
 	},
 	data() {
 		return {
-			fieldIdOpen: null,
-			formIdOpen: null,
+			fieldOpen: null,
 			layersBaseIdMap: {},
+			moduleIdOpen: null
 		};
 	},
 	computed: {
@@ -97,6 +99,7 @@ export default {
 	methods: {
 		// externals
 		getCaption,
+		getFieldMap,
 
 		// presentation
 		getFieldTitle(formId, field) {
@@ -113,11 +116,15 @@ export default {
 
 		// actions
 		close() {
-			this.fieldIdOpen = null;
+			this.fieldOpen = null;
 		},
 		open(formId, fieldId) {
-			this.formIdOpen = formId;
-			this.fieldIdOpen = fieldId;
+			const form = this.formIdMap[formId];
+			const fieldsIdMap = this.getFieldMap(form.fields);
+			if (fieldsIdMap[fieldId] !== undefined) {
+				this.fieldOpen = fieldsIdMap[fieldId];
+				this.moduleIdOpen = form.moduleId;
+			}
 		},
 
 		// backend calls
