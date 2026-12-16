@@ -3168,7 +3168,10 @@
 		"valueLimit": "Only the first {CNT} values are loaded"
 	},
 	"map": {
-		"layerToggle": "Show/hide layer"
+		"layerToggle": "Show/hide layer",
+		"message": {
+			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options."
+		}
 	},
 	"pwChange": {
 		"message": {

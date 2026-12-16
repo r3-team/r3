@@ -3168,7 +3168,10 @@
 		"valueLimit": "Es werden nur die ersten {CNT} Werte geladen"
 	},
 	"map": {
-		"layerToggle": "Ebene anzeigen/verstecken"
+		"layerToggle": "Ebene anzeigen/verstecken",
+		"message": {
+			"layerDataHiddenForZoom": "Diese Datenebene wird nur zwischen Zoom-Level {MIN} und {MAX} angezeigt. Level zur Anzeige können in den Karteneinstellungen verändert werden."
+		}
 	},
 	"pwChange": {
 		"message": {

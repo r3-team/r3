@@ -96,9 +96,16 @@ export default Vue.defineAsyncComponent(async () => {
 							:naked="true"
 						/>
 						<my-button
+							v-if="layerDataIdsShownForZoom.includes(l.id)"
 							@trigger="switchLayerVisibility(l.id,true)"
 							:captionTitle="capApp.layerToggle"
 							:image="layerDataIdsHidden.includes(l.id) ? 'visible0.png' : 'visible1.png'"
+							:naked="true"
+						/>
+						<my-button image="searchExclamation.png"
+							v-if="!layerDataIdsShownForZoom.includes(l.id)"
+							@trigger="showHelp(getMsgLayerDataBadZoom(l.id))"
+							:captionTitle="getMsgLayerDataBadZoom(l.id)"
 							:naked="true"
 						/>
 					</div>
@@ -288,6 +295,15 @@ export default Vue.defineAsyncComponent(async () => {
 				s.layersData.forEach(v => { out[v.id] = v });
 				return out;
 			},
+			layerDataIdsShownForZoom: s => {
+				const out = [];
+				s.layersData.forEach(l => {
+					const opt = s.layerDataIdMapOptions[l.id];
+					if (opt === undefined || (opt.zoomMax > s.zoom && opt.zoomMin <= s.zoom))
+						out.push(l.id);
+				});
+				return out;
+			},
 			toolMeta: s => {
 				return {
 					circle: { hint: `${s.capGen.draw}: ${s.capGen.circle}`, image: 'all.png' },
@@ -426,6 +442,16 @@ export default Vue.defineAsyncComponent(async () => {
 			isAttributeGeometryPoint,
 			isAttributeGeometryPolygon,
 
+			// presentation
+			getMsgLayerDataBadZoom(layerDataId) {
+				const opt = this.layerDataIdMapOptions[layerDataId];
+				if (opt !== undefined) {
+					return this.capApp.message.layerDataHiddenForZoom
+						.replace('{MAX}', opt.zoomMax)
+						.replace('{MIN}', opt.zoomMin);
+				}
+			},
+
 			// actions
 			getFeatureStyle(colorFill, onHover, geoType) {
 				const alpha = onHover ? 0.7 : 0.4;
@@ -560,6 +586,9 @@ export default Vue.defineAsyncComponent(async () => {
 				}
 				this.map.addInteraction(new ol.interaction.Snap({ source }));
 				this.toolActive = tool;
+			},
+			showHelp(msg) {
+				this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.contextHelp });
 			},
 
 			// conversions GeoJSON (data is always EPSG:4326)
