@@ -251,12 +251,14 @@ export default {
 				<my-map v-if="isMap"
 					@closeInline="closeInline"
 					@openForm="(...args) => openForm(...args)"
+					@setLoginOption="setLoginOption"
 					:fieldId="field.id"
 					:formLoading
 					:isHidden
 					:isSingleField="isAlone"
 					:layerDataDefinitions="field.layersData"
 					:layerIdMapFilters="layerFilters"
+					:loginOptions
 					:moduleId
 					:popUpFormInline
 					:readonly="isReadonly"
@@ -1172,7 +1174,7 @@ export default {
 		dateTimeUseMonthView: s => s.isDatetime && s.$root.getOrFallback(s.loginOptions, 'dateTimeUseMonthView', false),
 		inputRegex: s => !s.isData || s.isVariable || s.field.regexCheck === null ? null : new RegExp(s.field.regexCheck),
 		link: s => !s.isData ? false : s.getLinkMeta(s.field.display, s.value),
-		loginOptions: s => s.fieldIdMapOptions[s.field.id] === undefined ? {} : s.fieldIdMapOptions[s.field.id],
+		loginOptions: s => s.fieldIdMapOptions[s.field.id] ?? {},
 		query: s => s.getFieldHasQuery(s.field) && s.field.query !== null ? s.field.query : s.getTemplateQuery(),
 		showInvalid: s => !s.isValid && (s.formBadSave || s.isTouched),
 		variable: s => (!s.isVariable || s.field.variableId === null) ? false : s.variableIdMap[s.field.variableId],

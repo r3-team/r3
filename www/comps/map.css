@@ -95,3 +95,14 @@
 	width: 2ch;
 	text-align: center;
 }
+.my-map-options {
+	width: 100%;
+	max-width: 600px;
+	min-width: 300px;
+}
+.my-map-options .dragAnchor {
+	height: 24px;
+	margin-right: 3px;
+	filter: var(--image-filter);
+	cursor: move;
+}

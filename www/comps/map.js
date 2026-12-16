@@ -1,4 +1,5 @@
 import MyForm from './form.js';
+import MyMapOptions from './mapOptions.js';
 import {
 	isAttributeGeometryAll, isAttributeGeometryLineString,
 	isAttributeGeometryPoint, isAttributeGeometryPolygon
@@ -9,14 +10,106 @@ import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
 import { getCaption } from './shared/language.js';
 import { getFiltersEncapsulated } from './shared/query.js';
 
+const myMapLayer = {
+	name: 'my-map-layer',
+	template: `<div class="my-map-action-set" :class="{ active:isSelected && !isHidden }">
+		<my-button
+			@trigger="$emit('switchLayerData')"
+			:active="!isReadonly && !isHidden"
+			:caption
+			:image="isReadonly ? '' : (isSelected && !isHidden ? 'radio1.png' : 'radio0.png')"
+			:naked="true"
+		/>
+		<my-button
+			v-if="!isHiddenByZoom"
+			@trigger="$emit('switchLayerVisibility')"
+			:captionTitle="capApp.layerToggle"
+			:image="isHiddenByOption ? 'visible0.png' : 'visible1.png'"
+			:naked="true"
+		/>
+		<my-button image="searchExclamation.png"
+			v-if="isHiddenByZoom"
+			@trigger="showHelp(msgBadZoom)"
+			:captionTitle="msgBadZoom"
+			:naked="true"
+		/>
+	</div>`,
+	props: {
+		isHiddenByOption: { type: Boolean, required: true },
+		isHiddenByZoom: { type: Boolean, required: true },
+		isSelected: { type: Boolean, required: true },
+		layer: { type: Object, required: true },
+		layerIndex: { type: Number, required: true },
+		layerOptions: { type: [Object, null], required: false, default: null },
+		moduleId: { type: String, required: true },
+	},
+	emits: ['switchLayerData', 'switchLayerVisibility'],
+	computed: {
+		msgBadZoom: s => {
+			return s.layerOptions === null ? '' : s.capApp.message.layerDataHiddenForZoom
+				.replace('{MAX}', s.layerOptions.zoomMax)
+				.replace('{MIN}', s.layerOptions.zoomMin);
+		},
+
+		// simple
+		caption: s => s.getCaption('fieldMapLayerDataTitle', s.moduleId, s.layer.id, s.layer.captions, `${s.capGen.layer} ${s.layerIndex + 1}`),
+		isHidden: s => s.isHiddenByOption || s.isHiddenByZoom,
+		isReadonly: s => s.layer.readonly,
+
+		// stores
+		capApp: s => s.$store.getters.captions.map,
+		capGen: s => s.$store.getters.captions.generic,
+	},
+	methods: {
+		// external
+		getCaption,
+
+		// actions
+		showHelp(msg) {
+			this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.contextHelp });
+		},
+	}
+};
+
 export default Vue.defineAsyncComponent(async () => {
 
 	await jsLibrariesLoadNoCache(["externals/openlayers/ol.js", "externals/proj4.js"]);
 
 	return {
 		name: "my-map",
-		components: {},
+		components: { myMapLayer, MyMapOptions },
 		template: `<div class="my-map" :class="{ isSingleField }">
+
+			<!-- hover menus -->
+			<div class="app-sub-window"
+				v-if="optionsShow"
+				@click.self.stop="optionsShow = false"
+				:class="{'under-header':!isMobile}"
+			>
+				<div class="contentBox float scroll my-map-options">
+					<div class="top lower">
+						<div class="area">
+							<img class="icon" src="images/mapCog.png" />
+							<div class="caption">{{ capGen.options }}</div>
+						</div>
+						<my-button image="cancel.png"
+							@trigger="optionsShow = false"
+							:blockBubble="true"
+							:cancel="true"
+						/>
+					</div>
+					<div class="content grow default-inputs no-padding">
+						<my-map-options
+							@update:layerDataIdsOrdered="$emit('setLoginOption', 'layerDataIdsOrdered', $event)"
+							:layerDataIdMap
+							:layerDataIdsHidden
+							:layerDataIdsOrdered
+							:moduleId
+						/>
+					</div>
+				</div>
+			</div>
+
 			<div class="my-map-content" ref="map" @click.right.prevent="switchTool(null)"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
 
@@ -61,8 +154,12 @@ export default Vue.defineAsyncComponent(async () => {
 					<div class="my-map-tool clickable" @click.left.exact="reloadDataLayers" :title="capGen.button.refresh">
 						<img src="images/refresh.png" />
 					</div>
+					<div class="my-map-tool clickable" @click.left.exact="optionsShow = true" :title="capGen.options">
+						<img src="images/mapCog.png" />
+					</div>
 				</div>
 			</div>
+
 			<div class="my-map-layers">
 				<!-- zoom level -->
 				<my-button image="search.png"
@@ -87,28 +184,18 @@ export default Vue.defineAsyncComponent(async () => {
 				<!-- data layer selection -->
 				<template v-if="layersData.length !== 0">
 					<my-label image="database.png" :captionTitle="capGen.layersData" />
-					<div class="my-map-action-set" v-for="(l,i) in layersData" :class="{ active:layerDataIdEdit === l.id && !layerDataIdsHidden.includes(l.id) }">
-						<my-button
-							@trigger="switchLayerData(l.id)"
-							:active="!l.readonly && !layerDataIdsHidden.includes(l.id)"
-							:caption="getCaption('fieldMapLayerDataTitle',moduleId,l.id,l.captions,capGen.layer + ' ' + (i+1))"
-							:image="l.readonly ? '' : (layerDataIdEdit === l.id && !layerDataIdsHidden.includes(l.id) ? 'radio1.png' : 'radio0.png')"
-							:naked="true"
-						/>
-						<my-button
-							v-if="layerDataIdsShownForZoom.includes(l.id)"
-							@trigger="switchLayerVisibility(l.id,true)"
-							:captionTitle="capApp.layerToggle"
-							:image="layerDataIdsHidden.includes(l.id) ? 'visible0.png' : 'visible1.png'"
-							:naked="true"
-						/>
-						<my-button image="searchExclamation.png"
-							v-if="!layerDataIdsShownForZoom.includes(l.id)"
-							@trigger="showHelp(getMsgLayerDataBadZoom(l.id))"
-							:captionTitle="getMsgLayerDataBadZoom(l.id)"
-							:naked="true"
-						/>
-					</div>
+					<my-map-layer
+						v-for="(id,i) in layerDataIdsOrdered"
+						@switchLayerData="switchLayerData(id)"
+						@switchLayerVisibility="switchLayerVisibility(id,true)"
+						:isHiddenByOption="layerDataIdsHidden.includes(id)"
+						:isHiddenByZoom="!layerDataIdsShownForZoom.includes(id)"
+						:isSelected="layerDataIdEdit === id"
+						:layer="layerDataIdMap[id]"
+						:layerIndex="i"
+						:layerOptions="layerDataIdMapOptions[id]"
+						:moduleId
+					/>
 				</template>
 
 				<!-- base layer selection -->
@@ -150,11 +237,12 @@ export default Vue.defineAsyncComponent(async () => {
 			isSingleField: { type: Boolean, required: true },
 			layerDataDefinitions: { type: Array, required: true },
 			layerIdMapFilters: { type: Object, required: true }, // processed filters for each layer
+			loginOptions: { type: Object, required: true },
 			moduleId: { type: String, required: true },
 			popUpFormInline: { type: [Object, null], required: false, default: null },
 			readonly: { type: Boolean, required: true },
 		},
-		emits: ['closeInline', 'openForm'],
+		emits: ['closeInline', 'openForm', 'setLoginOption'],
 		data() {
 			return {
 				coordinatesStart: [0, 0],
@@ -163,12 +251,11 @@ export default Vue.defineAsyncComponent(async () => {
 				interactionHover: null, // hover interaction, always active
 				isReady: false,
 				layerBaseIds: [], // IDs of base layers used for this map
-				layerBaseIdsHidden: [], // IDs of hidden base layers
 				layerDataIdEdit: null, // ID of data layer active for editing
-				layerDataIdsHidden: [], // IDs of hidden data layers
 				layerDataIdMapOptions: {}, // map of field assign options
 				geoJsonFormatter: null,
 				map: null,
+				optionsShow: false,
 				sridsDefault: [3857, 4326], // supported by openlayers by default
 				toolActive: null,
 				tools: ['point', 'line', 'polygon', 'circle'],
@@ -290,9 +377,14 @@ export default Vue.defineAsyncComponent(async () => {
 				}
 				return out;
 			},
+			layerDataIdsOrderedDefault: s => {
+				const out = [];
+				s.layersData.forEach(l => { out.push(l.id) });
+				return out;
+			},
 			layerDataIdMap: s => {
 				const out = {};
-				s.layersData.forEach(v => { out[v.id] = v });
+				s.layersData.forEach(l => { out[l.id] = l });
 				return out;
 			},
 			layerDataIdsShownForZoom: s => {
@@ -308,9 +400,9 @@ export default Vue.defineAsyncComponent(async () => {
 				return {
 					circle: { hint: `${s.capGen.draw}: ${s.capGen.circle}`, image: 'all.png' },
 					line: { hint: `${s.capGen.draw}: ${s.capGen.line}`, image: 'dotLine.png' },
+					modify: { hint: s.capGen.button.edit, image: 'edit.png' },
 					point: { hint: `${s.capGen.draw}: ${s.capGen.point}`, image: 'dot.png' },
 					polygon: { hint: `${s.capGen.draw}: ${s.capGen.polygon}`, image: 'dotPolygon.png' },
-					modify: { hint: s.capGen.button.edit, image: 'edit.png' },
 				};
 			},
 			toolUseable: s => {
@@ -326,7 +418,11 @@ export default Vue.defineAsyncComponent(async () => {
 			},
 
 			// simple
+			isMobile: s => s.$store.getters.isMobile,
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
+			layerDataIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsHidden', []),
+			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault),
+			layerBaseIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsHidden', []),
 			layersDataWritable: s => s.layersData.filter(v => !v.readonly),
 			toolHoverEnabled: s => s.layerDataEditActive !== false && (s.toolActive === null || s.toolActive === 'delete'),
 
@@ -370,18 +466,22 @@ export default Vue.defineAsyncComponent(async () => {
 
 					// base layers options
 					let isUnknownLayerBase = false;
+					const noLayerBaseIdsHidden = this.layerBaseIdsHidden.length === 0;
+					const layerBaseIdsHiddenNew = [];
 					this.layerBaseIds = [];
-					this.layerBaseIdsHidden = [];
 					const layerBaseIdsSorted = Object.keys(res.payload.layerBaseIdMapOption).sort((a, b) => a.position - b.position);
 					for (const layerBaseId of layerBaseIdsSorted) {
 						this.layerBaseIds.push(layerBaseId);
 
-						if (res.payload.layerBaseIdMapOption[layerBaseId].hidden)
-							this.layerBaseIdsHidden.push(layerBaseId);
+						if (noLayerBaseIdsHidden && res.payload.layerBaseIdMapOption[layerBaseId].hidden)
+							layerBaseIdsHiddenNew.push(layerBaseId);
 
 						if (this.layerBaseIdMapInstance[layerBaseId] === undefined)
 							isUnknownLayerBase = true;
 					}
+
+					if (layerBaseIdsHiddenNew.length !== 0)
+						this.$emit('setLoginOption', 'layerBaseIdsHidden', layerBaseIdsHiddenNew);
 
 					if (!isUnknownLayerBase)
 						return this.reset();
@@ -441,16 +541,6 @@ export default Vue.defineAsyncComponent(async () => {
 			isAttributeGeometryLineString,
 			isAttributeGeometryPoint,
 			isAttributeGeometryPolygon,
-
-			// presentation
-			getMsgLayerDataBadZoom(layerDataId) {
-				const opt = this.layerDataIdMapOptions[layerDataId];
-				if (opt !== undefined) {
-					return this.capApp.message.layerDataHiddenForZoom
-						.replace('{MAX}', opt.zoomMax)
-						.replace('{MIN}', opt.zoomMin);
-				}
-			},
 
 			// actions
 			getFeatureStyle(colorFill, onHover, geoType) {
@@ -512,12 +602,12 @@ export default Vue.defineAsyncComponent(async () => {
 				this.switchTool(null);
 			},
 			switchLayerVisibility(id, isData) {
-				const list = isData ? this.layerDataIdsHidden : this.layerBaseIdsHidden;
+				const ids = JSON.parse(JSON.stringify(isData ? this.layerDataIdsHidden : this.layerBaseIdsHidden));
 				const layer = isData ? this.layerDataIdMap[id].layer : this.layerBaseIdMap[id].layer;
-				const pos = list.indexOf(id);
+				const pos = ids.indexOf(id);
 
 				if (pos === -1) {
-					list.push(id);
+					ids.push(id);
 					layer.setVisible(false);
 
 					if (this.layerDataIdEdit === id) {
@@ -530,12 +620,13 @@ export default Vue.defineAsyncComponent(async () => {
 						this.switchLayerData(idSwitchTo);
 					}
 				} else {
-					list.splice(pos, 1);
+					ids.splice(pos, 1);
 					layer.setVisible(true);
 
 					if (isData && this.layerDataIdEdit !== null && this.layerDataIdsHidden.includes(this.layerDataIdEdit))
 						this.switchLayerData(id);
 				}
+				this.$emit('setLoginOption', isData ? 'layerDataIdsHidden' : 'layerBaseIdsHidden', ids);
 			},
 			switchTool(tool) {
 				// remove previous interactions
@@ -586,9 +677,6 @@ export default Vue.defineAsyncComponent(async () => {
 				}
 				this.map.addInteraction(new ol.interaction.Snap({ source }));
 				this.toolActive = tool;
-			},
-			showHelp(msg) {
-				this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.contextHelp });
 			},
 
 			// conversions GeoJSON (data is always EPSG:4326)
@@ -682,6 +770,9 @@ export default Vue.defineAsyncComponent(async () => {
 					}
 					for (const d of this.layersData) {
 						this.map.addLayer(d.layer);
+
+						if (this.layerDataIdsHidden.includes(d.id))
+							d.layer.setVisible(false);
 					}
 
 					if (this.layersDataWritable.length !== 0)
