@@ -3,7 +3,7 @@ import { dialogCloseAsk, dialogDeleteAsk } from '../shared/dialog.js';
 import { deepIsEqual } from '../shared/generic.js';
 import { getCaption } from '../shared/language.js';
 import {
-	getTemplateGeoFieldAssignLayerBaseOption,
+	getTemplateGeoLayerBaseOption,
 	getTemplateGeoLayerDataOption
 } from '../shared/templates.js';
 
@@ -81,25 +81,30 @@ export default {
 											<option v-if="fieldAssign.layerBaseIdMapOption[id] === undefined" :value="id">{{ l.name }}</option>
 										</template>
 									</select>
-									<table>
-										<tbody>
-											<tr v-for="(opt,id) in fieldAssign.layerBaseIdMapOption">
-												<td>{{ layersBaseIdMap[id].name }}</td>
-												<td>
-													<my-button
-														@trigger="layerBaseToggleHidden(id)"
-														:image="fieldAssign.layerBaseIdMapOption[id].hidden ? 'visible0.png' : 'visible1.png'"
-														:naked="true"
-													/>
-												</td>
-												<td>
-													<my-button image="cancel.png"
-														@trigger="layerBaseDelete(id)"
-														:naked="true"
-													/>
-												</td>
-											</tr>
-										</tbody>
+									<table class="fullWidth">
+										<draggable handle=".dragAnchor" group="layersBase" animation="100" itemKey="item => item" tag="tbody"
+											v-model="fieldAssign.layerBaseIdsOrdered"
+											:fallbackOnBody="true"
+										>
+											<template #item="{element,index}">
+												<tr>
+													<td class="minimum"><img class="dragAnchor" src="images/drag.png" /></td>
+													<td>{{ layersBaseIdMap[element].name }}</td>
+													<td class="minimum">
+														<div class="row gap">
+															<my-button
+																@trigger="layerBaseToggleHidden(element)"
+																:image="fieldAssign.layerBaseIdMapOption[element].hidden ? 'visible0.png' : 'visible1.png'"
+															/>
+															<my-button image="cancel.png"
+																@trigger="layerBaseDelete(element)"
+																:cancel="true"
+															/>
+														</div>
+													</td>
+												</tr>
+											</template>
+										</draggable>
 									</table>
 								</div>
 							</td>
@@ -201,7 +206,7 @@ export default {
 		dialogCloseAsk,
 		dialogDeleteAsk,
 		getCaption,
-		getTemplateGeoFieldAssignLayerBaseOption,
+		getTemplateGeoLayerBaseOption,
 		getTemplateGeoLayerDataOption,
 
 		// actions
@@ -217,18 +222,17 @@ export default {
 
 		// base layer actions
 		layerBaseAdd(id) {
-			if (id === '')
-				return;
-
-			let posHighest = -1;
-			for (const k in this.fieldAssign.layerBaseIdMapOption) {
-				if (this.fieldAssign.layerBaseIdMapOption[k].position > posHighest)
-					posHighest = this.fieldAssign.layerBaseIdMapOption.position;
+			if (id !== '') {
+				this.fieldAssign.layerBaseIdMapOption[id] = this.getTemplateGeoLayerBaseOption(false);
+				this.fieldAssign.layerBaseIdsOrdered.push(id);
+				this.layerBaseAddInput = '';
 			}
-			this.fieldAssign.layerBaseIdMapOption[id] = this.getTemplateGeoFieldAssignLayerBaseOption(posHighest + 1);
-			this.layerBaseAddInput = '';
 		},
 		layerBaseDelete(id) {
+			const pos = this.fieldAssign.layerBaseIdsOrdered.indexOf(id);
+			if (pos !== -1)
+				this.fieldAssign.layerBaseIdsOrdered.splice(pos, 1);
+
 			delete this.fieldAssign.layerBaseIdMapOption[id];
 		},
 		layerBaseToggleHidden(id) {

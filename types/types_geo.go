@@ -11,8 +11,9 @@ type GeoSrid int64
 // assigned settings for map field within an instance
 // includes which base layers are shown, default zoom, start coordinates, and so on
 type GeoFieldAssign struct {
-	CoordLat             float64                                     `json:"coordLat"`             // start coordinates
-	CoordLon             float64                                     `json:"coordLon"`             // start coordinates
+	CoordLat             float64                                     `json:"coordLat"` // start coordinates
+	CoordLon             float64                                     `json:"coordLon"` // start coordinates
+	LayerBaseIdsOrdered  []uuid.UUID                                 `json:"layerBaseIdsOrdered"`
 	LayerBaseIdMapOption map[uuid.UUID]GeoFieldAssignLayerBaseOption `json:"layerBaseIdMapOption"` // options for available base layers (includes only base layers that are to be shown)
 	LayerDataIdMapOption map[uuid.UUID]GeoFieldAssignLayerDataOption `json:"layerDataIdMapOption"` // options for available data layers (includes all data layers for map field)
 	Srid                 int64                                       `json:"srid"`                 // map view SRID
@@ -21,10 +22,10 @@ type GeoFieldAssign struct {
 	ZoomMin              float64                                     `json:"zoomMin"`              // min. zoom level, 0 is lowest value
 }
 type GeoFieldAssignLayerBaseOption struct {
-	Hidden   bool `json:"hidden"`   // hidden by default
-	Position int  `json:"position"` // order position
+	Hidden bool `json:"hidden"` // hidden by default
 }
-type GeoFieldAssignLayerDataOption struct {
+type GeoFieldAssignLayerDataOption struct { // used for both defaults (assigned to data layer in instance, as well as user options)
+	Hidden  bool    `json:"hidden"`
 	ZoomMax float64 `json:"zoomMax"` // max. zoom level at which to show data layer (ex. hiding country borders when zooming in)
 	ZoomMin float64 `json:"zoomMin"` // min. zoom level at which to show data layer (ex. showing trees only when zooming into a street)
 }

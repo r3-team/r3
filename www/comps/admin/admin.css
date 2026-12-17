@@ -14,6 +14,14 @@
 	filter: var(--image-filter);
 }
 
+/* geo */
+.admin-geo-field-assign .dragAnchor {
+	height: 24px;
+	margin-right: 3px;
+	filter: var(--image-filter);
+	cursor: move;
+}
+
 /* system logs */
 .admin-logs {
 	display: flex;

@@ -3,6 +3,7 @@ package request_geo
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"r3/cache/cache_geo"
 	"r3/cluster"
 	"r3/types"
@@ -40,16 +41,18 @@ func FieldAssignSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) 
 	}
 
 	// base layer options
-	layerBaseIds := make([]uuid.UUID, len(fa.LayerBaseIdMapOption))
-	for layerBaseId, opt := range fa.LayerBaseIdMapOption {
-		layerBaseIds = append(layerBaseIds, layerBaseId)
+	for i, id := range fa.LayerBaseIdsOrdered {
+		opt, exists := fa.LayerBaseIdMapOption[id]
+		if !exists {
+			return nil, fmt.Errorf("invalid base layer")
+		}
 
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO instance_geo.field_assign_layer_base (field_id, layer_base_id, position, hidden)
 			VALUES ($1, $2, $3, $4)
 			ON CONFLICT (field_id, layer_base_id) DO UPDATE
 			SET position = $3, hidden = $4
-		`, req.FieldId, layerBaseId, opt.Position, opt.Hidden); err != nil {
+		`, req.FieldId, id, i, opt.Hidden); err != nil {
 			return nil, err
 		}
 	}
@@ -58,7 +61,7 @@ func FieldAssignSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) 
 		DELETE FROM instance_geo.field_assign_layer_base
 		WHERE field_id      =  $1
 		AND   layer_base_id <> ALL($2)
-	`, req.FieldId, layerBaseIds); err != nil {
+	`, req.FieldId, fa.LayerBaseIdsOrdered); err != nil {
 		return nil, err
 	}
 
@@ -83,6 +86,5 @@ func FieldAssignSet_tx(ctx context.Context, tx pgx.Tx, reqJson json.RawMessage) 
 	`, layerDataIds); err != nil {
 		return nil, err
 	}
-
 	return fa, cluster.GeoLayersChanged_tx(ctx, tx, true)
 }

@@ -9,7 +9,10 @@ import { colorApplyAlpha, colorDarken } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
 import { getCaption } from './shared/language.js';
 import { getFiltersEncapsulated } from './shared/query.js';
-import { getTemplateGeoLayerDataOption } from './shared/templates.js';
+import {
+	getTemplateGeoLayerBaseOption,
+	getTemplateGeoLayerDataOption
+} from './shared/templates.js';
 
 const myMapLayer = {
 	name: 'my-map-layer',
@@ -23,7 +26,7 @@ const myMapLayer = {
 		/>
 		<my-button
 			v-if="!isHiddenByZoom"
-			@trigger="$emit('layerChangeHidden')"
+			@trigger="$emit('layerChangeHidden',!isHiddenByOption)"
 			:captionTitle="capApp.layerToggle"
 			:image="isHiddenByOption ? 'visible0.png' : 'visible1.png'"
 			:naked="true"
@@ -101,12 +104,15 @@ export default Vue.defineAsyncComponent(async () => {
 					</div>
 					<div class="content grow default-inputs no-padding">
 						<my-map-options
+							@update:layerBaseIdsOrdered="layerChangeOrder($event,false)"
+							@update:layerBaseLoginOption="layerBaseChangeLoginOption"
 							@update:layerDataIdsOrdered="layerChangeOrder($event,true)"
-							@update:layerDataIdHidden="layerChangeHidden($event,true)"
-							@update:layerDataLoginOption="layerChangeLoginOption"
+							@update:layerDataLoginOption="layerDataChangeLoginOption"
+							:layerBaseIdMap
+							:layerBaseIdMapOptions
+							:layerBaseIdsOrdered
 							:layerDataIdMap
 							:layerDataIdMapOptions
-							:layerDataIdsHidden
 							:layerDataIdsOrdered
 							:moduleId
 							:zoom
@@ -194,7 +200,7 @@ export default Vue.defineAsyncComponent(async () => {
 					<my-map-layer
 						v-for="(id,i) in layerDataIdsOrdered"
 						@layerChangeEdit="layerChangeEdit(id)"
-						@layerChangeHidden="layerChangeHidden(id,true)"
+						@layerChangeHidden="layerDataChangeLoginOption(id,'hidden',$event)"
 						:isHiddenByOption="layerDataIdsHidden.includes(id)"
 						:isHiddenByZoom="layerDataIdsHiddenByZoom.includes(id)"
 						:isSelected="layerDataIdEdit === id"
@@ -208,12 +214,12 @@ export default Vue.defineAsyncComponent(async () => {
 				<!-- base layer selection -->
 				<template v-if="layersBase.length !== 0">
 					<my-label image="map.png" :captionTitle="capGen.layersBase"  />
-					<div class="my-map-action-set" v-for="(l,i) in layersBase">
-						<span>{{ l.name }}</span>
+					<div class="my-map-action-set" v-for="id in layerBaseIdsOrdered">
+						<span>{{ layerBaseIdMap[id].name }}</span>
 						<my-button
-							@trigger="layerChangeHidden(l.id,false)"
+							@trigger="layerBaseChangeLoginOption(id,'hidden',!layerBaseIdsHidden.includes(id))"
 							:captionTitle="capApp.layerToggle"
-							:image="layerBaseIdsHidden.includes(l.id) ? 'visible0.png' : 'visible1.png'"
+							:image="layerBaseIdsHidden.includes(id) ? 'visible0.png' : 'visible1.png'"
 							:naked="true"
 						/>
 					</div>
@@ -257,8 +263,9 @@ export default Vue.defineAsyncComponent(async () => {
 				interaction: {}, // current interactions (draw, modify, ...)
 				interactionHover: null, // hover interaction, always active
 				isReady: false,
-				layerBaseIds: [], // IDs of base layers used for this map
+				layerBaseIdsOrderedDefault: [], // IDs of base layers used for this map
 				layerDataIdEdit: null, // ID of data layer active for editing
+				layerBaseIdMapOptionsInstance: {}, // map base layer options, defined in instance (assigned to map field)
 				layerDataIdMapOptionsInstance: {}, // map data layer options, defined in instance (assigned to map field)
 				layersData: [],
 				geoJsonFormatter: null,
@@ -278,7 +285,7 @@ export default Vue.defineAsyncComponent(async () => {
 			// base layers (readonly, WMF, tile map data, etc.) with meta data (id, name, ...)
 			layersBase: s => {
 				const out = [];
-				for (const id of s.layerBaseIds) {
+				for (const id of s.layerBaseIdsOrderedDefault) {
 					const l = s.layerBaseIdMapInstance[id];
 					if (l === undefined)
 						continue;
@@ -297,14 +304,19 @@ export default Vue.defineAsyncComponent(async () => {
 				s.layersBase.forEach(v => { out[v.id] = v });
 				return out;
 			},
-			layerDataIdsOrderedDefault: s => {
+			layerBaseIdsHidden: s => {
 				const out = [];
-				s.layersData.forEach(l => { out.push(l.id) });
+				s.layersBase.forEach(l => { if (s.layerBaseIdMapOptions[l.id]?.hidden ?? false) out.push(l.id) });
 				return out;
 			},
 			layerDataIdMap: s => {
 				const out = {};
 				s.layersData.forEach(l => { out[l.id] = l });
+				return out;
+			},
+			layerDataIdsHidden: s => {
+				const out = [];
+				s.layersData.forEach(l => { if (s.layerDataIdMapOptions[l.id]?.hidden ?? false) out.push(l.id) });
 				return out;
 			},
 			layerDataIdsHiddenByZoom: s => {
@@ -314,6 +326,11 @@ export default Vue.defineAsyncComponent(async () => {
 					if (opt !== undefined && (opt.zoomMax <= s.zoom || opt.zoomMin > s.zoom))
 						out.push(l.id);
 				});
+				return out;
+			},
+			layerDataIdsOrderedDefault: s => {
+				const out = [];
+				s.layersData.forEach(l => { out.push(l.id) });
 				return out;
 			},
 			toolMeta: s => {
@@ -340,11 +357,12 @@ export default Vue.defineAsyncComponent(async () => {
 			// simple
 			isMobile: s => s.$store.getters.isMobile,
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
+			layerBaseIdMapOptions: s => { return { ...s.layerBaseIdMapOptionsInstance, ...s.layerBaseIdMapOptionsLogin }; },
+			layerBaseIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdMapOptions', {}),
+			layerBaseIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsOrdered', s.layerBaseIdsOrderedDefault).filter(id => s.layerBaseIdMap[id] !== undefined),
 			layerDataIdMapOptions: s => { return { ...s.layerDataIdMapOptionsInstance, ...s.layerDataIdMapOptionsLogin }; },
 			layerDataIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdMapOptions', {}),
-			layerDataIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsHidden', []),
-			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault),
-			layerBaseIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsHidden', []),
+			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault).filter(id => s.layerDataIdMap[id] !== undefined),
 			toolHoverEnabled: s => s.layerDataEditActive !== false && (s.toolActive === null || s.toolActive === 'delete'),
 
 			// stores
@@ -376,35 +394,17 @@ export default Vue.defineAsyncComponent(async () => {
 				res => {
 					// general options
 					this.coordinatesStart = [res.payload.coordLon, res.payload.coordLat];
+					this.layerBaseIdsOrderedDefault = res.payload.layerBaseIdsOrdered;
+					this.layerBaseIdMapOptionsInstance = res.payload.layerBaseIdMapOption;
+					this.layerDataIdMapOptionsInstance = res.payload.layerDataIdMapOption;
 					this.viewSrid = res.payload.srid;
 					this.zoom = res.payload.zoom;
 					this.zoomDefault = res.payload.zoom;
 					this.zoomMax = res.payload.zoomMax;
 					this.zoomMin = res.payload.zoomMin;
 
-					// data layers options
-					this.layerDataIdMapOptionsInstance = res.payload.layerDataIdMapOption;
-
-					// base layers options
-					let isUnknownLayerBase = false;
-					const noLayerBaseIdsHidden = this.layerBaseIdsHidden.length === 0;
-					const layerBaseIdsHiddenNew = [];
-					this.layerBaseIds = [];
-					const layerBaseIdsSorted = Object.keys(res.payload.layerBaseIdMapOption).sort((a, b) => a.position - b.position);
-					for (const layerBaseId of layerBaseIdsSorted) {
-						this.layerBaseIds.push(layerBaseId);
-
-						if (noLayerBaseIdsHidden && res.payload.layerBaseIdMapOption[layerBaseId].hidden)
-							layerBaseIdsHiddenNew.push(layerBaseId);
-
-						if (this.layerBaseIdMapInstance[layerBaseId] === undefined)
-							isUnknownLayerBase = true;
-					}
-
-					if (layerBaseIdsHiddenNew.length !== 0)
-						this.$emit('setLoginOption', 'layerBaseIdsHidden', layerBaseIdsHiddenNew);
-
-					if (!isUnknownLayerBase)
+					// finish up, if requested base layers are known
+					if (!this.layerBaseIdsOrderedDefault.some(id => this.layerBaseIdMapInstance[id] === undefined))
 						return this.reset();
 
 					// refresh base layers
@@ -417,7 +417,7 @@ export default Vue.defineAsyncComponent(async () => {
 							if (!this.sridsDefault.includes(this.viewSrid))
 								customSrids.push(this.viewSrid);
 
-							for (const id of this.layerBaseIds) {
+							for (const id of this.layerBaseIdsOrderedDefault) {
 								const l = this.layerBaseIdMapInstance[id];
 								if (!this.sridsDefault.includes(l.srid))
 									customSrids.push(l.srid);
@@ -457,6 +457,7 @@ export default Vue.defineAsyncComponent(async () => {
 			colorDarken,
 			getCaption,
 			getFiltersEncapsulated,
+			getTemplateGeoLayerBaseOption,
 			getTemplateGeoLayerDataOption,
 			getUuidV4,
 			isAttributeGeometryAll,
@@ -537,7 +538,8 @@ export default Vue.defineAsyncComponent(async () => {
 				run(this.layersData, this.layerDataIdsHidden, true);
 			},
 			layersApplyOrder() {
-				// update z-index based on new order (add 1000 to keep base layers beneath)
+				// update z-index based on new order (add 1000 data layers to keep them above base layers)
+				this.layersBase.forEach(l => { l.layer.setZIndex((this.layerBaseIdsOrdered.indexOf(l.id) * -1)); });
 				this.layersData.forEach(l => { l.layer.setZIndex((this.layerDataIdsOrdered.indexOf(l.id) * -1) + 1000); });
 			},
 			layersApplyZoomMinMax() {
@@ -554,23 +556,27 @@ export default Vue.defineAsyncComponent(async () => {
 				this.$emit('setLoginOption', isData ? 'layerDataIdsOrdered' : 'layerBaseIdsOrdered', ids);
 				this.$nextTick(this.layersApplyOrder);
 			},
-			layerChangeHidden(id, isData) {
-				const ids = JSON.parse(JSON.stringify(isData ? this.layerDataIdsHidden : this.layerBaseIdsHidden));
-				const pos = ids.indexOf(id);
+			layerBaseChangeLoginOption(id, key, value) {
+				const opts = JSON.parse(JSON.stringify(this.layerBaseIdMapOptionsLogin));
+				if (opts[id] === undefined)
+					opts[id] = this.getTemplateGeoLayerBaseOption(this.layerBaseIdMapOptions[id]?.hidden ?? false);
 
-				if (pos === -1) ids.push(id);
-				else ids.splice(pos, 1);
+				opts[id][key] = value;
+				this.$emit('setLoginOption', 'layerBaseIdMapOptions', opts);
 
-				this.$emit('setLoginOption', isData ? 'layerDataIdsHidden' : 'layerBaseIdsHidden', ids);
-				this.$nextTick(this.layersApplyHidden);
+				if (key === 'hidden')
+					this.$nextTick(this.layersApplyHidden);
 			},
-			layerChangeLoginOption(id, key, value) {
+			layerDataChangeLoginOption(id, key, value) {
 				const opts = JSON.parse(JSON.stringify(this.layerDataIdMapOptionsLogin));
 				if (opts[id] === undefined)
 					opts[id] = this.getTemplateGeoLayerDataOption(this.layerDataIdMapOptions[id]?.zoomMax ?? this.zoomMax, this.layerDataIdMapOptions[id]?.zoomMin ?? this.zoomMin);
 
 				opts[id][key] = value;
 				this.$emit('setLoginOption', 'layerDataIdMapOptions', opts);
+
+				if (key === 'hidden')
+					this.$nextTick(this.layersApplyHidden);
 
 				if (['zoomMax', 'zoomMin'].includes(key))
 					this.$nextTick(this.layersApplyZoomMinMax);

@@ -69,8 +69,8 @@ export function getTemplateGeoLayerBase() {
 		url: '',
 	};
 };
-export function getTemplateGeoFieldAssignLayerBaseOption(position) {
-	return { hidden: false, position };
+export function getTemplateGeoLayerBaseOption(hidden) {
+	return { hidden };
 };
 export function getTemplateGeoLayerDataOption(zoomMax, zoomMin) {
 	return { zoomMax, zoomMin };
