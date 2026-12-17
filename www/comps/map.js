@@ -9,12 +9,13 @@ import { colorApplyAlpha, colorDarken } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
 import { getCaption } from './shared/language.js';
 import { getFiltersEncapsulated } from './shared/query.js';
+import { getTemplateGeoLayerDataOption } from './shared/templates.js';
 
 const myMapLayer = {
 	name: 'my-map-layer',
 	template: `<div class="my-map-action-set" :class="{ active:isSelected && !isHidden }">
 		<my-button
-			@trigger="$emit('switchLayerData')"
+			@trigger="$emit('layerChangeEdit')"
 			:active="!isReadonly && !isHidden"
 			:caption
 			:image="isReadonly ? '' : (isSelected && !isHidden ? 'radio1.png' : 'radio0.png')"
@@ -22,7 +23,7 @@ const myMapLayer = {
 		/>
 		<my-button
 			v-if="!isHiddenByZoom"
-			@trigger="$emit('switchLayerVisibility')"
+			@trigger="$emit('layerChangeHidden')"
 			:captionTitle="capApp.layerToggle"
 			:image="isHiddenByOption ? 'visible0.png' : 'visible1.png'"
 			:naked="true"
@@ -43,7 +44,7 @@ const myMapLayer = {
 		layerOptions: { type: [Object, null], required: false, default: null },
 		moduleId: { type: String, required: true },
 	},
-	emits: ['switchLayerData', 'switchLayerVisibility'],
+	emits: ['layerChangeEdit', 'layerChangeHidden'],
 	computed: {
 		msgBadZoom: s => {
 			return s.layerOptions === null ? '' : s.capApp.message.layerDataHiddenForZoom
@@ -100,23 +101,29 @@ export default Vue.defineAsyncComponent(async () => {
 					</div>
 					<div class="content grow default-inputs no-padding">
 						<my-map-options
-							@update:layerDataIdsOrdered="switchLayerOrder($event,true)"
+							@update:layerDataIdsOrdered="layerChangeOrder($event,true)"
+							@update:layerDataIdHidden="layerChangeHidden($event,true)"
+							@update:layerDataLoginOption="layerChangeLoginOption"
 							:layerDataIdMap
+							:layerDataIdMapOptions
 							:layerDataIdsHidden
 							:layerDataIdsOrdered
 							:moduleId
+							:zoom
+							:zoomMax
+							:zoomMin
 						/>
 					</div>
 				</div>
 			</div>
 
-			<div class="my-map-content" ref="map" @click.right.prevent="switchTool(null)"></div>
+			<div class="my-map-content" ref="map" @click.right.prevent="toolChange(null)"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
 
 				<div class="my-map-action-set vertical">
 					<div class="my-map-tool"
-						@click.left.exact="switchTool('modify')"
-						@click.right.exact.prevent="switchTool(null)"
+						@click.left.exact="toolChange('modify')"
+						@click.right.exact.prevent="toolChange(null)"
 						:class="{ clickable:toolUseable.modify, active:toolActive === 'modify' }"
 						:title="toolMeta.modify.hint"
 					>
@@ -126,8 +133,8 @@ export default Vue.defineAsyncComponent(async () => {
 				<div class="my-map-action-set vertical">
 					<div class="my-map-tool"
 						v-for="t in tools"
-						@click.left.exact="switchTool(t)"
-						@click.right.exact.prevent="switchTool(null)"
+						@click.left.exact="toolChange(t)"
+						@click.right.exact.prevent="toolChange(null)"
 						:class="{ clickable:toolUseable[t], active:toolActive === t }"
 						:title="toolMeta[t].hint"
 					>
@@ -137,15 +144,15 @@ export default Vue.defineAsyncComponent(async () => {
 
 				<div class="my-map-action-set vertical">
 					<div class="my-map-tool"
-						@click.left.exact="switchTool(null)"
+						@click.left.exact="toolChange(null)"
 						:class="{ clickable:toolUseable.select, active:toolActive === null }"
 						:title="capGen.recordOpen"
 					>
 						<img src="images/open.png" />
 					</div>
 					<div class="my-map-tool"
-						@click.left.exact="switchTool('delete')"
-						@click.right.exact.prevent="switchTool(null)"
+						@click.left.exact="toolChange('delete')"
+						@click.right.exact.prevent="toolChange(null)"
 						:class="{ clickable:toolUseable.delete, active:toolActive === 'delete' }"
 						:title="capGen.recordRemove"
 					>
@@ -186,8 +193,8 @@ export default Vue.defineAsyncComponent(async () => {
 					<my-label image="database.png" :captionTitle="capGen.layersData" />
 					<my-map-layer
 						v-for="(id,i) in layerDataIdsOrdered"
-						@switchLayerData="switchLayerData(id)"
-						@switchLayerVisibility="switchLayerVisibility(id,true)"
+						@layerChangeEdit="layerChangeEdit(id)"
+						@layerChangeHidden="layerChangeHidden(id,true)"
 						:isHiddenByOption="layerDataIdsHidden.includes(id)"
 						:isHiddenByZoom="layerDataIdsHiddenByZoom.includes(id)"
 						:isSelected="layerDataIdEdit === id"
@@ -204,7 +211,7 @@ export default Vue.defineAsyncComponent(async () => {
 					<div class="my-map-action-set" v-for="(l,i) in layersBase">
 						<span>{{ l.name }}</span>
 						<my-button
-							@trigger="switchLayerVisibility(l.id,false)"
+							@trigger="layerChangeHidden(l.id,false)"
 							:captionTitle="capApp.layerToggle"
 							:image="layerBaseIdsHidden.includes(l.id) ? 'visible0.png' : 'visible1.png'"
 							:naked="true"
@@ -252,7 +259,8 @@ export default Vue.defineAsyncComponent(async () => {
 				isReady: false,
 				layerBaseIds: [], // IDs of base layers used for this map
 				layerDataIdEdit: null, // ID of data layer active for editing
-				layerDataIdMapOptions: {}, // map of field assign options
+				layerDataIdMapOptionsInstance: {}, // map data layer options, defined in instance (assigned to map field)
+				layersData: [],
 				geoJsonFormatter: null,
 				map: null,
 				optionsShow: false,
@@ -287,94 +295,6 @@ export default Vue.defineAsyncComponent(async () => {
 			layerBaseIdMap: s => {
 				const out = {};
 				s.layersBase.forEach(v => { out[v.id] = v });
-				return out;
-			},
-
-			// data layers (fetches data per query, writes back changes) with meta data (query, attributes, ...)
-			layersData: s => {
-				const out = [];
-				for (const l of s.layerDataDefinitions) {
-					if (l.query === null || l.query.joins.length === 0) continue;
-
-					const source = new ol.source.Vector({
-						strategy: ol.loadingstrategy.bbox,
-						loader: (extent) => {
-							// arguments for bounding box filter: minX, minY, maxX, maxY, SRID
-							const bboxFilterArgs = [{ value: extent[0] }, { value: extent[1] }, { value: extent[2] }, { value: extent[3] }, { value: s.viewSrid }];
-
-							const filters = [{
-								connector: 'AND',
-								operator: '&&',
-								index: l.indexData,
-								side0: { brackets: 0, attributeId: l.attributeIdData, attributeIndex: l.indexData },
-								side1: { brackets: 0, scalar: 'ST_MakeEnvelope', arguments: bboxFilterArgs }
-							}];
-
-							if (s.layerIdMapFilters[l.id] !== undefined && s.layerIdMapFilters[l.id].length !== 0)
-								filters.push(s.getFiltersEncapsulated(s.layerIdMapFilters[l.id]));
-
-							const expressions = [{ attributeId: l.attributeIdData, index: l.indexData }];
-
-							if (l.attributeIdDataColor !== null)
-								expressions.push({ attributeId: l.attributeIdDataColor, index: l.indexDataColor });
-
-							return ws.send('data', 'get', {
-								relationId: l.query.relationId,
-								joins: l.query.joins,
-								expressions,
-								filters,
-								getIds: true,
-							}, true).then(res => {
-								const featureCollectionJson = { type: 'FeatureCollection', features: [] };
-								for (const r of res.payload.rows.filter(v => v.values[0] !== null)) {
-									const feature = { type: 'Feature', geometry: r.values[0], properties: { indexRecordIds: r.indexRecordIds } };
-
-									if (l.attributeIdDataColor !== null && r.values[1] !== null)
-										feature.properties.colorFill = r.values[1];
-
-									featureCollectionJson.features.push(feature);
-								}
-
-								// apply ID to features (unique in source), used by OL to discard duplicate features
-								const features = s.geoJsonFrom(featureCollectionJson);
-								features.forEach(f => { f.setId(f.get('indexRecordIds')[l.indexData]) });
-								return features;
-							}, s.$root.genericError);
-						}
-					});
-					const layer = new ol.layer.Vector({
-						maxZoom: s.layerDataIdMapOptions[l.id]?.zoomMax ?? s.zoomMax,
-						minZoom: s.layerDataIdMapOptions[l.id]?.zoomMin ?? s.zoomMin,
-						source,
-						style: f => s.getFeatureStyle(f.get('colorFill') ?? l.colorFill, false, f.getGeometry().getType()),
-					});
-					layer.set('id', l.id);
-
-					const atrData = s.attributeIdMap[l.attributeIdData];
-					const isGeoMixed = s.isAttributeGeometryAll(atrData.content);
-					const writableCreate = l.query.joins[0].applyCreate;
-					const writableDelete = l.query.joins[0].applyDelete;
-					const writableUpdate = l.query.joins[0].applyUpdate;
-
-					out.push({
-						...l,
-						...{
-							action: {
-								create: writableCreate,
-								delete: writableDelete,
-								update: writableUpdate,
-							},
-							content: {
-								lineString: isGeoMixed || s.isAttributeGeometryLineString(atrData.content),
-								point: isGeoMixed || s.isAttributeGeometryPoint(atrData.content),
-								polygon: isGeoMixed || s.isAttributeGeometryPolygon(atrData.content),
-							},
-							data: source,
-							layer,
-							readonly: !writableCreate && !writableDelete && !writableUpdate,
-						},
-					});
-				}
 				return out;
 			},
 			layerDataIdsOrderedDefault: s => {
@@ -420,10 +340,11 @@ export default Vue.defineAsyncComponent(async () => {
 			// simple
 			isMobile: s => s.$store.getters.isMobile,
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
+			layerDataIdMapOptions: s => { return { ...s.layerDataIdMapOptionsInstance, ...s.layerDataIdMapOptionsLogin }; },
+			layerDataIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdMapOptions', {}),
 			layerDataIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsHidden', []),
 			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault),
 			layerBaseIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsHidden', []),
-			layersDataWritable: s => s.layersData.filter(v => !v.readonly),
 			toolHoverEnabled: s => s.layerDataEditActive !== false && (s.toolActive === null || s.toolActive === 'delete'),
 
 			// stores
@@ -462,7 +383,7 @@ export default Vue.defineAsyncComponent(async () => {
 					this.zoomMin = res.payload.zoomMin;
 
 					// data layers options
-					this.layerDataIdMapOptions = res.payload.layerDataIdMapOption;
+					this.layerDataIdMapOptionsInstance = res.payload.layerDataIdMapOption;
 
 					// base layers options
 					let isUnknownLayerBase = false;
@@ -536,6 +457,7 @@ export default Vue.defineAsyncComponent(async () => {
 			colorDarken,
 			getCaption,
 			getFiltersEncapsulated,
+			getTemplateGeoLayerDataOption,
 			getUuidV4,
 			isAttributeGeometryAll,
 			isAttributeGeometryLineString,
@@ -587,6 +509,7 @@ export default Vue.defineAsyncComponent(async () => {
 					layers.forEach(l => {
 						const isVisibleOld = l.layer.getVisible();
 						const isVisibleNew = !layerIdsHidden.includes(l.id);
+
 						if (isVisibleOld !== isVisibleNew)
 							l.layer.setVisible(isVisibleNew);
 
@@ -594,18 +517,18 @@ export default Vue.defineAsyncComponent(async () => {
 							const layerDataIdsHidden = this.layerDataIdsHidden.concat(this.layerDataIdsHiddenByZoom);
 							if (isVisibleNew && (this.layerDataIdEdit === null || layerDataIdsHidden.includes(this.layerDataIdEdit))) {
 								// layer is set to be visible, switch to this data layer, if current edit data layer is hidden
-								this.switchLayerData(l.id);
+								this.layerChangeEdit(l.id);
 							}
 							if (!isVisibleNew && this.layerDataIdEdit === l.id) {
 								// layer is set to be hidden, switch to other data layer for edit (if available)
 								this.layersData.forEach(v => {
 									if (v.id !== l.id && !layerDataIdsHidden.includes(v.id))
-										this.switchLayerData(v.id);
+										this.layerChangeEdit(v.id);
 								});
 
 								// if no other layer could be switched to, disable edit data layer
 								if (this.layerDataIdEdit === l.id)
-									this.switchLayerData(null);
+									this.layerChangeEdit(null);
 							}
 						}
 					});
@@ -616,6 +539,41 @@ export default Vue.defineAsyncComponent(async () => {
 			layersApplyOrder() {
 				// update z-index based on new order (add 1000 to keep base layers beneath)
 				this.layersData.forEach(l => { l.layer.setZIndex((this.layerDataIdsOrdered.indexOf(l.id) * -1) + 1000); });
+			},
+			layersApplyZoomMinMax() {
+				this.layersData.forEach(l => {
+					l.layer.setMaxZoom(this.layerDataIdMapOptions[l.id]?.zoomMax ?? this.zoomMax);
+					l.layer.setMinZoom(this.layerDataIdMapOptions[l.id]?.zoomMin ?? this.zoomMin);
+				});
+			},
+			layerChangeEdit(id) {
+				this.layerDataIdEdit = id;
+				this.toolChange(null);
+			},
+			layerChangeOrder(ids, isData) {
+				this.$emit('setLoginOption', isData ? 'layerDataIdsOrdered' : 'layerBaseIdsOrdered', ids);
+				this.$nextTick(this.layersApplyOrder);
+			},
+			layerChangeHidden(id, isData) {
+				const ids = JSON.parse(JSON.stringify(isData ? this.layerDataIdsHidden : this.layerBaseIdsHidden));
+				const pos = ids.indexOf(id);
+
+				if (pos === -1) ids.push(id);
+				else ids.splice(pos, 1);
+
+				this.$emit('setLoginOption', isData ? 'layerDataIdsHidden' : 'layerBaseIdsHidden', ids);
+				this.$nextTick(this.layersApplyHidden);
+			},
+			layerChangeLoginOption(id, key, value) {
+				const opts = JSON.parse(JSON.stringify(this.layerDataIdMapOptionsLogin));
+				if (opts[id] === undefined)
+					opts[id] = this.getTemplateGeoLayerDataOption(this.layerDataIdMapOptions[id]?.zoomMax ?? this.zoomMax, this.layerDataIdMapOptions[id]?.zoomMin ?? this.zoomMin);
+
+				opts[id][key] = value;
+				this.$emit('setLoginOption', 'layerDataIdMapOptions', opts);
+
+				if (['zoomMax', 'zoomMin'].includes(key))
+					this.$nextTick(this.layersApplyZoomMinMax);
 			},
 			mapZoomChange(add, shiftClick) {
 				const v = shiftClick ? 3 : 1;
@@ -630,25 +588,7 @@ export default Vue.defineAsyncComponent(async () => {
 			reloadDataLayers() {
 				this.layersData.forEach(l => { l.data.refresh(); });
 			},
-			switchLayerData(id) {
-				this.layerDataIdEdit = id;
-				this.switchTool(null);
-			},
-			switchLayerOrder(ids, isData) {
-				this.$emit('setLoginOption', isData ? 'layerDataIdsOrdered' : 'layerBaseIdsOrdered', ids);
-				this.$nextTick(this.layersApplyOrder);
-			},
-			switchLayerVisibility(id, isData) {
-				const ids = JSON.parse(JSON.stringify(isData ? this.layerDataIdsHidden : this.layerBaseIdsHidden));
-				const pos = ids.indexOf(id);
-
-				if (pos === -1) ids.push(id);
-				else ids.splice(pos, 1);
-
-				this.$emit('setLoginOption', isData ? 'layerDataIdsHidden' : 'layerBaseIdsHidden', ids);
-				this.$nextTick(this.layersApplyHidden);
-			},
-			switchTool(tool) {
+			toolChange(tool) {
 				// remove previous interactions
 				if (this.interaction.draw) this.map.removeInteraction(this.interaction.draw);
 				if (this.interaction.modify) this.map.removeInteraction(this.interaction.modify);
@@ -782,25 +722,95 @@ export default Vue.defineAsyncComponent(async () => {
 							this.$emit('closeInline');
 					});
 
-					for (const b of this.layersBase) {
-						this.map.addLayer(b.layer);
+					// define data layers
+					for (const l of this.layerDataDefinitions) {
+						if (l.query === null || l.query.joins.length === 0) continue;
 
-						if (this.layerBaseIdsHidden.includes(b.id))
-							b.layer.setVisible(false);
+						const source = new ol.source.Vector({
+							strategy: ol.loadingstrategy.bbox,
+							loader: (extent) => {
+								// arguments for bounding box filter: minX, minY, maxX, maxY, SRID
+								const bboxFilterArgs = [{ value: extent[0] }, { value: extent[1] }, { value: extent[2] }, { value: extent[3] }, { value: this.viewSrid }];
+
+								const filters = [{
+									connector: 'AND',
+									operator: '&&',
+									index: l.indexData,
+									side0: { brackets: 0, attributeId: l.attributeIdData, attributeIndex: l.indexData },
+									side1: { brackets: 0, scalar: 'ST_MakeEnvelope', arguments: bboxFilterArgs }
+								}];
+
+								if (this.layerIdMapFilters[l.id] !== undefined && this.layerIdMapFilters[l.id].length !== 0)
+									filters.push(this.getFiltersEncapsulated(this.layerIdMapFilters[l.id]));
+
+								const expressions = [{ attributeId: l.attributeIdData, index: l.indexData }];
+
+								if (l.attributeIdDataColor !== null)
+									expressions.push({ attributeId: l.attributeIdDataColor, index: l.indexDataColor });
+
+								return ws.send('data', 'get', {
+									relationId: l.query.relationId,
+									joins: l.query.joins,
+									expressions,
+									filters,
+									getIds: true,
+								}, true).then(res => {
+									const featureCollectionJson = { type: 'FeatureCollection', features: [] };
+									for (const r of res.payload.rows.filter(v => v.values[0] !== null)) {
+										const feature = { type: 'Feature', geometry: r.values[0], properties: { indexRecordIds: r.indexRecordIds } };
+
+										if (l.attributeIdDataColor !== null && r.values[1] !== null)
+											feature.properties.colorFill = r.values[1];
+
+										featureCollectionJson.features.push(feature);
+									}
+
+									// apply ID to features (unique in source), used by OL to discard duplicate features
+									const features = this.geoJsonFrom(featureCollectionJson);
+									features.forEach(f => { f.setId(f.get('indexRecordIds')[l.indexData]) });
+									return features;
+								}, this.$root.genericError);
+							}
+						});
+						const layer = new ol.layer.Vector({
+							source,
+							style: f => this.getFeatureStyle(f.get('colorFill') ?? l.colorFill, false, f.getGeometry().getType()),
+						});
+						layer.set('id', l.id);
+
+						const atrData = this.attributeIdMap[l.attributeIdData];
+						const isGeoMixed = this.isAttributeGeometryAll(atrData.content);
+						const writableCreate = l.query.joins[0].applyCreate;
+						const writableDelete = l.query.joins[0].applyDelete;
+						const writableUpdate = l.query.joins[0].applyUpdate;
+
+						this.layersData.push({
+							...l,
+							...{
+								action: {
+									create: writableCreate,
+									delete: writableDelete,
+									update: writableUpdate,
+								},
+								content: {
+									lineString: isGeoMixed || this.isAttributeGeometryLineString(atrData.content),
+									point: isGeoMixed || this.isAttributeGeometryPoint(atrData.content),
+									polygon: isGeoMixed || this.isAttributeGeometryPolygon(atrData.content),
+								},
+								data: source,
+								layer,
+								readonly: !writableCreate && !writableDelete && !writableUpdate,
+							},
+						});
 					}
-					for (const d of this.layersData) {
-						this.map.addLayer(d.layer);
 
-						if (this.layerDataIdsHidden.includes(d.id))
-							d.layer.setVisible(false);
-					}
-
-					if (this.layersDataWritable.length !== 0)
-						this.layerDataIdEdit = this.layersDataWritable[0].id;
+					this.layersBase.forEach(l => { this.map.addLayer(l.layer); });
+					this.layersData.forEach(l => { this.map.addLayer(l.layer); });
 
 					// apply settings
 					this.layersApplyHidden();
 					this.layersApplyOrder();
+					this.layersApplyZoomMinMax();
 				}
 			},
 

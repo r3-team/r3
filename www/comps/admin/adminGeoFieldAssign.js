@@ -4,7 +4,7 @@ import { deepIsEqual } from '../shared/generic.js';
 import { getCaption } from '../shared/language.js';
 import {
 	getTemplateGeoFieldAssignLayerBaseOption,
-	getTemplateGeoFieldAssignLayerDataOption
+	getTemplateGeoLayerDataOption
 } from '../shared/templates.js';
 
 export default {
@@ -58,16 +58,16 @@ export default {
 							<td><my-button image="question.png" @trigger="showHelp(capApp.coordinatesHint)" /></td>
 						</tr>
 						<tr>
-							<td>{{ capApp.zoom }}*</td>
+							<td>{{ capGen.zoomDef }}*</td>
 							<td colspan="2"><my-input-decimal class="short" v-model="fieldAssign.zoom" :min="0" :allowNull="false" :lengthFract="1" /></td>
 						</tr>
 						<tr>
-							<td>{{ capApp.zoomMin }}*</td>
+							<td>{{ capGen.zoomMin }}*</td>
 							<td><my-input-decimal class="short" v-model="fieldAssign.zoomMin" :min="0" :allowNull="false" :lengthFract="1" /></td>
 							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMinHint)" /></td>
 						</tr>
 						<tr>
-							<td>{{ capApp.zoomMax }}*</td>
+							<td>{{ capGen.zoomMax }}*</td>
 							<td><my-input-decimal class="short" v-model="fieldAssign.zoomMax" :min="0" :allowNull="false" :lengthFract="1" /></td>
 							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMaxHint)" /></td>
 						</tr>
@@ -113,13 +113,13 @@ export default {
 											<th>{{ capGen.layer }}</th>
 											<th>
 												<div class="row gap centered">
-													<span>{{ capApp.zoomMin }}</span>
+													<span>{{ capGen.zoomMin }}</span>
 													<my-button image="question.png" @trigger="showHelp(capApp.zoomMinHintData)" />
 												</div>
 											</th>
 											<th>
 												<div class="row gap centered">
-													<span>{{ capApp.zoomMax }}</span>
+													<span>{{ capGen.zoomMax }}</span>
 													<my-button image="question.png" @trigger="showHelp(capApp.zoomMaxHintData)" />
 												</div>
 											</th>
@@ -202,7 +202,7 @@ export default {
 		dialogDeleteAsk,
 		getCaption,
 		getTemplateGeoFieldAssignLayerBaseOption,
-		getTemplateGeoFieldAssignLayerDataOption,
+		getTemplateGeoLayerDataOption,
 
 		// actions
 		closeAsk() {
@@ -240,7 +240,7 @@ export default {
 		// data layer actions
 		layerDataSet(id, content, value) {
 			if (this.fieldAssign.layerDataIdMapOption[id] === undefined)
-				this.fieldAssign.layerDataIdMapOption[id] = this.getTemplateGeoFieldAssignLayerDataOption(this.fieldAssign.zoomMax, this.fieldAssign.zoomMin);
+				this.fieldAssign.layerDataIdMapOption[id] = this.getTemplateGeoLayerDataOption(this.fieldAssign.zoomMax, this.fieldAssign.zoomMin);
 
 			this.fieldAssign.layerDataIdMapOption[id][content] = value;
 		},

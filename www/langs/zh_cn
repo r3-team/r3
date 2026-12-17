@@ -202,11 +202,8 @@
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID) used to store data in this map field.",
 			"title": "Configure map field",
-			"zoom": "Standard zoom",
-			"zoomMax": "Max. zoom",
 			"zoomMaxHint": "Maximum zoom level, offered for this map field. The zoom level is relative and depends on the resolution of the map data. For street level maps, a maximum zoom level of 20 can be sensible.",
 			"zoomMaxHintData": "Maximum zoom level to display data from this layer. Used to hide data once a user zooms in too deeply. Example: Hiding large features (like countries or states) when zooming into a city.",
-			"zoomMin": "Min. zoom",
 			"zoomMinHint": "Minimum zoom level, offered for this map field. The zoom level starts at 0, which offers a fully zoomed-out view of the map data.",
 			"zoomMinHintData": "Minimum zoom level to display data from this layer. Used to show data once a user zooms in enough. Example: Showing small features (like trees or signs) when zooming into a street."
 		},
@@ -3013,7 +3010,10 @@
 		"widget": "新微件",
 		"widgets": "小部件",
 		"wrap": "Wrap",
-		"zoom": "Zoom"
+		"zoom": "Zoom",
+		"zoomDef": "Standard zoom",
+		"zoomMax": "Max. zoom",
+		"zoomMin": "Min. zoom"
 	},
 	"globalSearch": {
 		"button": {
@@ -3171,7 +3171,8 @@
 		"layerToggle": "Show/hide layer",
 		"message": {
 			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options."
-		}
+		},
+		"zoomMap": "Current map zoom level: {ZOOM}"
 	},
 	"pwChange": {
 		"message": {
