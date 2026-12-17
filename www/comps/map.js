@@ -100,7 +100,7 @@ export default Vue.defineAsyncComponent(async () => {
 					</div>
 					<div class="content grow default-inputs no-padding">
 						<my-map-options
-							@update:layerDataIdsOrdered="$emit('setLoginOption', 'layerDataIdsOrdered', $event)"
+							@update:layerDataIdsOrdered="switchLayerOrder($event,true)"
 							:layerDataIdMap
 							:layerDataIdsHidden
 							:layerDataIdsOrdered
@@ -189,7 +189,7 @@ export default Vue.defineAsyncComponent(async () => {
 						@switchLayerData="switchLayerData(id)"
 						@switchLayerVisibility="switchLayerVisibility(id,true)"
 						:isHiddenByOption="layerDataIdsHidden.includes(id)"
-						:isHiddenByZoom="!layerDataIdsShownForZoom.includes(id)"
+						:isHiddenByZoom="layerDataIdsHiddenByZoom.includes(id)"
 						:isSelected="layerDataIdEdit === id"
 						:layer="layerDataIdMap[id]"
 						:layerIndex="i"
@@ -387,11 +387,11 @@ export default Vue.defineAsyncComponent(async () => {
 				s.layersData.forEach(l => { out[l.id] = l });
 				return out;
 			},
-			layerDataIdsShownForZoom: s => {
+			layerDataIdsHiddenByZoom: s => {
 				const out = [];
 				s.layersData.forEach(l => {
 					const opt = s.layerDataIdMapOptions[l.id];
-					if (opt === undefined || (opt.zoomMax > s.zoom && opt.zoomMin <= s.zoom))
+					if (opt !== undefined && (opt.zoomMax <= s.zoom || opt.zoomMin > s.zoom))
 						out.push(l.id);
 				});
 				return out;
@@ -419,7 +419,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 			// simple
 			isMobile: s => s.$store.getters.isMobile,
-			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
+			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
 			layerDataIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsHidden', []),
 			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault),
 			layerBaseIdsHidden: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsHidden', []),
@@ -582,6 +582,41 @@ export default Vue.defineAsyncComponent(async () => {
 					stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
 				});
 			},
+			layersApplyHidden() {
+				const run = (layers, layerIdsHidden, isData) => {
+					layers.forEach(l => {
+						const isVisibleOld = l.layer.getVisible();
+						const isVisibleNew = !layerIdsHidden.includes(l.id);
+						if (isVisibleOld !== isVisibleNew)
+							l.layer.setVisible(isVisibleNew);
+
+						if (isVisibleOld !== isVisibleNew && isData) {
+							const layerDataIdsHidden = this.layerDataIdsHidden.concat(this.layerDataIdsHiddenByZoom);
+							if (isVisibleNew && (this.layerDataIdEdit === null || layerDataIdsHidden.includes(this.layerDataIdEdit))) {
+								// layer is set to be visible, switch to this data layer, if current edit data layer is hidden
+								this.switchLayerData(l.id);
+							}
+							if (!isVisibleNew && this.layerDataIdEdit === l.id) {
+								// layer is set to be hidden, switch to other data layer for edit (if available)
+								this.layersData.forEach(v => {
+									if (v.id !== l.id && !layerDataIdsHidden.includes(v.id))
+										this.switchLayerData(v.id);
+								});
+
+								// if no other layer could be switched to, disable edit data layer
+								if (this.layerDataIdEdit === l.id)
+									this.switchLayerData(null);
+							}
+						}
+					});
+				};
+				run(this.layersBase, this.layerBaseIdsHidden, false);
+				run(this.layersData, this.layerDataIdsHidden, true);
+			},
+			layersApplyOrder() {
+				// update z-index based on new order (add 1000 to keep base layers beneath)
+				this.layersData.forEach(l => { l.layer.setZIndex((this.layerDataIdsOrdered.indexOf(l.id) * -1) + 1000); });
+			},
 			mapZoomChange(add, shiftClick) {
 				const v = shiftClick ? 3 : 1;
 				this.map.getView().setZoom(this.map.getView().getZoom() + (add ? v : v * -1));
@@ -593,40 +628,25 @@ export default Vue.defineAsyncComponent(async () => {
 				this.zoom = parseInt(this.map.getView().getZoom(), 10);
 			},
 			reloadDataLayers() {
-				for (const l of this.layersData) {
-					l.data.refresh();
-				}
+				this.layersData.forEach(l => { l.data.refresh(); });
 			},
 			switchLayerData(id) {
 				this.layerDataIdEdit = id;
 				this.switchTool(null);
 			},
+			switchLayerOrder(ids, isData) {
+				this.$emit('setLoginOption', isData ? 'layerDataIdsOrdered' : 'layerBaseIdsOrdered', ids);
+				this.$nextTick(this.layersApplyOrder);
+			},
 			switchLayerVisibility(id, isData) {
 				const ids = JSON.parse(JSON.stringify(isData ? this.layerDataIdsHidden : this.layerBaseIdsHidden));
-				const layer = isData ? this.layerDataIdMap[id].layer : this.layerBaseIdMap[id].layer;
 				const pos = ids.indexOf(id);
 
-				if (pos === -1) {
-					ids.push(id);
-					layer.setVisible(false);
+				if (pos === -1) ids.push(id);
+				else ids.splice(pos, 1);
 
-					if (this.layerDataIdEdit === id) {
-						// switch to other data layer if available, set to null otherwise
-						let idSwitchTo = null;
-						for (const l of this.layersData.filter(v => v.id !== id)) {
-							idSwitchTo = l.id;
-							break;
-						}
-						this.switchLayerData(idSwitchTo);
-					}
-				} else {
-					ids.splice(pos, 1);
-					layer.setVisible(true);
-
-					if (isData && this.layerDataIdEdit !== null && this.layerDataIdsHidden.includes(this.layerDataIdEdit))
-						this.switchLayerData(id);
-				}
 				this.$emit('setLoginOption', isData ? 'layerDataIdsHidden' : 'layerBaseIdsHidden', ids);
+				this.$nextTick(this.layersApplyHidden);
 			},
 			switchTool(tool) {
 				// remove previous interactions
@@ -777,6 +797,10 @@ export default Vue.defineAsyncComponent(async () => {
 
 					if (this.layersDataWritable.length !== 0)
 						this.layerDataIdEdit = this.layersDataWritable[0].id;
+
+					// apply settings
+					this.layersApplyHidden();
+					this.layersApplyOrder();
 				}
 			},
 
