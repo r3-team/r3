@@ -1,7 +1,7 @@
 import { getAttributeFileThumbHref, getAttributeFileVersionHref } from './shared/attribute.js';
 import {
 	colorAdjustBg, getHtmlStripped, getLinkMeta,
-	getNumberFormatted, openDataImageAsNewTag, openLink
+	getNumberFormatted, openDataImageAsNewTab, openLink
 } from './shared/generic.js';
 import srcBase64Icon from './shared/image.js';
 import { getUnixFormat, getUnixShifted, getUtcTimeStringFromUnix } from './shared/time.js';
@@ -65,7 +65,7 @@ export default {
 		<!-- barcode -->
 		<img class="barcode clickable"
 			v-if="isBarcode && isGallery"
-			@click.left.stop="openDataImageAsNewTag(JSON.parse(value).image)"
+			@click.left.stop="openDataImageAsNewTab(JSON.parse(value).image)"
 			:class="{ previewLarge:previewLarge }"
 			:src="JSON.parse(value).image"
 		/>
@@ -73,7 +73,7 @@ export default {
 		<!-- drawing -->
 		<img class="drawing clickable"
 			v-if="isDrawing"
-			@click.left.stop="openDataImageAsNewTag(JSON.parse(value).image)"
+			@click.left.stop="openDataImageAsNewTab(JSON.parse(value).image)"
 			:class="{ previewLarge:previewLarge }"
 			:src="JSON.parse(value).image"
 		/>
@@ -194,7 +194,7 @@ export default {
 		getUnixFormat,
 		getUnixShifted,
 		getUtcTimeStringFromUnix,
-		openDataImageAsNewTag,
+		openDataImageAsNewTab,
 		openLink,
 		srcBase64Icon,
 

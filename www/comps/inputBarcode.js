@@ -1,4 +1,4 @@
-import { openDataImageAsNewTag } from './shared/generic.js';
+import { openDataImageAsNewTab } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
 
 export default {
@@ -197,7 +197,7 @@ export default {
 	},
 	methods: {
 		// externals
-		openDataImageAsNewTag,
+		openDataImageAsNewTab,
 
 		// presentation
 		preview() {
@@ -289,7 +289,7 @@ export default {
 		},
 		openImage() {
 			if (this.modelValue !== null)
-				this.openDataImageAsNewTag(JSON.parse(this.modelValue).image);
+				this.openDataImageAsNewTab(JSON.parse(this.modelValue).image);
 		},
 		scanned(text, res) {
 			this.$emit('update:modelValue', JSON.stringify({

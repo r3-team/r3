@@ -252,7 +252,7 @@ export function openTextFile(content, name) {
 	link.click();
 	document.body.removeChild(link);
 };
-export function openDataImageAsNewTag(data) {
+export function openDataImageAsNewTab(data) {
 	if (data === '')
 		return;
 

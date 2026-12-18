@@ -6,7 +6,7 @@ import {
 	isAttributeGeometryPoint, isAttributeGeometryPolygon
 } from './shared/attribute.js';
 import { getUuidV4 } from './shared/crypto.js';
-import { colorApplyAlpha, colorDarken } from './shared/generic.js';
+import { colorApplyAlpha, colorDarken, openLinkAsDownload } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
 import { getFiltersEncapsulated } from './shared/query.js';
 import {
@@ -102,8 +102,13 @@ export default Vue.defineAsyncComponent(async () => {
 					>
 						<img src="images/delete.png" />
 					</div>
+				</div>
+				<div class="my-map-action-set vertical">
 					<div class="my-map-tool clickable" @click.left.exact="reloadDataLayers" :title="capGen.button.refresh">
 						<img src="images/refresh.png" />
+					</div>
+					<div class="my-map-tool clickable" @click.left.exact="downloadMap" :title="capGen.button.download">
+						<img src="images/download.png" />
 					</div>
 					<div class="my-map-tool clickable" @click.left.exact="optionsShow = true" :title="capGen.options">
 						<img src="images/mapCog.png" />
@@ -233,7 +238,7 @@ export default Vue.defineAsyncComponent(async () => {
 					for (const k in l.parameters) {
 						params[k.toUpperCase()] = l.parameters[k];
 					}
-					const source = new ol.source.TileWMS({ url: l.url, params, projection: `EPSG:${l.srid}` });
+					const source = new ol.source.TileWMS({ crossOrigin: 'anonymous', url: l.url, params, projection: `EPSG:${l.srid}` });
 					out.push({ id, name: l.name, layer: new ol.layer.Tile({ source }) });
 				}
 				return out;
@@ -402,8 +407,21 @@ export default Vue.defineAsyncComponent(async () => {
 			isAttributeGeometryLineString,
 			isAttributeGeometryPoint,
 			isAttributeGeometryPolygon,
+			openLinkAsDownload,
 
 			// actions
+			downloadMap() {
+				const canvas = document.createElement('canvas');
+				const size = this.map.getSize();
+				canvas.width = size[0];
+				canvas.height = size[1];
+
+				this.map.setTarget(canvas);
+				this.map.once('rendercomplete', () => {
+					this.openLinkAsDownload(canvas.toDataURL('image/png'), 'map-export.png');
+					this.map.setTarget(this.$refs.map); // reset map target
+				});
+			},
 			getFeatureStyle(layerId, feature, isHover) {
 				const isOpenFormInline = this.popUpFormInline !== null && this.popUpFormInline.recordIds.length === 1;
 				const isOpenRecord = this.layerDataIdFormOpened === layerId && isOpenFormInline && feature.getId() === this.popUpFormInline.recordIds[0];
