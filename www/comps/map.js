@@ -2,6 +2,7 @@ import MyForm from './form.js';
 import MyMapLayer from './mapLayer.js';
 import MyMapOptions from './mapOptions.js';
 import {
+	getAttributeFileThumbHref,
 	isAttributeGeometryAll, isAttributeGeometryLineString,
 	isAttributeGeometryPoint, isAttributeGeometryPolygon
 } from './shared/attribute.js';
@@ -202,10 +203,9 @@ export default Vue.defineAsyncComponent(async () => {
 		data() {
 			return {
 				coordinatesStart: [0, 0],
-				featurePropertiesFrontend: ['colorFill', 'indexRecordIds'],
+				featurePropertiesFrontend: ['colorFill', 'indexRecordIds', 'image', 'label'],
 				interaction: {}, // current interactions (draw, modify, ...)
 				interactionHover: null, // hover interaction, always active
-				isReady: false,
 				layerBaseIdsOrderedDefault: [], // IDs of base layers used for this map
 				layerDataIdEdit: null, // ID of data layer active for editing
 				layerDataIdFormOpened: null, // ID of data layer, for which form was opened last (null if empty)
@@ -314,6 +314,7 @@ export default Vue.defineAsyncComponent(async () => {
 			capApp: s => s.$store.getters.captions.map,
 			capGen: s => s.$store.getters.captions.generic,
 			layerBaseIdMapInstance: s => s.$store.getters.geoLayerBaseIdMap,
+			token: s => s.$store.getters['local/token'],
 		},
 		beforeCreate() {
 			// import at runtime due to circular dependencies
@@ -399,6 +400,7 @@ export default Vue.defineAsyncComponent(async () => {
 			// externals
 			colorApplyAlpha,
 			colorDarken,
+			getAttributeFileThumbHref,
 			getFiltersEncapsulated,
 			getTemplateGeoLayerBaseOption,
 			getTemplateGeoLayerDataOption,
@@ -427,43 +429,51 @@ export default Vue.defineAsyncComponent(async () => {
 				const isOpenRecord = this.layerDataIdFormOpened === layerId && isOpenFormInline && feature.getId() === this.popUpFormInline.recordIds[0];
 
 				const layer = this.layerDataIdMap[layerId];
-				const alpha = isHover || isOpenRecord ? 0.7 : 0.4;
+				const alpha = isHover || isOpenRecord ? 0.8 : 0.6;
 				const borderWidth = isHover || isOpenRecord ? 3.5 : 2.5;
-				const lineWidth = isHover || isOpenRecord ? 9 : 8;
-				const scaleImage = isHover || isOpenRecord ? 0.8 : 0.6;
 				const colorFill = this.colorApplyAlpha(`#${feature.get('colorFill') ?? layer.colorFill}`, alpha);
-				const colorStroke = this.colorDarken(colorFill, 70);
+				const colorStroke = this.colorDarken(colorFill, alpha * 100);
+				const filesImageAtr = feature.get('image') ?? null;
+				const fileIcon = filesImageAtr === null || filesImageAtr.length < 1 ? null : filesImageAtr[0];
+				const iconHeight = isHover || isOpenRecord ? 36 : 32;
+				const iconSrc = fileIcon === null ? null
+					: this.getAttributeFileThumbHref(layer.attributeIdDataImage, fileIcon.id, fileIcon.name, fileIcon.version, this.token);
+				const lineWidth = isHover || isOpenRecord ? 9 : 8;
 
-				switch (feature.getGeometry().getType()) {
-					case 'LineString':
-						return new ol.style.Style({
-							stroke: new ol.style.Stroke({ color: colorStroke, width: lineWidth }),
-						});
-					case 'Point':
-						return [
-							new ol.style.Style({
-								image: new ol.style.Circle({
-									radius: 8,
-									fill: new ol.style.Fill({ color: colorFill }),
-									stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
-								})
-							}),
-							new ol.style.Style({
-								image: new ol.style.Icon({
-									anchor: [0.5, 1],
-									anchorXUnits: 'fraction',
-									anchorYUnits: 'fraction',
-									opacity: 0.8,
-									src: 'images/location.png',
-									scale: scaleImage,
-								})
-							})
-						];
-				}
-				return new ol.style.Style({
+				const getStyleIconAbove = src => new ol.style.Style({
+					image: new ol.style.Icon({ anchor: [0.5, 1.1], crossOrigin: 'anonymous', height: iconHeight, src })
+				});
+				const getStyleIconCenterLine = () => new ol.style.Style({
+					geometry: f => {
+						const line = f.getGeometry();
+						return new ol.geom.Point(line.getCoordinateAt(0.5));
+					},
+					image: new ol.style.Icon({ crossOrigin: 'anonymous', height: iconHeight, src: iconSrc })
+				});
+				const getStyleIconCenterShape = () => new ol.style.Style({
+					geometry: f => f.getGeometry().getInteriorPoint(),
+					image: new ol.style.Icon({ crossOrigin: 'anonymous', height: iconHeight, src: iconSrc })
+				});
+				const getStyleLine = () => new ol.style.Style({
+					stroke: new ol.style.Stroke({ color: colorFill, width: lineWidth })
+				});
+				const getStylePoint = () => new ol.style.Style({
+					image: new ol.style.Circle({
+						radius: 8, fill: new ol.style.Fill({ color: colorFill }),
+						stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
+					})
+				});
+				const getStylePolygon = () => new ol.style.Style({
 					fill: new ol.style.Fill({ color: colorFill }),
 					stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
 				});
+
+				switch (feature.getGeometry().getType()) {
+					case 'LineString': return iconSrc === null ? getStyleLine() : [getStyleLine(), getStyleIconCenterLine()];
+					case 'Point': return [getStylePoint(), getStyleIconAbove(iconSrc === null ? 'images/location.png' : iconSrc)];
+					case 'Polygon': return iconSrc === null ? getStylePolygon() : [getStylePolygon(), getStyleIconCenterShape()];
+				}
+				return null;
 			},
 			layersApplyHidden() {
 				const run = (layers, layerIdsHidden, isData) => {
@@ -724,9 +734,20 @@ export default Vue.defineAsyncComponent(async () => {
 									filters.push(this.getFiltersEncapsulated(this.layerIdMapFilters[l.id]));
 
 								const expressions = [{ attributeId: l.attributeIdData, index: l.indexData }];
+								const expressionsOptMapIndex = {}; // optional expressions (color, image, label)
 
-								if (l.attributeIdDataColor !== null)
+								if (l.attributeIdDataColor !== null) {
+									expressionsOptMapIndex.colorFill = expressions.length;
 									expressions.push({ attributeId: l.attributeIdDataColor, index: l.indexDataColor });
+								}
+								if (l.attributeIdDataImage !== null) {
+									expressionsOptMapIndex.image = expressions.length;
+									expressions.push({ attributeId: l.attributeIdDataImage, index: l.indexDataImage });
+								}
+								if (l.attributeIdDataLabel !== null) {
+									expressionsOptMapIndex.label = expressions.length;
+									expressions.push({ attributeId: l.attributeIdDataLabel, index: l.indexDataLabel });
+								}
 
 								return ws.send('data', 'get', {
 									relationId: l.query.relationId,
@@ -739,9 +760,10 @@ export default Vue.defineAsyncComponent(async () => {
 									for (const r of res.payload.rows.filter(v => v.values[0] !== null)) {
 										const feature = { type: 'Feature', geometry: r.values[0], properties: { indexRecordIds: r.indexRecordIds } };
 
-										if (l.attributeIdDataColor !== null && r.values[1] !== null)
-											feature.properties.colorFill = r.values[1];
-
+										for (const k in expressionsOptMapIndex) {
+											if (r.values[expressionsOptMapIndex[k]] !== null)
+												feature.properties[k] = r.values[expressionsOptMapIndex[k]]
+										}
 										featureCollectionJson.features.push(feature);
 									}
 

@@ -569,12 +569,16 @@ export function getTemplateFieldMapLayerData() {
 		id: getUuidV4(),
 		attributeIdData: null,
 		attributeIdDataColor: null,
+		attributeIdDataImage: null,
+		attributeIdDataLabel: null,
 		captions: {
 			fieldMapLayerDataTitle: {},
 		},
 		colorFill: 'A0E5ED',
 		indexData: 0,
 		indexDataColor: 0,
+		indexDataImage: 0,
+		indexDataLabel: 0,
 		openForm: null,
 		query: getTemplateQuery(),
 	};

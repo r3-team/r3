@@ -351,8 +351,12 @@ type FieldMapLayerData struct {
 	Id                   uuid.UUID   `json:"id"`
 	AttributeIdData      uuid.UUID   `json:"attributeIdData"`
 	AttributeIdDataColor pgtype.UUID `json:"attributeIdDataColor"`
+	AttributeIdDataImage pgtype.UUID `json:"attributeIdDataImage"`
+	AttributeIdDataLabel pgtype.UUID `json:"attributeIdDataLabel"`
 	IndexData            int         `json:"indexData"`
 	IndexDataColor       int         `json:"indexDataColor"`
+	IndexDataImage       int         `json:"indexDataImage"`
+	IndexDataLabel       int         `json:"indexDataLabel"`
 	ColorFill            string      `json:"colorFill"`
 	OpenForm             OpenForm    `json:"openForm"`
 	Query                Query       `json:"query"`

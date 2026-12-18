@@ -10,6 +10,8 @@ import MyBuilderQuery from './builderQuery.js';
 const atrContentColor = ['varchar', 'text'];
 const atrContentGeo = ['geometry', 'geometry_LINESTRING', 'geometry_MULTIPOINT',
 	'geometry_MULTILINESTRING', 'geometry_MULTIPOLYGON', 'geometry_POINT', 'geometry_POLYGON'];
+const atrContentImage = ['files'];
+const atrContentLabel = ['varchar', 'text'];
 
 export default {
 	name: 'my-builder-field-options-map-layer-data',
@@ -70,12 +72,36 @@ export default {
 					</td>
 				</tr>
 				<tr>
-					<td>{{ capGen.colorFill }}</td>
+					<td>{{ capGen.attributeColor }}</td>
 					<td>
 						<my-builder-index-attribute-input
 							v-model:attributeId="layer.attributeIdDataColor"
 							v-model:relationIndex="layer.indexDataColor"
 							:attributeContentWhitelist="atrContentColor"
+							:joins="layer.query.joins"
+							:readonly
+						/>
+					</td>
+				</tr>
+				<tr>
+					<td>{{ capGen.attributeIcon }}</td>
+					<td>
+						<my-builder-index-attribute-input
+							v-model:attributeId="layer.attributeIdDataImage"
+							v-model:relationIndex="layer.indexDataImage"
+							:attributeContentWhitelist="atrContentImage"
+							:joins="layer.query.joins"
+							:readonly
+						/>
+					</td>
+				</tr>
+				<tr>
+					<td>{{ capGen.attributeLabel }}</td>
+					<td>
+						<my-builder-index-attribute-input
+							v-model:attributeId="layer.attributeIdDataLabel"
+							v-model:relationIndex="layer.indexDataLabel"
+							:attributeContentWhitelist="atrContentLabel"
 							:joins="layer.query.joins"
 							:readonly
 						/>
@@ -143,6 +169,8 @@ export default {
 		// simple
 		atrContentColor: () => atrContentColor,
 		atrContentGeo: () => atrContentGeo,
+		atrContentImage: () => atrContentImage,
+		atrContentLabel: () => atrContentLabel,
 		query: s => s.layer.query !== null ? s.layer.query : s.getTemplateQuery(),
 		joinsIndexMapField: s => s.layer.query !== null ? s.getJoinsIndexMap(s.layer.query.joins) : {},
 		module: s => s.moduleIdMap[s.moduleId],

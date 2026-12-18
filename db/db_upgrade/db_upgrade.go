@@ -521,6 +521,28 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			);
 
 			ALTER TABLE app.field_map_layer_data DROP CONSTRAINT field_map_layer_data_key;
+			ALTER TABLE app.field_map_layer_data
+				ADD COLUMN attribute_id_data_image UUID,
+				ADD COLUMN attribute_id_data_label UUID,
+				ADD COLUMN index_data_image smallint NOT NULL DEFAULT 0,
+				ADD COLUMN index_data_label smallint NOT NULL DEFAULT 0,
+				ADD CONSTRAINT field_map_layer_data_attribute_id_data_image_fkey FOREIGN KEY (attribute_id_data_image)
+					REFERENCES app.attribute (id) MATCH SIMPLE
+					ON UPDATE NO ACTION
+					ON DELETE NO ACTION
+					DEFERRABLE INITIALLY DEFERRED,
+				ADD CONSTRAINT field_map_layer_data_attribute_id_data_label_fkey FOREIGN KEY (attribute_id_data_label)
+					REFERENCES app.attribute (id) MATCH SIMPLE
+					ON UPDATE NO ACTION
+					ON DELETE NO ACTION
+					DEFERRABLE INITIALLY DEFERRED;
+
+			ALTER TABLE app.field_map_layer_data
+				ALTER COLUMN index_data_image DROP DEFAULT,
+				ALTER COLUMN index_data_label DROP DEFAULT;
+
+			CREATE INDEX IF NOT EXISTS fki_field_map_layer_data_attribute_id_data_image_fkey ON app.field_map_layer_data USING btree (attribute_id_data_image ASC NULLS LAST);
+			CREATE INDEX IF NOT EXISTS fki_field_map_layer_data_attribute_id_data_label_fkey ON app.field_map_layer_data USING btree (attribute_id_data_label ASC NULLS LAST);
 		`); err != nil {
 			return "", err
 		}

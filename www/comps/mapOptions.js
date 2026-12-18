@@ -4,36 +4,6 @@ export default {
 	name: 'my-map-options',
 	template: `<table class="generic-table-vertical fullWidth">
 		<tbody>
-			<tr><td><my-label image="map.png" :caption="capGen.layersBase" :large="true" /></td></tr>
-			<tr>
-				<td>
-					<table>
-						<thead>
-							<tr>
-								<th colspan="2"><my-label image="sort.png" :caption="capGen.order" /></th>
-								<th class="minimum"><my-label image="visible1.png" :caption="capGen.visibility" /></th>
-							</tr>
-						</thead>
-						<draggable handle=".dragAnchor" group="layersBase" animation="100" itemKey="item => item" tag="tbody"
-							v-model="layerBaseIdsOrderedDrag"
-							:fallbackOnBody="true"
-						>
-							<template #item="{element,index}">
-								<tr>
-									<td class="minimum"><img class="dragAnchor" src="images/drag.png" /></td>
-									<td>{{ layerBaseIdMap[element].name }}</td>
-									<td class="minimum">
-										<my-bool
-											@update:modelValue="$emit('update:layerBaseLoginOption',element,'hidden',!$event)"
-											:modelValue="!(layerBaseIdMapOptions[element]?.hidden ?? false)"
-										/>
-									</td>
-								</tr>
-							</template>
-						</draggable>
-					</table>
-				</td>
-			</tr>
 			<tr><td><my-label image="database.png" :caption="capGen.layersData" :large="true" /></td></tr>
 			<tr>
 				<td>
@@ -81,6 +51,36 @@ export default {
 											/>
 											<span>{{ layerDataIdMapOptions[element]?.zoomMax ?? zoomMax }}</span>
 										</div>
+									</td>
+								</tr>
+							</template>
+						</draggable>
+					</table>
+				</td>
+			</tr>
+			<tr><td><my-label image="map.png" :caption="capGen.layersBase" :large="true" /></td></tr>
+			<tr>
+				<td>
+					<table>
+						<thead>
+							<tr>
+								<th colspan="2"><my-label image="sort.png" :caption="capGen.order" /></th>
+								<th class="minimum"><my-label image="visible1.png" :caption="capGen.visibility" /></th>
+							</tr>
+						</thead>
+						<draggable handle=".dragAnchor" group="layersBase" animation="100" itemKey="item => item" tag="tbody"
+							v-model="layerBaseIdsOrderedDrag"
+							:fallbackOnBody="true"
+						>
+							<template #item="{element,index}">
+								<tr>
+									<td class="minimum"><img class="dragAnchor" src="images/drag.png" /></td>
+									<td>{{ layerBaseIdMap[element].name }}</td>
+									<td class="minimum">
+										<my-bool
+											@update:modelValue="$emit('update:layerBaseLoginOption',element,'hidden',!$event)"
+											:modelValue="!(layerBaseIdMapOptions[element]?.hidden ?? false)"
+										/>
 									</td>
 								</tr>
 							</template>
