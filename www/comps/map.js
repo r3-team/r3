@@ -439,6 +439,7 @@ export default Vue.defineAsyncComponent(async () => {
 				const iconSrc = fileIcon === null ? null
 					: this.getAttributeFileThumbHref(layer.attributeIdDataImage, fileIcon.id, fileIcon.name, fileIcon.version, this.token);
 				const lineWidth = isHover || isOpenRecord ? 9 : 8;
+				const label = feature.get('label') ?? null;
 
 				const getStyleIconAbove = src => new ol.style.Style({
 					image: new ol.style.Icon({ anchor: [0.5, 1.1], crossOrigin: 'anonymous', height: iconHeight, src })
@@ -467,11 +468,34 @@ export default Vue.defineAsyncComponent(async () => {
 					fill: new ol.style.Fill({ color: colorFill }),
 					stroke: new ol.style.Stroke({ color: colorStroke, width: borderWidth }),
 				});
+				const getStyleText = isLine => new ol.style.Style({
+					text: new ol.style.Text({
+						declutterMode: 'declutter',
+						text: label,
+						font: 'bold 16px Calibri,sans-serif',
+						fill: new ol.style.Fill({ color: '#000' }),
+						placement: isLine ? 'line' : 'point',
+						stroke: new ol.style.Stroke({ color: '#fff', width: 2 }),
+						offsetY: isLine ? 0 : 10
+					})
+				});
 
 				switch (feature.getGeometry().getType()) {
-					case 'LineString': return iconSrc === null ? getStyleLine() : [getStyleLine(), getStyleIconCenterLine()];
-					case 'Point': return [getStylePoint(), getStyleIconAbove(iconSrc === null ? 'images/location.png' : iconSrc)];
-					case 'Polygon': return iconSrc === null ? getStylePolygon() : [getStylePolygon(), getStyleIconCenterShape()];
+					case 'LineString': return [
+						getStyleLine(),
+						...(iconSrc !== null ? [getStyleIconCenterLine()] : []),
+						...(label !== null ? [getStyleText(true)] : [])
+					];
+					case 'Point': return [
+						getStylePoint(),
+						getStyleIconAbove(iconSrc === null ? 'images/location.png' : iconSrc),
+						...(label !== null ? [getStyleText(false)] : [])
+					];
+					case 'Polygon': return [
+						getStylePolygon(),
+						...(iconSrc !== null ? [getStyleIconCenterShape()] : []),
+						...(label !== null ? [getStyleText(false)] : [])
+					];
 				}
 				return null;
 			},
