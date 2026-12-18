@@ -98,11 +98,14 @@ export default {
 			</template>
 			<tr>
 				<td colspan="2">
-					<my-button image="delete.png"
-						@trigger="$emit('remove')"
-						:cancel="true"
-						:caption="capGen.button.delete"
-					/>
+					<div class="row gap centered space-between">
+						<my-button-group :group="buttonGroupMove" />
+						<my-button image="delete.png"
+							@trigger="$emit('remove')"
+							:cancel="true"
+							:caption="capGen.button.delete"
+						/>
+					</div>
 				</td>
 			</tr>
 		</tbody>
@@ -112,13 +115,25 @@ export default {
 		entityIdMapRef: { type: Object, required: true },
 		fieldIdMap: { type: Object, required: true },
 		formId: { type: String, required: true },
+		isFirst: { type: Boolean, required: true },
+		isLast: { type: Boolean, required: true },
 		joinsIndexMap: { type: Object, required: true },
 		modelValue: { type: Object, required: true },
 		moduleId: { type: String, required: true },
 		readonly: { type: Boolean, required: true },
 	},
-	emits: ['remove', 'update:modelValue'],
+	emits: ['move', 'remove', 'update:modelValue'],
 	computed: {
+		buttonGroupMove: s => [{
+			image: 'arrowLeft.png',
+			isReadonly: s.readonly || s.isFirst,
+			onClickLeft: () => s.$emit('move', s.layer.id, false)
+		}, {
+			image: 'arrowRight.png',
+			isReadonly: s.readonly || s.isLast,
+			onClickLeft: () => s.$emit('move', s.layer.id, true)
+		}],
+
 		// inputs
 		layer: { // this method updates obj directly
 			get() { return this.modelValue; },

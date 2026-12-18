@@ -6,42 +6,42 @@ const MyButtonGroupPart = {
 		@click.prevent.middle="onClick('middle')"
 		@click.prevent.right="onClick('right')"
 		@keyup.enter.space="onClick('left')"
-		:class="{ cancel:isCancel, clickable:!isReadonly, justImage:!isFirst && image !== '' && caption === '' }"
+		:class="{ cancel:isCancel, clickable:!isReadonly, justImage: image !== '' && caption === '' }"
 		:tabindex="isFirst && !isReadonly ? 0 : -1"
 		:title="captionTitle !== '' ? captionTitle : caption"
 	>
 		<img v-if="image   !== ''" :src="'images/' + image" class="my-buttonGroup-part-img" />
 		<div v-if="caption !== ''">{{ caption }}</div>
 	</div>`,
-	props:{
-		caption:      { type:String,   required:false, default:'' },
-		captionTitle: { type:String,   required:false, default:'' },
-		isCancel:     { type:Boolean,  required:false, default:false },
-		isFirst:      { type:Boolean,  required:false, default:false },
-		isReadonly:   { type:Boolean,  required:false, default:false },
-		image:        { type:String,   required:false, default:'' },
-		onClickLeft:  { type:Function, required:false },
-		onClickMiddle:{ type:Function, required:false },
-		onClickRight: { type:Function, required:false },
-		onClickShift: { type:Function, required:false }
+	props: {
+		caption: { type: String, required: false, default: '' },
+		captionTitle: { type: String, required: false, default: '' },
+		isCancel: { type: Boolean, required: false, default: false },
+		isFirst: { type: Boolean, required: false, default: false },
+		isReadonly: { type: Boolean, required: false, default: false },
+		image: { type: String, required: false, default: '' },
+		onClickLeft: { type: Function, required: false },
+		onClickMiddle: { type: Function, required: false },
+		onClickRight: { type: Function, required: false },
+		onClickShift: { type: Function, required: false }
 	},
-	methods:{
+	methods: {
 		onClick(mode) {
-			if(this.isReadonly)
+			if (this.isReadonly)
 				return;
 
-			switch(mode) {
-				case 'left':   if(this.onClickLeft   !== undefined) this.onClickLeft();   break;
-				case 'middle': if(this.onClickMiddle !== undefined) this.onClickMiddle(); break;
-				case 'right':  if(this.onClickRight  !== undefined) this.onClickRight();  break;
-				case 'shift':  if(this.onClickShift  !== undefined) this.onClickShift();  break;
+			switch (mode) {
+				case 'left': if (this.onClickLeft !== undefined) this.onClickLeft(); break;
+				case 'middle': if (this.onClickMiddle !== undefined) this.onClickMiddle(); break;
+				case 'right': if (this.onClickRight !== undefined) this.onClickRight(); break;
+				case 'shift': if (this.onClickShift !== undefined) this.onClickShift(); break;
 			}
 		}
 	}
 };
 
 export default {
-	components:{ MyButtonGroupPart },
+	components: { MyButtonGroupPart },
 	template: `<div class="my-buttonGroup" :class="{ anyClickable, cancel:allCancel }">
 		<my-button-group-part
 			v-for="(g,i) in group"
@@ -57,12 +57,12 @@ export default {
 			:onClickShift="g.onClickShift"
 		/>
 	</div>`,
-	props:{
-		group:{ type:Array, required:true }
+	props: {
+		group: { type: Array, required: true }
 	},
-	emits:[],
-	computed:{
-		allCancel:   s => s.group.filter(v => v.isCancel   === undefined || v.isCancel).length === s.group.length,
-		anyClickable:s => s.group.filter(v => v.isReadonly === undefined || !v.isReadonly).length > 0
+	emits: [],
+	computed: {
+		allCancel: s => s.group.filter(v => v.isCancel === undefined || v.isCancel).length === s.group.length,
+		anyClickable: s => s.group.filter(v => v.isReadonly === undefined || !v.isReadonly).length > 0
 	}
 };

@@ -1074,11 +1074,14 @@ export default {
 									<my-builder-field-options-map-layer-data
 										v-if="field.layersData[tabLayerData] !== undefined"
 										v-model="field.layersData[tabLayerData]"
+										@move="layerDataMove"
 										@remove="layerDataRem"
 										:builderLanguage
 										:entityIdMapRef
 										:fieldIdMap
 										:formId
+										:isFirst="field.layersData[tabLayerData].id === field.layersData[0].id"
+										:isLast="field.layersData[tabLayerData].id === field.layersData[field.layersData.length-1].id"
 										:joinsIndexMap
 										:key="field.layersData[tabLayerData].id"
 										:moduleId
@@ -1414,6 +1417,17 @@ export default {
 			const v = JSON.parse(JSON.stringify(this.field.layersData));
 			v.push(this.getTemplateFieldMapLayerData());
 			this.set('layersData', v);
+		},
+		layerDataMove(id, forward) {
+			const v = JSON.parse(JSON.stringify(this.field.layersData));
+			const pos = v.findIndex(l => l.id === id);
+			if (pos !== -1) {
+				const [l] = v.splice(pos, 1);
+				const posNew = forward ? pos + 1 : pos - 1;
+				v.splice(posNew, 0, l);
+				this.set('layersData', v);
+				this.tabLayerData = posNew;
+			}
 		},
 		layerDataRem() {
 			const v = JSON.parse(JSON.stringify(this.field.layersData));
