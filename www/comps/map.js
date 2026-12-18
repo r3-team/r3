@@ -1,4 +1,5 @@
 import MyForm from './form.js';
+import MyMapLayer from './mapLayer.js';
 import MyMapOptions from './mapOptions.js';
 import {
 	isAttributeGeometryAll, isAttributeGeometryLineString,
@@ -7,81 +8,18 @@ import {
 import { getUuidV4 } from './shared/crypto.js';
 import { colorApplyAlpha, colorDarken } from './shared/generic.js';
 import { jsLibrariesLoadNoCache } from './shared/jsLibrary.js';
-import { getCaption } from './shared/language.js';
 import { getFiltersEncapsulated } from './shared/query.js';
 import {
 	getTemplateGeoLayerBaseOption,
 	getTemplateGeoLayerDataOption
 } from './shared/templates.js';
 
-const myMapLayer = {
-	name: 'my-map-layer',
-	template: `<div class="my-map-action-set" :class="{ active:isSelected && !isHidden }">
-		<my-button
-			@trigger="$emit('layerChangeEdit')"
-			:active="!isReadonly && !isHidden"
-			:caption
-			:image="isReadonly ? '' : (isSelected && !isHidden ? 'radio1.png' : 'radio0.png')"
-			:naked="true"
-		/>
-		<my-button
-			v-if="!isHiddenByZoom"
-			@trigger="$emit('layerChangeHidden',!isHiddenByOption)"
-			:captionTitle="capApp.layerToggle"
-			:image="isHiddenByOption ? 'visible0.png' : 'visible1.png'"
-			:naked="true"
-		/>
-		<my-button image="searchExclamation.png"
-			v-if="isHiddenByZoom"
-			@trigger="showHelp(msgBadZoom)"
-			:captionTitle="msgBadZoom"
-			:naked="true"
-		/>
-	</div>`,
-	props: {
-		isHiddenByOption: { type: Boolean, required: true },
-		isHiddenByZoom: { type: Boolean, required: true },
-		isSelected: { type: Boolean, required: true },
-		layer: { type: Object, required: true },
-		layerIndex: { type: Number, required: true },
-		layerOptions: { type: [Object, null], required: false, default: null },
-		moduleId: { type: String, required: true },
-	},
-	emits: ['layerChangeEdit', 'layerChangeHidden'],
-	computed: {
-		msgBadZoom: s => {
-			return s.layerOptions === null ? '' : s.capApp.message.layerDataHiddenForZoom
-				.replace('{MAX}', s.layerOptions.zoomMax)
-				.replace('{MIN}', s.layerOptions.zoomMin);
-		},
-
-		// simple
-		caption: s => s.getCaption('fieldMapLayerDataTitle', s.moduleId, s.layer.id, s.layer.captions, `${s.capGen.layer} ${s.layerIndex + 1}`),
-		isHidden: s => s.isHiddenByOption || s.isHiddenByZoom,
-		isReadonly: s => s.layer.readonly,
-
-		// stores
-		capApp: s => s.$store.getters.captions.map,
-		capGen: s => s.$store.getters.captions.generic,
-	},
-	methods: {
-		// external
-		getCaption,
-
-		// actions
-		showHelp(msg) {
-			this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.contextHelp });
-		},
-	}
-};
-
 export default Vue.defineAsyncComponent(async () => {
-
 	await jsLibrariesLoadNoCache(["externals/openlayers/ol.js", "externals/proj4.js"]);
 
 	return {
 		name: "my-map",
-		components: { myMapLayer, MyMapOptions },
+		components: { MyMapLayer, MyMapOptions },
 		template: `<div class="my-map" :class="{ isSingleField }">
 
 			<!-- hover menus -->
@@ -123,7 +61,7 @@ export default Vue.defineAsyncComponent(async () => {
 				</div>
 			</div>
 
-			<div class="my-map-content" ref="map" @click.right.prevent="toolChange(null)"></div>
+			<div class="my-map-content" ref="map"></div>
 			<div class="my-map-toolbox" v-if="layersData.length !== 0">
 
 				<div class="my-map-action-set vertical">
@@ -455,7 +393,6 @@ export default Vue.defineAsyncComponent(async () => {
 			// externals
 			colorApplyAlpha,
 			colorDarken,
-			getCaption,
 			getFiltersEncapsulated,
 			getTemplateGeoLayerBaseOption,
 			getTemplateGeoLayerDataOption,
@@ -683,6 +620,9 @@ export default Vue.defineAsyncComponent(async () => {
 						}),
 					});
 
+					// zoom events
+					this.map.getView().on('change:resolution', this.mapZoomUpdated);
+
 					// default hover action
 					this.interactionHover = new ol.interaction.Select({
 						condition: ol.events.condition.pointerMove,
@@ -691,13 +631,22 @@ export default Vue.defineAsyncComponent(async () => {
 					});
 					this.map.addInteraction(this.interactionHover);
 
-					// zoom events
-					this.map.getView().on('change:resolution', this.mapZoomUpdated);
-
-					// click actions (record open/delete)
+					// click actions
+					this.map.on('contextmenu', e => {
+						e.preventDefault();
+						this.toolChange(null);
+					});
+					this.map.on('pointerdown', e => {
+						if (e.originalEvent.button === 2) {
+							e.preventDefault();
+							this.toolChange(null);
+						}
+					});
 					this.map.on('singleclick', e => {
 						let anyActionExecuted = false;
+						console.log(e);
 
+						// record open/delete
 						this.map.forEachFeatureAtPixel(e.pixel, f => {
 							if (this.layerDataEditActive === false)
 								return;

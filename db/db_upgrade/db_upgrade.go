@@ -519,6 +519,8 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 			        ON DELETE CASCADE
 			        DEFERRABLE INITIALLY DEFERRED
 			);
+
+			ALTER TABLE app.field_map_layer_data DROP CONSTRAINT field_map_layer_data_key;
 		`); err != nil {
 			return "", err
 		}
