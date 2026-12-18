@@ -203,6 +203,7 @@ export default Vue.defineAsyncComponent(async () => {
 				isReady: false,
 				layerBaseIdsOrderedDefault: [], // IDs of base layers used for this map
 				layerDataIdEdit: null, // ID of data layer active for editing
+				layerDataIdFormOpened: null, // ID of data layer, for which form was opened last (null if empty)
 				layerBaseIdMapOptionsInstance: {}, // map base layer options, defined in instance (assigned to map field)
 				layerDataIdMapOptionsInstance: {}, // map data layer options, defined in instance (assigned to map field)
 				layersData: [],
@@ -403,15 +404,19 @@ export default Vue.defineAsyncComponent(async () => {
 			isAttributeGeometryPolygon,
 
 			// actions
-			getFeatureStyle(colorFill, onHover, geoType) {
-				const alpha = onHover ? 0.7 : 0.4;
-				const borderWidth = onHover ? 3.5 : 2.5;
-				const lineWidth = onHover ? 9 : 8;
-				const scaleImage = onHover ? 0.8 : 0.6;
-				colorFill = this.colorApplyAlpha(`#${colorFill}`, alpha);
+			getFeatureStyle(layerId, feature, isHover) {
+				const isOpenFormInline = this.popUpFormInline !== null && this.popUpFormInline.recordIds.length === 1;
+				const isOpenRecord = this.layerDataIdFormOpened === layerId && isOpenFormInline && feature.getId() === this.popUpFormInline.recordIds[0];
+
+				const layer = this.layerDataIdMap[layerId];
+				const alpha = isHover || isOpenRecord ? 0.7 : 0.4;
+				const borderWidth = isHover || isOpenRecord ? 3.5 : 2.5;
+				const lineWidth = isHover || isOpenRecord ? 9 : 8;
+				const scaleImage = isHover || isOpenRecord ? 0.8 : 0.6;
+				const colorFill = this.colorApplyAlpha(`#${feature.get('colorFill') ?? layer.colorFill}`, alpha);
 				const colorStroke = this.colorDarken(colorFill, 70);
 
-				switch (geoType) {
+				switch (feature.getGeometry().getType()) {
 					case 'LineString':
 						return new ol.style.Style({
 							stroke: new ol.style.Stroke({ color: colorStroke, width: lineWidth }),
@@ -627,7 +632,7 @@ export default Vue.defineAsyncComponent(async () => {
 					this.interactionHover = new ol.interaction.Select({
 						condition: ol.events.condition.pointerMove,
 						filter: (_f, l) => this.toolHoverEnabled && l.get('id') === this.layerDataIdEdit,
-						style: f => this.getFeatureStyle(f.get('colorFill') ?? this.layerDataEditActive.colorFill, true, f.getGeometry().getType())
+						style: f => this.getFeatureStyle(this.layerDataIdEdit, f, true)
 					});
 					this.map.addInteraction(this.interactionHover);
 
@@ -644,7 +649,6 @@ export default Vue.defineAsyncComponent(async () => {
 					});
 					this.map.on('singleclick', e => {
 						let anyActionExecuted = false;
-						console.log(e);
 
 						// record open/delete
 						this.map.forEachFeatureAtPixel(e.pixel, f => {
@@ -666,7 +670,10 @@ export default Vue.defineAsyncComponent(async () => {
 								const row = { indexRecordIds: f.get('indexRecordIds') };
 								if (l.openForm !== null && row.indexRecordIds !== undefined) {
 									anyActionExecuted = true;
-									return this.$emit('openForm', [row], [], false, null, l.openForm);
+									this.layerDataIdFormOpened = l.id;
+									this.$emit('openForm', [row], [], false, null, l.openForm);
+									// call layer changed to update feature styles which are affected by opened form
+									return l.layer.changed();
 								}
 							}
 						}, {
@@ -729,7 +736,7 @@ export default Vue.defineAsyncComponent(async () => {
 						});
 						const layer = new ol.layer.Vector({
 							source,
-							style: f => this.getFeatureStyle(f.get('colorFill') ?? l.colorFill, false, f.getGeometry().getType()),
+							style: f => this.getFeatureStyle(l.id, f, false),
 						});
 						layer.set('id', l.id);
 
