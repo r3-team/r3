@@ -108,3 +108,11 @@
 	filter: var(--image-filter);
 	cursor: move;
 }
+.my-map-hover-label {
+	padding: 2px;
+	position: absolute;
+	border: var(--border-input);
+	border-radius: var(--border-input-radius);
+	background-color: var(--color-input);
+	box-shadow: 1px 1px 3px var(--color-shade);
+}

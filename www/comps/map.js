@@ -69,6 +69,7 @@ export default Vue.defineAsyncComponent(async () => {
 			/>
 
 			<div class="my-map-content" v-show="isWithLayersBase" ref="map" />
+			<div class="my-map-hover-label" v-show="labelHover !== null" :style="labelHoverStyle">{{ labelHover }}</div>
 			<div class="my-map-toolbox" v-if="isWithLayersBase && isWithLayersData">
 
 				<div class="my-map-action-set vertical">
@@ -210,6 +211,9 @@ export default Vue.defineAsyncComponent(async () => {
 				featurePropertiesFrontend: ['colorFill', 'indexRecordIds', 'image', 'label'],
 				interaction: {}, // current interactions (draw, modify, ...)
 				interactionHover: null, // hover interaction, always active
+				labelHover: null, // label text to show on hover over a feature
+				labelHoverPosX: 0,
+				labelHoverPosY: 0,
 				layerBaseIdsOrderedDefault: [], // IDs of base layers used for this map
 				layerDataIdEdit: null, // ID of data layer active for editing
 				layerDataIdFormOpened: null, // ID of data layer, for which form was opened last (null if empty)
@@ -306,6 +310,7 @@ export default Vue.defineAsyncComponent(async () => {
 			isMobile: s => s.$store.getters.isMobile,
 			isWithLayersBase: s => s.layersBase.length !== 0,
 			isWithLayersData: s => s.layersData.length !== 0,
+			labelHoverStyle: s => `left:${s.labelHoverPosX}px;top:${s.labelHoverPosY}px`,
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
 			layerBaseIdMapOptions: s => { return { ...s.layerBaseIdMapOptionsInstance, ...s.layerBaseIdMapOptionsLogin }; },
 			layerBaseIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdMapOptions', {}),
@@ -696,13 +701,27 @@ export default Vue.defineAsyncComponent(async () => {
 
 					// click actions
 					this.map.on('contextmenu', e => {
+						// disable context menu, clear tool instead
 						e.preventDefault();
 						this.toolChange(null);
 					});
 					this.map.on('pointerdown', e => {
 						if (e.originalEvent.button === 2) {
+							// clear tool on right-click
 							e.preventDefault();
 							this.toolChange(null);
+						}
+					});
+					this.map.on('pointermove', e => {
+						if (e.dragging) return;
+
+						let labelSet = null;
+						this.map.forEachFeatureAtPixel(e.pixel, f => { labelSet = f.get('label') ?? null; });
+						this.labelHover = labelSet;
+
+						if (labelSet !== null) {
+							this.labelHoverPosX = e.pixel[0] + 12;
+							this.labelHoverPosY = e.pixel[1] + 12;
 						}
 					});
 					this.map.on('singleclick', e => {
