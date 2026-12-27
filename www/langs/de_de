@@ -576,7 +576,7 @@
 		"navigationCustom": "Anpassungen",
 		"navigationDbSync": "Datenbank-Sync",
 		"navigationFiles": "Dateien",
-		"navigationGeoFieldsAssign": "Geodaten: Karten konfigurieren",
+		"navigationGeoFieldsAssign": "Geodaten: Kartenfelder konfigurieren",
 		"navigationGeoLayersBase": "Geodaten: Basisebenen",
 		"navigationInvitation": "Massenbenutzereinladung",
 		"navigationLdaps": "LDAP-Verbindungen",
@@ -3173,7 +3173,8 @@
 	"map": {
 		"layerToggle": "Ebene anzeigen/verstecken",
 		"message": {
-			"layerDataHiddenForZoom": "Diese Datenebene wird nur zwischen Zoom-Level {MIN} und {MAX} angezeigt. Level zur Anzeige können in den Karteneinstellungen verändert werden."
+			"layerDataHiddenForZoom": "Diese Datenebene wird nur zwischen Zoom-Level {MIN} und {MAX} angezeigt. Level zur Anzeige können in den Karteneinstellungen verändert werden.",
+			"layersBaseUndefined": "Es wurden diesem Kartenfeld noch keine Basisebenen zugewiesen. Bitte den Administrator kontaktieren."
 		},
 		"zoomMap": "Aktuelles Zoom-Level der Karte: {ZOOM}"
 	},

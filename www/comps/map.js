@@ -62,8 +62,14 @@ export default Vue.defineAsyncComponent(async () => {
 				</div>
 			</div>
 
-			<div class="my-map-content" ref="map"></div>
-			<div class="my-map-toolbox" v-if="layersData.length !== 0">
+			<my-label v-if="!isWithLayersBase" image="warning.png"
+				:caption="capApp.message.layersBaseUndefined"
+				:large="true"
+				:wrap="true"
+			/>
+
+			<div class="my-map-content" v-show="isWithLayersBase" ref="map" />
+			<div class="my-map-toolbox" v-if="isWithLayersBase && isWithLayersData">
 
 				<div class="my-map-action-set vertical">
 					<div class="my-map-tool"
@@ -117,7 +123,7 @@ export default Vue.defineAsyncComponent(async () => {
 				</div>
 			</div>
 
-			<div class="my-map-layers">
+			<div class="my-map-layers" v-if="isWithLayersBase">
 				<!-- zoom level -->
 				<my-button image="search.png"
 					@trigger="mapZoomReset"
@@ -139,7 +145,7 @@ export default Vue.defineAsyncComponent(async () => {
 				</div>
 
 				<!-- data layer selection -->
-				<template v-if="layersData.length !== 0">
+				<template v-if="isWithLayersData">
 					<my-label image="database.png" :captionTitle="capGen.layersData" />
 					<my-map-layer
 						v-for="(id,i) in layerDataIdsOrdered"
@@ -156,18 +162,16 @@ export default Vue.defineAsyncComponent(async () => {
 				</template>
 
 				<!-- base layer selection -->
-				<template v-if="layersBase.length !== 0">
-					<my-label image="map.png" :captionTitle="capGen.layersBase"  />
-					<div class="my-map-action-set" v-for="id in layerBaseIdsOrdered">
-						<span>{{ layerBaseIdMap[id].name }}</span>
-						<my-button
-							@trigger="layerBaseChangeLoginOption(id,'hidden',!layerBaseIdsHidden.includes(id))"
-							:captionTitle="capApp.layerToggle"
-							:image="layerBaseIdsHidden.includes(id) ? 'visible0.png' : 'visible1.png'"
-							:naked="true"
-						/>
-					</div>
-				</template>
+				<my-label image="map.png" :captionTitle="capGen.layersBase"  />
+				<div class="my-map-action-set" v-for="id in layerBaseIdsOrdered">
+					<span>{{ layerBaseIdMap[id].name }}</span>
+					<my-button
+						@trigger="layerBaseChangeLoginOption(id,'hidden',!layerBaseIdsHidden.includes(id))"
+						:captionTitle="capApp.layerToggle"
+						:image="layerBaseIdsHidden.includes(id) ? 'visible0.png' : 'visible1.png'"
+						:naked="true"
+					/>
+				</div>
 			</div>
 
 			<!-- inline form -->
@@ -300,6 +304,8 @@ export default Vue.defineAsyncComponent(async () => {
 
 			// simple
 			isMobile: s => s.$store.getters.isMobile,
+			isWithLayersBase: s => s.layersBase.length !== 0,
+			isWithLayersData: s => s.layersData.length !== 0,
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
 			layerBaseIdMapOptions: s => { return { ...s.layerBaseIdMapOptionsInstance, ...s.layerBaseIdMapOptionsLogin }; },
 			layerBaseIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdMapOptions', {}),
@@ -662,7 +668,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 			// system
 			reset() {
-				if (this.map === null) {
+				if (this.map === null && this.isWithLayersBase) {
 					this.map = new ol.Map({
 						target: this.$refs.map,
 						layers: [],

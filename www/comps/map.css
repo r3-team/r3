@@ -1,6 +1,8 @@
 .my-map {
 	flex: 1 1 auto;
 	display: flex;
+	flex-flow: row nowrap;
+	justify-content: center;
 	position: relative;
 	border-radius: var(--my-map-border-radius);
 	--my-map-border-radius: var(--border-input-radius);

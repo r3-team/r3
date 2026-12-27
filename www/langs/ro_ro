@@ -576,7 +576,7 @@
 		"navigationCustom": "Personalizare",
 		"navigationDbSync": "Database sync",
 		"navigationFiles": "Files",
-		"navigationGeoFieldsAssign": "Geo data: Configure maps",
+		"navigationGeoFieldsAssign": "Geo data: Configure map fields",
 		"navigationGeoLayersBase": "Geo data: Base layers",
 		"navigationInvitation": "Mass user invitation",
 		"navigationLdaps": "LDAP-Connectors",
@@ -3173,7 +3173,8 @@
 	"map": {
 		"layerToggle": "Show/hide layer",
 		"message": {
-			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options."
+			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options.",
+			"layersBaseUndefined": "No base layers have been assigned to this map field. Please contact your administrator."
 		},
 		"zoomMap": "Current map zoom level: {ZOOM}"
 	},
