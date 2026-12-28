@@ -74,16 +74,6 @@ export default Vue.defineAsyncComponent(async () => {
 
 				<div class="my-map-action-set vertical">
 					<div class="my-map-tool"
-						@click.left.exact="toolChange('modify')"
-						@click.right.exact.prevent="toolChange(null)"
-						:class="{ clickable:toolUseable.modify, active:toolActive === 'modify' }"
-						:title="toolMeta.modify.hint"
-					>
-						<img :src="'images/'+toolMeta.modify.image" />
-					</div>
-				</div>
-				<div class="my-map-action-set vertical">
-					<div class="my-map-tool"
 						v-for="t in tools"
 						@click.left.exact="toolChange(t)"
 						@click.right.exact.prevent="toolChange(null)"
@@ -92,6 +82,22 @@ export default Vue.defineAsyncComponent(async () => {
 					>
 						<img :src="'images/'+toolMeta[t].image" />
 					</div>
+				</div>
+				<div class="my-map-action-set vertical">
+					<div class="my-map-tool"
+						@click.left.exact="toolChange('modify')"
+						@click.right.exact.prevent="toolChange(null)"
+						:class="{ clickable:toolUseable.modify, active:toolActive === 'modify' }"
+						:title="toolMeta.modify.hint"
+					>
+						<img :src="'images/'+toolMeta.modify.image" />
+					</div>
+					<my-button image="undo.png"
+						@trigger="historyUndoExec"
+						:active="isWithHistoryUndo"
+						:captionTitle="capGen.button.undo"
+						:naked="true"
+					/>
 				</div>
 
 				<div class="my-map-action-set vertical">
@@ -112,9 +118,11 @@ export default Vue.defineAsyncComponent(async () => {
 					</div>
 				</div>
 				<div class="my-map-action-set vertical">
-					<div class="my-map-tool clickable" @click.left.exact="reloadDataLayers" :title="capGen.button.refresh">
-						<img src="images/refresh.png" />
-					</div>
+					<my-button image="refresh.png"
+						@trigger="reloadDataLayers"
+						:captionTitle="capGen.button.refresh"
+						:naked="true"
+					/>
 					<div class="my-map-tool clickable" @click.left.exact="downloadMap" :title="capGen.button.download">
 						<img src="images/download.png" />
 					</div>
@@ -208,6 +216,8 @@ export default Vue.defineAsyncComponent(async () => {
 		data() {
 			return {
 				coordinatesStart: [0, 0],
+				historyFeaturesModifyBegin: [],
+				historyUndo: [],
 				interaction: {}, // current interactions (draw, modify, ...)
 				interactionHover: null, // hover interaction, always active
 				labelHover: null, // label text to show on hover over a feature
@@ -309,6 +319,7 @@ export default Vue.defineAsyncComponent(async () => {
 			isMobile: s => s.$store.getters.isMobile,
 			isWithLayersBase: s => s.layersBase.length !== 0,
 			isWithLayersData: s => s.layersData.length !== 0,
+			isWithHistoryUndo: s => s.historyUndo.length !== 0,
 			labelHoverStyle: s => `left:${s.labelHoverPosX}px;top:${s.labelHoverPosY}px`,
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
 			layerBaseIdMapOptions: s => { return { ...s.layerBaseIdMapOptionsInstance, ...s.layerBaseIdMapOptionsLogin }; },
@@ -611,12 +622,23 @@ export default Vue.defineAsyncComponent(async () => {
 					return;
 
 				const source = this.layerDataEditActive.data;
+				const layerId = this.layerDataEditActive.id;
+				const featureCreate = feature => this.set(layerId, [feature], false, false);
+				const featuresModifyBegin = features => {
+					this.historyFeaturesModifyBegin = [];
+					for (const f of features) {
+						const c = f.clone();
+						c.setId(f.getId());
+						this.historyFeaturesModifyBegin.push(c);
+					}
+				};
+				const featuresModifyEnd = features => this.set(layerId, features, false, true);
 
 				// register new interactions
 				switch (tool) {
 					case 'circle':
 						this.interaction.draw = new ol.interaction.Draw({ type: 'Circle', source });
-						this.interaction.draw.on('drawend', e => { this.set([e.feature]); });
+						this.interaction.draw.on('drawend', e => featureCreate(e.feature));
 						this.map.addInteraction(this.interaction.draw);
 						break;
 					case 'delete':
@@ -624,22 +646,23 @@ export default Vue.defineAsyncComponent(async () => {
 						break;
 					case 'line':
 						this.interaction.draw = new ol.interaction.Draw({ type: 'LineString', source });
-						this.interaction.draw.on('drawend', e => { this.set([e.feature]); });
+						this.interaction.draw.on('drawend', e => featureCreate(e.feature));
 						this.map.addInteraction(this.interaction.draw);
 						break;
 					case 'modify':
 						this.interaction.modify = new ol.interaction.Modify({ source });
-						this.interaction.modify.on('modifyend', e => { this.set(e.features.getArray()); });
+						this.interaction.modify.on('modifystart', e => featuresModifyBegin(e.features.getArray()));
+						this.interaction.modify.on('modifyend', e => featuresModifyEnd(e.features.getArray()));
 						this.map.addInteraction(this.interaction.modify);
 						break;
 					case 'point':
 						this.interaction.draw = new ol.interaction.Draw({ type: 'Point', source });
-						this.interaction.draw.on('drawend', e => { this.set([e.feature]); });
+						this.interaction.draw.on('drawend', e => featureCreate(e.feature));
 						this.map.addInteraction(this.interaction.draw);
 						break;
 					case 'polygon':
 						this.interaction.draw = new ol.interaction.Draw({ type: 'Polygon', source });
-						this.interaction.draw.on('drawend', e => { this.set([e.feature]); });
+						this.interaction.draw.on('drawend', e => featureCreate(e.feature));
 						this.map.addInteraction(this.interaction.draw);
 						break;
 					default:
@@ -733,14 +756,15 @@ export default Vue.defineAsyncComponent(async () => {
 
 							if (this.toolActive === 'delete') {
 								anyActionExecuted = true;
-								return this.del(f);
+								this.historyAdd('delete', this.layerDataEditActive.id, [f]);
+								return this.del(this.layerDataEditActive.id, f);
 							}
 
 							if (this.toolActive === null && this.toolUseable.select) {
 								const l = this.layerDataEditActive;
 								const data = l.data;
 								if (data.getFeatures().includes(f) === undefined)
-									return console.warn("cannot find feature to open in data sources");
+									return console.warn('cannot find feature to open in data sources');
 
 								// open form for first valid feature with open-form action on layer
 								const row = { indexRecordIds: f.get('indexRecordIds') };
@@ -864,39 +888,73 @@ export default Vue.defineAsyncComponent(async () => {
 				}
 			},
 
+			// history
+			historyAdd(action, layerId, features) {
+				const entry = { action, features, layerId };
+				this.historyUndo.push(entry);
+			},
+			historyUndoExec() {
+				const entry = this.historyUndo.pop();
+				switch (entry.action) {
+					case 'create':
+						this.del(entry.layerId, entry.features[0]);
+						break;
+					case 'delete':
+						{
+							// undoing a delete requires resetting the record ID to 0 (new record)
+							// since index record IDs are stored in feature, some data is restored (relationships in layer joins)
+							//  this is necessary, as data index can be != 0
+							const feature = entry.features[0];
+							const indexRecordIds = feature.get('indexRecordIds');
+							const layer = this.layerDataIdMap[entry.layerId];
+							if (layer !== undefined && indexRecordIds?.[layer.indexData] !== undefined) {
+								indexRecordIds[layer.indexData] = 0;
+								feature.set('indexRecordIds', indexRecordIds);
+								this.set(entry.layerId, [feature], true, false);
+							}
+						}
+						break;
+					case 'modify':
+						this.set(entry.layerId, entry.features, true, true);
+						break;
+				}
+			},
+
 			// backend calls
-			del(feature) {
-				const requests = [];
+			del(layerId, feature) {
+				const layer = this.layerDataIdMap[layerId];
+				if (layer === undefined)
+					return;
+
 				const indexRecordIds = feature.get('indexRecordIds');
-				const l = this.layerDataEditActive;
-				if (l !== false && indexRecordIds?.[l.indexData] !== undefined) {
-					for (const j of l.query.joins) {
-						const recordId = indexRecordIds?.[j.index] !== undefined ? indexRecordIds[j.index] : 0;
-						if (recordId !== 0 && j.applyDelete)
-							requests.push(ws.prepare('data', 'del', { relationId: j.relationId, recordId }));
-					}
+				const featureId = indexRecordIds?.[layer.indexData];
+
+				if (featureId === undefined || featureId === 0)
+					return;
+
+				const requests = [];
+				for (const j of layer.query.joins) {
+					const recordId = Number.isInteger(indexRecordIds?.[j.index]) ? indexRecordIds[j.index] : 0;
+					if (recordId !== 0 && j.applyDelete)
+						requests.push(ws.prepare('data', 'del', { relationId: j.relationId, recordId }));
 				}
 				if (requests.length === 0)
 					return;
 
-				let featureRemoved = false;
 				ws.sendMultiple(requests, true).then(
 					() => {
-						if (!featureRemoved) {
-							const l = this.layerDataEditActive;
-							if (l !== false)
-								l.data.removeFeature(feature);
-
-							featureRemoved = true;
-						}
+						const f = layer.data.getFeatureById(featureId);
+						if (f) layer.data.removeFeature(f);
 					},
 					this.$root.genericError
 				);
 			},
-			set(features) {
-				const layer = this.layerDataIdMap[this.layerDataIdEdit];
-				const requests = [];
+			set(layerId, features, isFromHistory, isModify) {
+				const layer = this.layerDataIdMap[layerId];
+				if (layer === undefined)
+					return;
 
+				const requests = [];
 				for (const feature of features) {
 					const indexRecordIds = feature.get('indexRecordIds');
 					const relationIndexMap = {};
@@ -931,6 +989,21 @@ export default Vue.defineAsyncComponent(async () => {
 							features[i].set('indexRecordIds', results[i].payload.indexRecordIds);
 							features[i].setId(results[i].payload.indexRecordIds[layer.indexData]);
 						}
+					}
+					// handle undo history
+					if (isModify) {
+						if (isFromHistory) {
+							for (let i = 0, j = features.length; i < j; i++) {
+								const f = layer.data.getFeatureById(features[i].getId());
+								if (f) f.setGeometry(features[i].getGeometry());
+							}
+						}
+						else {
+							this.historyAdd('modify', layerId, this.historyFeaturesModifyBegin);
+						}
+					} else {
+						if (isFromHistory) layer.data.addFeatures(features);
+						else this.historyAdd('create', layerId, features);
 					}
 				}, this.$root.genericError);
 			},
