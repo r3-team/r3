@@ -3171,7 +3171,9 @@
 		"valueLimit": "Apenas os primeiros {CNT} valores são carregados"
 	},
 	"map": {
+		"drawTools": "Drawing tools",
 		"layerToggle": "Show/hide layer",
+		"measureDistance": "Measure distance",
 		"message": {
 			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options.",
 			"layersBaseUndefined": "No base layers have been assigned to this map field. Please contact your administrator."

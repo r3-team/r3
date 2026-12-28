@@ -28,7 +28,7 @@
 	flex-flow: column wrap;
 	align-items: center;
 	gap: calc(var(--spacing) / 3);
-	opacity: 0.8;
+	opacity: 0.9;
 }
 .my-map-tool {
 	--my-tool-size: 28px;

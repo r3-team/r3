@@ -3171,7 +3171,9 @@
 		"valueLimit": "Es werden nur die ersten {CNT} Werte geladen"
 	},
 	"map": {
+		"drawTools": "Zeichenwerkzeuge",
 		"layerToggle": "Ebene anzeigen/verstecken",
+		"measureDistance": "Entfernung messen",
 		"message": {
 			"layerDataHiddenForZoom": "Diese Datenebene wird nur zwischen Zoom-Level {MIN} und {MAX} angezeigt. Level zur Anzeige können in den Karteneinstellungen verändert werden.",
 			"layersBaseUndefined": "Es wurden diesem Kartenfeld noch keine Basisebenen zugewiesen. Bitte den Administrator kontaktieren."

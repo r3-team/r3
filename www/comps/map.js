@@ -72,25 +72,16 @@ export default Vue.defineAsyncComponent(async () => {
 			<div class="my-map-hover-label" v-show="labelHover !== null" :style="labelHoverStyle">{{ labelHover }}</div>
 			<div class="my-map-toolbox" v-if="isWithLayersBase && isWithLayersData">
 
+				<my-label image="drawing.png" :captionTitle="capApp.drawTools" />
 				<div class="my-map-action-set vertical">
 					<div class="my-map-tool"
-						v-for="t in tools"
+						v-for="t in toolsDraw"
 						@click.left.exact="toolChange(t)"
 						@click.right.exact.prevent="toolChange(null)"
 						:class="{ clickable:toolUseable[t], active:toolActive === t }"
 						:title="toolMeta[t].hint"
 					>
 						<img :src="'images/'+toolMeta[t].image" />
-					</div>
-				</div>
-				<div class="my-map-action-set vertical">
-					<div class="my-map-tool"
-						@click.left.exact="toolChange('modify')"
-						@click.right.exact.prevent="toolChange(null)"
-						:class="{ clickable:toolUseable.modify, active:toolActive === 'modify' }"
-						:title="toolMeta.modify.hint"
-					>
-						<img :src="'images/'+toolMeta.modify.image" />
 					</div>
 					<my-button image="undo.png"
 						@trigger="historyUndoExec"
@@ -134,18 +125,14 @@ export default Vue.defineAsyncComponent(async () => {
 
 			<div class="my-map-layers" v-if="isWithLayersBase">
 				<!-- zoom level -->
-				<my-button image="search.png"
-					@trigger="mapZoomReset"
-					:captionTitle="capGen.button.zoomReset"
-					:naked="true"
-				/>
+				<my-label image="search.png" :captionTitle="capGen.zoom" />
 				<div class="my-map-action-set">
 					<my-button image="add2.png"
 						@trigger="mapZoomChange(true,false)"
 						@trigger-shift="mapZoomChange(true,true)"
 						:naked="true"
 					/>
-					<span class="my-map-zoom-label">{{ zoom }}</span>
+					<span class="my-map-zoom-label clickable" @click="mapZoomReset">{{ zoom }}</span>
 					<my-button image="dash2.png"
 						@trigger="mapZoomChange(false,false)"
 						@trigger-shift="mapZoomChange(false,true)"
@@ -234,7 +221,7 @@ export default Vue.defineAsyncComponent(async () => {
 				optionsShow: false,
 				sridsDefault: [3857, 4326], // supported by openlayers by default
 				toolActive: null,
-				tools: ['point', 'line', 'polygon', 'circle'],
+				toolsDraw: ['point', 'line', 'polygon', 'circle', 'modify', 'measure'],
 				viewSrid: 3857, // view projection and CRS vectors are stored in
 				zoom: 0,
 				zoomDefault: 2,
@@ -298,6 +285,7 @@ export default Vue.defineAsyncComponent(async () => {
 				return {
 					circle: { hint: `${s.capGen.draw}: ${s.capGen.circle}`, image: 'all.png' },
 					line: { hint: `${s.capGen.draw}: ${s.capGen.line}`, image: 'dotLine.png' },
+					measure: { hint: s.capApp.measureDistance, image: 'drag.png' },
 					modify: { hint: s.capGen.button.edit, image: 'edit.png' },
 					point: { hint: `${s.capGen.draw}: ${s.capGen.point}`, image: 'dot.png' },
 					polygon: { hint: `${s.capGen.draw}: ${s.capGen.polygon}`, image: 'dotPolygon.png' },
@@ -308,6 +296,7 @@ export default Vue.defineAsyncComponent(async () => {
 					circle: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.polygon,
 					delete: s.layerDataEditActive !== false && s.layerDataEditActive.action.delete,
 					line: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.lineString,
+					measure: true,
 					modify: s.layerDataEditActive !== false && s.layerDataEditActive.action.update,
 					point: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.point,
 					polygon: s.layerDataEditActive !== false && s.layerDataEditActive.action.create && s.layerDataEditActive.content.polygon,
@@ -509,7 +498,7 @@ export default Vue.defineAsyncComponent(async () => {
 					];
 					case 'Point': return [
 						getStylePoint(),
-						getStyleIconAbove(iconSrc === null ? 'images/location.png' : iconSrc),
+						...(iconSrc !== null ? [getStyleIconAbove(iconSrc)] : []),
 						...(label !== null ? [getStyleText(false)] : [])
 					];
 					case 'Polygon': return [
@@ -618,6 +607,36 @@ export default Vue.defineAsyncComponent(async () => {
 					this.toolActive = null;
 					return;
 				}
+
+				if (tool === 'measure') {
+					this.interaction.draw = new ol.interaction.Draw({
+						type: 'LineString', maxPoints: 2, style: feature => {
+							if (feature.getGeometry().getType() !== 'LineString')
+								return undefined; // hide endpoint of line
+
+							const length = ol.sphere.getLength(feature.getGeometry(), {
+								projection: this.map.getView().getProjection()
+							});
+							return [
+								new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#fff', width: 10 }) }),
+								new ol.style.Style({
+									text: new ol.style.Text({
+										text: `${length.toFixed(2)}m`,
+										font: 'bold 17px Calibri,sans-serif',
+										fill: new ol.style.Fill({ color: '#000' }),
+										overflow: true,
+										placement: 'line',
+										stroke: new ol.style.Stroke({ color: '#fff', width: 2 }),
+									})
+								})
+							];
+						}
+					});
+					this.map.addInteraction(this.interaction.draw);
+					this.toolActive = tool;
+					return;
+				}
+
 				if (this.layerDataEditActive === false || !this.toolUseable[tool])
 					return;
 
@@ -738,7 +757,11 @@ export default Vue.defineAsyncComponent(async () => {
 						if (e.dragging) return;
 
 						let labelSet = null;
-						this.map.forEachFeatureAtPixel(e.pixel, f => { labelSet = f.get('label') ?? null; });
+						this.map.forEachFeatureAtPixel(e.pixel, f => {
+							const label = f.get('label') ?? null;
+							if (label !== null)
+								labelSet = label;
+						});
 						this.labelHover = labelSet;
 
 						if (labelSet !== null) {
