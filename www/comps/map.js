@@ -208,7 +208,6 @@ export default Vue.defineAsyncComponent(async () => {
 		data() {
 			return {
 				coordinatesStart: [0, 0],
-				featurePropertiesFrontend: ['colorFill', 'indexRecordIds', 'image', 'label'],
 				interaction: {}, // current interactions (draw, modify, ...)
 				interactionHover: null, // hover interaction, always active
 				labelHover: null, // label text to show on hover over a feature
@@ -902,13 +901,10 @@ export default Vue.defineAsyncComponent(async () => {
 					const indexRecordIds = feature.get('indexRecordIds');
 					const relationIndexMap = {};
 
-					// takeover SRID from the view
-					feature.set('srid', this.viewSrid);
-
-					// remove all properties we use for frontend
-					for (const prop of this.featurePropertiesFrontend) {
-						feature.unset(prop);
-					}
+					// prepare GeoJSON, we only include SRID property (taken from view)
+					// other properties, like fill color or index record IDs, are removed (used for map handling, not data)
+					const geoJson = this.geoJsonTo(feature);
+					geoJson.properties = { srid: this.viewSrid };
 
 					for (const j of layer.query.joins) {
 						const recordId = indexRecordIds?.[j.index] !== undefined ? indexRecordIds[j.index] : 0;
@@ -921,9 +917,7 @@ export default Vue.defineAsyncComponent(async () => {
 							attributeId: j.attributeId,
 							indexFrom: j.indexFrom,
 							recordId,
-							attributes: j.index !== layer.indexData ? [] : [
-								{ attributeId: layer.attributeIdData, value: this.geoJsonTo(feature) }
-							],
+							attributes: j.index !== layer.indexData ? [] : [{ attributeId: layer.attributeIdData, value: geoJson }],
 						};
 					}
 					requests.push(ws.prepare('data', 'set', relationIndexMap));
