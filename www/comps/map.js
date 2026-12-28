@@ -896,8 +896,8 @@ export default Vue.defineAsyncComponent(async () => {
 			set(features) {
 				const layer = this.layerDataIdMap[this.layerDataIdEdit];
 				const requests = [];
-				for (const feature of features) {
 
+				for (const feature of features) {
 					const indexRecordIds = feature.get('indexRecordIds');
 					const relationIndexMap = {};
 
@@ -907,7 +907,7 @@ export default Vue.defineAsyncComponent(async () => {
 					geoJson.properties = { srid: this.viewSrid };
 
 					for (const j of layer.query.joins) {
-						const recordId = indexRecordIds?.[j.index] !== undefined ? indexRecordIds[j.index] : 0;
+						const recordId = Number.isInteger(indexRecordIds?.[j.index]) ? indexRecordIds[j.index] : 0;
 
 						if (recordId === 0 && !j.applyCreate)
 							continue;

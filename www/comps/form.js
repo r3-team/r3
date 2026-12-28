@@ -1779,7 +1779,7 @@ export default {
 
 			const relations = {};
 			const addRelationByIndex = async index => {
-				if (typeof relations[index] !== 'undefined')
+				if (relations[index] !== undefined)
 					return;
 
 				const j = this.joinsIndexMap[index];
