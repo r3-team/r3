@@ -1909,7 +1909,8 @@
 			"attributesHint": "Attribut(e), die ein Index beinhaltet. Wenn mehrere genutzt werden, entscheidet die Reihenfolge, wann ein spezifischer Index für eine Abfrage genutzt wird. Textindexe erlauben aktuell nur jeweils 1 Attribut.",
 			"description": {
 				"BTREE": "Standardindex für schnelle Datenabfragen. Passt für fast alle Attributwerttypen, ausgenommen von Texten die mehr als ein paar Absätze haben.",
-				"GIN": "Textindex für schnelle Datenabfragen, selbst bei sehr großen Texten. Kann ein Wörterbuchattribut verwenden, um sprachspezifische Funktionen wie verwandte Wörter, Synonyme und mehr zu nutzen; ein Beispiel: Eine Suche nach 'Bücher' würde auch Ergebnisse für 'Buch' finden."
+				"GIN": "Textindex für schnelle Datenabfragen, selbst bei sehr großen Texten. Kann ein Wörterbuchattribut verwenden, um sprachspezifische Funktionen wie verwandte Wörter, Synonyme und mehr zu nutzen; ein Beispiel: Eine Suche nach 'Bücher' würde auch Ergebnisse für 'Buch' finden.",
+				"GIST": "Geometrieindex für schnelle Datenabfragen für Geodaten. Nützlich wenn Daten anhand von Lokationen, Überschneidungen oder Bereichen gefunden werden sollen."
 			},
 			"dialog": {
 				"delete": "Bist du sicher, dass du diesen Index löschen möchtest?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "Falls genutzt, kann ein Textindex erweiterte Sprachfunktionen nutzen, um eine Textabfrage zu verbessern. Muss ein Attribut vom Wertetyp \"Testsuche-Wörterbuch\" sein.",
 			"method": {
 				"BTREE": "Standardindex",
-				"GIN": "Textindex"
+				"GIN": "Textindex",
+				"GIST": "Geometrieindex"
 			},
 			"noUpdate": "Bestehende Indexe können nicht verändert aber jederzeit ohne Risiko neu erstellt werden. Abhängig von der Datenmenge kann die Indexerstellung eine Weile dauern.",
 			"system": "Dieser Index wird vom System verwaltet und kann nicht direkt gelöscht werden.",
@@ -1993,6 +1995,7 @@
 			"graph": "Beziehungsdiagramm",
 			"graphBase": "Basisrelation",
 			"indexAutoFki": "Beziehungsindex",
+			"indexGeom": "Geometrieindex",
 			"indexPrimaryKey": "Primärer Schlüssel-Index",
 			"indexSystem": "Systemindex (vom System verwaltet)",
 			"indexText": "Textindex",

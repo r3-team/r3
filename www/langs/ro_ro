@@ -1909,7 +1909,8 @@
 			"attributesHint": "Attribute(s) that the index covers. If multiple are given, the order decides on whether a particular index is used for a query. Text indexes currently only support a single attribute.",
 			"description": {
 				"BTREE": "Default index for fast lookups. Suitable for most all attribute value types but not for texts larger than a few paragraphs.",
-				"GIN": "Text index for enabling fast lookups on even very large texts. Can use a dictionary attribute to support language specific features like related words, synonyms and more; as an example, a lookup for 'computer' would also find results for 'computation' or 'to compute'."
+				"GIN": "Text index for enabling fast lookups on even very large texts. Can use a dictionary attribute to support language specific features like related words, synonyms and more; as an example, a lookup for 'computer' would also find results for 'computation' or 'to compute'.",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "Are you sure you want to delete this index?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "If used, a text index will be able to use advanced language features to improve text lookups. Must be an attribute of the value type 'Text search dictionary'.",
 			"method": {
 				"BTREE": "Default index",
-				"GIN": "Text index"
+				"GIN": "Text index",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "Existing indexes cannot be changed but safely recreated at any time. Depending on the data size, index creation can take a while.",
 			"system": "This index is managed by the system and cannot be deleted directly.",
@@ -1993,6 +1995,7 @@
 			"graph": "Graficul relațiilor",
 			"graphBase": "Relația de bază",
 			"indexAutoFki": "Relationship index",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "Primary key index",
 			"indexSystem": "System index (managed by the system)",
 			"indexText": "Text index",

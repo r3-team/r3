@@ -1909,7 +1909,8 @@
 			"attributesHint": "Azok az attribútum(ok), amelyek az indexet tartalmazzák. Ha többet használsz, a sorrend meghatározza, hogy egy adott lekérdezéshez melyik indexet használja. A szövegindexek jelenleg csak egy attribútumot támogatnak.",
 			"description": {
 				"BTREE": "Gyors adatlekérdezéshez használt alapértelmezett index. Majdnem minden attribútum típushoz illeszkedik, kivéve a több bekezdést tartalmazó szövegeket.",
-				"GIN": "Gyors adatlekérdezéshez használt szövegindex, még nagyon hosszú szövegeknél is. Használhat egy szótár attribútumot a nyelvi funkciókhoz, mint például kapcsolódó szavak, szinonimák és egyebek; példa: 'Könyvek' keresése 'Könyv' eredményeket is találhat."
+				"GIN": "Gyors adatlekérdezéshez használt szövegindex, még nagyon hosszú szövegeknél is. Használhat egy szótár attribútumot a nyelvi funkciókhoz, mint például kapcsolódó szavak, szinonimák és egyebek; példa: 'Könyvek' keresése 'Könyv' eredményeket is találhat.",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "Biztos vagy benne, hogy törölni szeretnéd ezt az indexet?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "Ha használod, a szövegindex bővített nyelvi funkciókat használhat a szöveg lekérdezésének javításához. Egy 'Szövegkeresés Szótár' típusú attribútumnak kell lennie.",
 			"method": {
 				"BTREE": "Alapértelmezett index",
-				"GIN": "Szövegindex"
+				"GIN": "Szövegindex",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "Meglévő indexeket nem lehet módosítani, de bármikor újra létrehozhatók veszély nélkül. Az adatmennyiségtől függően az index létrehozása ideiglenesen tart.",
 			"system": "Ezt az indexet a rendszer kezeli, és nem lehet közvetlenül törölni.",
@@ -1993,6 +1995,7 @@
 			"graph": "Kapcsolatok grafikona",
 			"graphBase": "Alapreláció",
 			"indexAutoFki": "Kapcsolat index",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "Elsődleges kulcs index",
 			"indexSystem": "Rendszerindex (rendszertől kezelt)",
 			"indexText": "Szövegindex",

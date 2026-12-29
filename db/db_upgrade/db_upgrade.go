@@ -543,6 +543,9 @@ var upgradeFunctions = map[string]func(ctx context.Context, tx pgx.Tx) (string, 
 
 			CREATE INDEX IF NOT EXISTS fki_field_map_layer_data_attribute_id_data_image_fkey ON app.field_map_layer_data USING btree (attribute_id_data_image ASC NULLS LAST);
 			CREATE INDEX IF NOT EXISTS fki_field_map_layer_data_attribute_id_data_label_fkey ON app.field_map_layer_data USING btree (attribute_id_data_label ASC NULLS LAST);
+
+			-- new index type for geo data
+			ALTER TYPE app.pg_index_method ADD VALUE 'GIST';
 		`); err != nil {
 			return "", err
 		}

@@ -1909,7 +1909,8 @@
 			"attributesHint": "Atributo(s) que o índice cobre. Se forem dados múltiplos, a ordem decide se um índice específico é usado para uma consulta. Os índices de texto atualmente só suportam um único atributo.",
 			"description": {
 				"BTREE": "Índice predefinido para pesquisas rápidas. Adequado para a maioria dos tipos de valores de atributos, mas não para textos maiores do que alguns parágrafos.",
-				"GIN": "Índice de texto para permitir pesquisas rápidas mesmo em textos muito grandes. Pode usar um atributo de dicionário para suportar funcionalidades específicas de idioma como palavras relacionadas, sinónimos e mais; como exemplo, uma pesquisa de 'computador' também encontraria resultados para 'computação' ou 'computar'."
+				"GIN": "Índice de texto para permitir pesquisas rápidas mesmo em textos muito grandes. Pode usar um atributo de dicionário para suportar funcionalidades específicas de idioma como palavras relacionadas, sinónimos e mais; como exemplo, uma pesquisa de 'computador' também encontraria resultados para 'computação' ou 'computar'.",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "Tem a certeza de que deseja eliminar este índice?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "Se usado, um índice de texto poderá usar funcionalidades avançadas de idioma para melhorar as pesquisas de texto. Deve ser um atributo do tipo de valor 'Dicionário de pesquisa de texto'.",
 			"method": {
 				"BTREE": "Índice predefinido",
-				"GIN": "Índice de texto"
+				"GIN": "Índice de texto",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "Os índices existentes não podem ser alterados, mas podem ser recriados com segurança em qualquer altura. Dependendo do tamanho dos dados, a criação do índice pode demorar algum tempo.",
 			"system": "Este índice é gerido pelo sistema e não pode ser eliminado diretamente.",
@@ -1993,6 +1995,7 @@
 			"graph": "Gráfico de relações",
 			"graphBase": "Relação base",
 			"indexAutoFki": "Índice de relação",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "Índice de chave primária",
 			"indexSystem": "Índice do sistema (gerido pelo sistema)",
 			"indexText": "Índice de texto",

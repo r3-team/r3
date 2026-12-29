@@ -106,6 +106,11 @@ const (
 	DbColumnArgumentContentAction     types.DbColumnArgumentContent = "action"
 	DbColumnArgumentContentExpression types.DbColumnArgumentContent = "expression"
 
+	DbPgIndexMethodBtree types.DbPgIndexMethod = "BTREE"
+	DbPgIndexMethodGin   types.DbPgIndexMethod = "GIN"
+	DbPgIndexMethodGist  types.DbPgIndexMethod = "GIST"
+	DbPgIndexMethodUndef types.DbPgIndexMethod = "" // < 3.4 had no method for PG indexes
+
 	DbScalarConcat            string = "CONCAT"
 	DbScalarCoalesce          string = "COALESCE"
 	DbScalarGisStMakeEnvelope string = "ST_MakeEnvelope"
@@ -201,6 +206,10 @@ var (
 
 	// valid scalar functions
 	DbScalarValid = []string{DbScalarConcat, DbScalarCoalesce, DbScalarGisStMakeEnvelope}
+
+	// PG index methods
+	DbPgIndexMethodUnique = []types.DbPgIndexMethod{DbPgIndexMethodBtree}
+	DbPgIndexMethodValid  = []types.DbPgIndexMethod{DbPgIndexMethodBtree, DbPgIndexMethodGin, DbPgIndexMethodGist}
 
 	// element transfer delete check
 	DbTransferDeleteField = []types.DbSchemaApp{

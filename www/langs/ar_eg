@@ -1909,7 +1909,8 @@
 			"attributesHint": "السمة (السمات) التي يغطيها الفهرس. ",
 			"description": {
 				"BTREE": "الفهرس الافتراضي لعمليات البحث السريعة. ",
-				"GIN": "فهرس النص لتمكين عمليات البحث السريعة حتى على النصوص الكبيرة جدًا. "
+				"GIN": "فهرس النص لتمكين عمليات البحث السريعة حتى على النصوص الكبيرة جدًا. ",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "هل أنت متأكد أنك تريد حذف هذا الفهرس؟"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "إذا تم استخدامه، فسيتمكن فهرس النص من استخدام ميزات اللغة المتقدمة لتحسين عمليات البحث عن النص. ",
 			"method": {
 				"BTREE": "الفهرس الافتراضي",
-				"GIN": "فهرس النص"
+				"GIN": "فهرس النص",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "لا يمكن تغيير الفهارس الموجودة ولكن يتم إعادة إنشائها بأمان في أي وقت. ",
 			"system": "تتم إدارة هذا الفهرس بواسطة النظام ولا يمكن حذفه مباشرة.",
@@ -1993,6 +1995,7 @@
 			"graph": "الرسم البياني العلاقة",
 			"graphBase": "العلاقة الأساسية",
 			"indexAutoFki": "مؤشر العلاقة",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "فهرس المفتاح الأساسي",
 			"indexSystem": "فهرس النظام (يديره النظام)",
 			"indexText": "فهرس النص",

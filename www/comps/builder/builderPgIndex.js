@@ -57,6 +57,7 @@ export default {
 								<select v-model="values.method" :disabled="!isNew || readonly">
 									<option value="BTREE">{{ capApp.method.BTREE }}</option>
 									<option value="GIN">{{ capApp.method.GIN }}</option>
+									<option value="GIST">{{ capApp.method.GIST }}</option>
 								</select>
 							</td>
 							<td>{{ capApp.description[values.method] }}</td>
@@ -156,6 +157,7 @@ export default {
 		hasChanges: s => JSON.stringify(s.values) !== JSON.stringify(s.valuesOrg),
 		isBtree: s => s.values.method === 'BTREE',
 		isGin: s => s.values.method === 'GIN',
+		isGist: s => s.values.method === 'GIST',
 		isNew: s => s.pgIndexId === null,
 		isSystem: s => s.values.primaryKey || s.values.autoFki,
 		module: s => s.moduleIdMap[s.relation.moduleId],

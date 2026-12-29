@@ -220,9 +220,9 @@ func FixOpenFormPopUpType(openForm types.OpenForm) types.OpenForm {
 
 // < 3.4
 // migrate PG index method
-func FixPgIndexMethod(method string) string {
-	if method == "" {
-		return "BTREE"
+func FixPgIndexMethod(method types.DbPgIndexMethod) types.DbPgIndexMethod {
+	if method == constants.DbPgIndexMethodUndef {
+		return constants.DbPgIndexMethodBtree
 	}
 	return method
 }

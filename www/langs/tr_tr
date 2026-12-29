@@ -1909,7 +1909,8 @@
 			"attributesHint": "Dizinin kapsadığı öznitelik(ler). Birden fazla verilirse, sıra belirli bir dizinin bir sorgu için kullanılıp kullanılmayacağına karar verir. Metin dizinleri şu anda yalnızca tek bir özelliği desteklemektedir.",
 			"description": {
 				"BTREE": "Hızlı aramalar için varsayılan dizin. Çoğu öznitelik değer türü için uygundur ancak birkaç paragraftan büyük metinler için uygun değildir.",
-				"GIN": "Çok büyük metinlerde bile hızlı arama yapılmasını sağlayan metin dizini. İlgili kelimeler, eş anlamlılar ve daha fazlası gibi dile özgü özellikleri desteklemek için bir sözlük özelliği kullanabilir; Örnek olarak, 'bilgisayar' araması aynı zamanda 'hesaplama' veya 'hesaplamak' için de sonuçlar bulacaktır."
+				"GIN": "Çok büyük metinlerde bile hızlı arama yapılmasını sağlayan metin dizini. İlgili kelimeler, eş anlamlılar ve daha fazlası gibi dile özgü özellikleri desteklemek için bir sözlük özelliği kullanabilir; Örnek olarak, 'bilgisayar' araması aynı zamanda 'hesaplama' veya 'hesaplamak' için de sonuçlar bulacaktır.",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "Bu dizini silmek istediğinizden emin misiniz?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "Kullanıldığı takdirde bir metin dizini, metin aramalarını iyileştirmek için gelişmiş dil özelliklerini kullanabilecektir. 'Metin arama sözlüğü' değer türünün bir özelliği olmalıdır.",
 			"method": {
 				"BTREE": "Varsayılan dizin",
-				"GIN": "Metin dizini"
+				"GIN": "Metin dizini",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "Mevcut indeksler değiştirilemez ancak istenildiği zaman güvenli bir şekilde yeniden oluşturulabilir. Veri boyutuna bağlı olarak indeks oluşturma işlemi biraz zaman alabilir.",
 			"system": "Bu indeks sistem tarafından yönetilmektedir ve doğrudan silinemez.",
@@ -1993,6 +1995,7 @@
 			"graph": "İlişki grafiği",
 			"graphBase": "Temel ilişki",
 			"indexAutoFki": "İlişki endeksi",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "Birincil anahtar dizini",
 			"indexSystem": "Sistem dizini (sistem tarafından yönetilir)",
 			"indexText": "Metin dizini",

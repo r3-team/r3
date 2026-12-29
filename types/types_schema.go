@@ -613,7 +613,7 @@ type PgIndex struct {
 	Id              uuid.UUID          `json:"id"`
 	RelationId      uuid.UUID          `json:"relationId"`
 	AttributeIdDict pgtype.UUID        `json:"attributeIdDict"` // attribute used as dictionary for full text search (if set, GIN is used)
-	Method          string             `json:"method"`          // BTREE/GIN
+	Method          DbPgIndexMethod    `json:"method"`          // BTREE/GIN/GIST
 	NoDuplicates    bool               `json:"noDuplicates"`    // index is unique
 	AutoFki         bool               `json:"autoFki"`         // index belongs to foreign key attribute (auto-generated)
 	PrimaryKey      bool               `json:"primaryKey"`      // index belongs to primary key attribute

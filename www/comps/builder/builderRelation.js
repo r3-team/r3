@@ -334,6 +334,12 @@ export default {
 							:captionTitle="capApp.indexText"
 							:naked="true"
 						/>
+						<my-button image="map.png"
+							v-if="ind.method === 'GIST'"
+							:active="false"
+							:captionTitle="capApp.indexGeom"
+							:naked="true"
+						/>
 					</div>
 
 					<!-- index dialog -->

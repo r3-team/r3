@@ -1909,7 +1909,8 @@
 			"attributesHint": "Atributo(s) que cubre el índice. Si se dan múltiples, el orden decide si un índice particular se usa para una consulta. Los índices de texto actualmente solo admiten un único atributo.",
 			"description": {
 				"BTREE": "Índice predeterminado para búsquedas rápidas. Adecuado para la mayoría de tipos de valores de atributos pero no para textos mayores que unos pocos párrafos.",
-				"GIN": "Índice de texto para permitir búsquedas rápidas incluso en textos muy grandes. Puede usar un atributo de diccionario para admitir características específicas del idioma como palabras relacionadas, sinónimos y más; como ejemplo, una búsqueda de 'computadora' también encontraría resultados para 'computación' o 'computar'."
+				"GIN": "Índice de texto para permitir búsquedas rápidas incluso en textos muy grandes. Puede usar un atributo de diccionario para admitir características específicas del idioma como palabras relacionadas, sinónimos y más; como ejemplo, una búsqueda de 'computadora' también encontraría resultados para 'computación' o 'computar'.",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "¿Estás seguro de que quieres eliminar este índice?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "Si se usa, un índice de texto podrá usar características avanzadas de idioma para mejorar las búsquedas de texto. Debe ser un atributo del tipo de valor 'Diccionario de búsqueda de texto'.",
 			"method": {
 				"BTREE": "Índice predeterminado",
-				"GIN": "Índice de texto"
+				"GIN": "Índice de texto",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "Los índices existentes no pueden cambiarse pero pueden recrearse de forma segura en cualquier momento. Dependiendo del tamaño de los datos, la creación del índice puede llevar un tiempo.",
 			"system": "Este índice es gestionado por el sistema y no puede eliminarse directamente.",
@@ -1993,6 +1995,7 @@
 			"graph": "Gráfico de relaciones",
 			"graphBase": "Relación base",
 			"indexAutoFki": "Índice de relación",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "Índice de clave primaria",
 			"indexSystem": "Índice del sistema (gestionado por el sistema)",
 			"indexText": "Índice de texto",

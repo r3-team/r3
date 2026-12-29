@@ -1909,7 +1909,8 @@
 			"attributesHint": "Attribut(s) que l'index couvre. Si plusieurs sont donnés, l'ordre décide si un index particulier est utilisé pour une requête. Les index de texte prennent actuellement en charge un seul attribut.",
 			"description": {
 				"BTREE": "Indexe par défaut pour des recherches rapides. Convient à la plupart des types de valeurs d'attributs, mais pas pour les textes de plus de quelques paragraphes.",
-				"GIN": "Indexe de texte pour permettre des recherches rapides même sur des textes très volumineux. Peut utiliser un attribut de dictionnaire pour prendre en charge des fonctionnalités spécifiques à la langue, telles que des mots liés, des synonymes, et plus encore ; par exemple, une recherche pour 'ordinateur' trouverait également des résultats pour 'calcul' ou 'calculer'."
+				"GIN": "Indexe de texte pour permettre des recherches rapides même sur des textes très volumineux. Peut utiliser un attribut de dictionnaire pour prendre en charge des fonctionnalités spécifiques à la langue, telles que des mots liés, des synonymes, et plus encore ; par exemple, une recherche pour 'ordinateur' trouverait également des résultats pour 'calcul' ou 'calculer'.",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "Êtes-vous sûr de vouloir supprimer cet index ?"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "Si utilisé, un index de texte pourra utiliser des fonctionnalités linguistiques avancées pour améliorer les recherches de texte. Doit être un attribut du type de valeur 'Dictionnaire de recherche de texte'.",
 			"method": {
 				"BTREE": "Indexe par défaut",
-				"GIN": "Indexe de texte"
+				"GIN": "Indexe de texte",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "Les index existants ne peuvent pas être modifiés mais peuvent être recréés à tout moment en toute sécurité. Selon la taille des données, la création de l'index peut prendre un certain temps.",
 			"system": "Cet index est géré par le système et ne peut pas être supprimé directement.",
@@ -1993,6 +1995,7 @@
 			"graph": "Graphique de relation",
 			"graphBase": "Relation de base",
 			"indexAutoFki": "Index de relation",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "Index de clé primaire",
 			"indexSystem": "Index système (géré par le système)",
 			"indexText": "Index de texte",

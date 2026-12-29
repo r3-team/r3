@@ -8,6 +8,7 @@ import (
 	"r3/schema/compatible"
 	"r3/types"
 	"r3/types/constants"
+	"slices"
 	"strings"
 
 	"github.com/gofrs/uuid/v5"
@@ -48,9 +49,7 @@ func Del_tx(ctx context.Context, tx pgx.Tx, id uuid.UUID) error {
 
 	// can also be deleted by cascaded entity (relation/attribute)
 	// drop if it still exists
-	if _, err := tx.Exec(ctx, fmt.Sprintf(`
-		DROP INDEX IF EXISTS "%s"."%s"
-	`, moduleName, schema.GetPgIndexName(id))); err != nil {
+	if _, err := tx.Exec(ctx, fmt.Sprintf(`DROP INDEX IF EXISTS "%s"."%s"`, moduleName, schema.GetPgIndexName(id))); err != nil {
 		return err
 	}
 
@@ -129,7 +128,7 @@ func SetAutoFkiForAttribute_tx(ctx context.Context, tx pgx.Tx, relationId uuid.U
 		Id:           id,
 		RelationId:   relationId,
 		AutoFki:      true,
-		Method:       "BTREE",
+		Method:       constants.DbPgIndexMethodBtree,
 		NoDuplicates: noDuplicates,
 		PrimaryKey:   false,
 		Attributes: []types.PgIndexAttribute{{
@@ -147,7 +146,7 @@ func SetPrimaryKeyForAttribute_tx(ctx context.Context, tx pgx.Tx, relationId uui
 		Id:           id,
 		RelationId:   relationId,
 		AutoFki:      false,
-		Method:       "BTREE",
+		Method:       constants.DbPgIndexMethodBtree,
 		NoDuplicates: true,
 		PrimaryKey:   true,
 		Attributes: []types.PgIndexAttribute{{
@@ -166,30 +165,28 @@ func Set_tx(ctx context.Context, tx pgx.Tx, pgi types.PgIndex) error {
 		return err
 	}
 
-	// indexes can only ever be created/deleted, never updated
+	// indexes can only be created/deleted, not updated
 	if known {
 		return nil
 	}
 
+	// fix undefined index method
 	pgi.Method = compatible.FixPgIndexMethod(pgi.Method)
 
-	isGin := pgi.Method == "GIN"
-	isBtree := pgi.Method == "BTREE"
-
-	if !isGin && !isBtree {
-		return fmt.Errorf("unsupported index type '%s'", pgi.Method)
+	if !slices.Contains(constants.DbPgIndexMethodValid, pgi.Method) {
+		return fmt.Errorf("unsupported index method '%s'", pgi.Method)
 	}
 
-	if isGin && len(pgi.Attributes) != 1 {
-		// we currently use GIN exclusively with to_tsvector on a single column
+	// disable uniqueness if not supported
+	if !slices.Contains(constants.DbPgIndexMethodUnique, pgi.Method) {
+		pgi.NoDuplicates = false
+	}
+
+	if pgi.Method == constants.DbPgIndexMethodGin && len(pgi.Attributes) != 1 {
+		// we currently use GIN exclusively with to_tsvector on a single attribute
 		// reason: doing any regular lookup (such as quick filters) checks attributes individually
 		//  the same with complex filters where each line is a single attribute
 		return fmt.Errorf("text index must have a single attribute")
-	}
-
-	if isGin {
-		// no unique constraints on GIN
-		pgi.NoDuplicates = false
 	}
 
 	// insert pg index references
@@ -214,25 +211,29 @@ func Set_tx(ctx context.Context, tx pgx.Tx, pgi types.PgIndex) error {
 		return nil
 	}
 
-	// create index in module
+	// create index in module schema
 	indexDef := ""
-	if isBtree {
+	switch pgi.Method {
+	case constants.DbPgIndexMethodBtree, constants.DbPgIndexMethodGist:
 		indexCols := make([]string, 0)
 		for _, atr := range pgi.Attributes {
 			name, err := schema.GetAttributeNameById_tx(ctx, tx, atr.AttributeId)
 			if err != nil {
 				return err
 			}
-			order := "ASC"
-			if !atr.OrderAsc {
-				order = "DESC"
+			if pgi.Method == constants.DbPgIndexMethodBtree {
+				order := "ASC"
+				if !atr.OrderAsc {
+					order = "DESC"
+				}
+				indexCols = append(indexCols, fmt.Sprintf(`"%s" %s`, name, order))
+			} else {
+				indexCols = append(indexCols, fmt.Sprintf(`"%s"`, name))
 			}
-			indexCols = append(indexCols, fmt.Sprintf(`"%s" %s`, name, order))
 		}
-		indexDef = fmt.Sprintf("BTREE (%s)", strings.Join(indexCols, ","))
-	}
+		indexDef = fmt.Sprintf("%s (%s)", pgi.Method, strings.Join(indexCols, ","))
 
-	if isGin {
+	case constants.DbPgIndexMethodGin:
 		nameDict := ""
 		if pgi.AttributeIdDict.Valid {
 			nameDict, err = schema.GetAttributeNameById_tx(ctx, tx, pgi.AttributeIdDict.Bytes)
@@ -252,7 +253,6 @@ func Set_tx(ctx context.Context, tx pgx.Tx, pgi types.PgIndex) error {
 			indexDef = fmt.Sprintf("GIN (TO_TSVECTOR(CASE WHEN %s IS NULL THEN 'simple'::REGCONFIG ELSE %s END,%s))",
 				nameDict, nameDict, name)
 		}
-
 	}
 
 	modName, relName, err := schema.GetRelationNamesById_tx(ctx, tx, pgi.RelationId)

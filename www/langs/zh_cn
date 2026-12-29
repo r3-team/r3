@@ -1909,7 +1909,8 @@
 			"attributesHint": "索引所涵盖的属性。如果给出多个属性，则其顺序决定了特定索引是否用于查询。文本索引目前仅支持单个属性。",
 			"description": {
 				"BTREE": "用于快速查找的默认索引。适用于大多数属性值类型，但不适用于大于几段文字的文本。",
-				"GIN": "文本索引，可实现对甚至非常大文本的快速查找。可以使用字典属性来支持特定语言的功能，如相关词、同义词等；例如，搜索'computer'也会找到'computation'或'to compute'的结果。"
+				"GIN": "文本索引，可实现对甚至非常大文本的快速查找。可以使用字典属性来支持特定语言的功能，如相关词、同义词等；例如，搜索'computer'也会找到'computation'或'to compute'的结果。",
+				"GIST": "Geometry index for enabling fast lookups when working with geo data. Useful when retrieving data based on locations, overlaps, ranges and so on."
 			},
 			"dialog": {
 				"delete": "确定要删除此索引吗？"
@@ -1918,7 +1919,8 @@
 			"dictionaryHint": "如果使用，则文本索引将能够使用高级语言功能来改善文本查找。必须是值类型为“文本搜索字典”的属性。",
 			"method": {
 				"BTREE": "默认索引",
-				"GIN": "文本索引"
+				"GIN": "文本索引",
+				"GIST": "Geometry index"
 			},
 			"noUpdate": "现有索引无法更改，但随时可以安全地重新创建。根据数据大小，索引创建可能需要一些时间。",
 			"system": "此索引由系统管理，不能直接删除。",
@@ -1993,6 +1995,7 @@
 			"graph": "关系图",
 			"graphBase": "基本关系",
 			"indexAutoFki": "关系索引",
+			"indexGeom": "Geometry index",
 			"indexPrimaryKey": "主键索引",
 			"indexSystem": "系统索引（由系统管理）",
 			"indexText": "文本索引",
