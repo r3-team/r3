@@ -347,6 +347,20 @@ func importLine_tx(ctx context.Context, tx pgx.Tx, loginId int64, opt types.CsvO
 		case constants.DbAttributeContentBoolean:
 			valuesIn[i] = valuesString[i] == opt.BoolTrue
 
+		case constants.DbAttributeContentGeometry,
+			constants.DbAttributeContentGeometryLineString,
+			constants.DbAttributeContentGeometryMultiLineString,
+			constants.DbAttributeContentGeometryMultiPoint,
+			constants.DbAttributeContentGeometryMultiPolygon,
+			constants.DbAttributeContentGeometryPoint,
+			constants.DbAttributeContentGeometryPolygon:
+
+			var geoJson types.GeoJson
+			if err := json.Unmarshal([]byte(valuesString[i]), &geoJson); err != nil {
+				return err
+			}
+			valuesIn[i] = geoJson
+
 		case "default":
 			return handler.CreateErrCodeWithData(handler.ErrContextCsv, handler.ErrCodeCsvBadAttributeType, struct {
 				Value types.DbSchemaAppAttributeContent `json:"value"`

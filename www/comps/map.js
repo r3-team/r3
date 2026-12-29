@@ -866,8 +866,11 @@ export default Vue.defineAsyncComponent(async () => {
 								if (this.layerIdMapFilters[l.id] !== undefined && this.layerIdMapFilters[l.id].length !== 0)
 									filters.push(this.getFiltersEncapsulated(this.layerIdMapFilters[l.id]));
 
+								// first expression is geometry data attribute
 								const expressions = [{ attributeId: l.attributeIdData, index: l.indexData }];
-								const expressionsOptMapIndex = {}; // optional expressions (color, image, label)
+
+								// optional expressions (color, image, label)
+								const expressionsOptMapIndex = {};
 
 								if (l.attributeIdDataColor !== null) {
 									expressionsOptMapIndex.colorFill = expressions.length;
@@ -891,7 +894,8 @@ export default Vue.defineAsyncComponent(async () => {
 								}, true).then(res => {
 									const featureCollectionJson = { type: 'FeatureCollection', features: [] };
 									for (const r of res.payload.rows.filter(v => v.values[0] !== null)) {
-										const feature = { type: 'Feature', geometry: r.values[0], properties: { indexRecordIds: r.indexRecordIds } };
+										const feature = r.values[0];
+										feature.properties.indexRecordIds = r.indexRecordIds;
 
 										for (const k in expressionsOptMapIndex) {
 											if (r.values[expressionsOptMapIndex[k]] !== null)

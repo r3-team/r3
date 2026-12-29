@@ -32,7 +32,7 @@ type GeoFieldAssignLayerDataOption struct { // used for both defaults (assigned 
 
 // GeoJSON exchange format for sending/retrieving geo data to/from PostGIS
 type GeoJson struct {
-	Type     string `json:"type"` // "feature"
+	Type     string `json:"type"` // "Feature"
 	Geometry struct {
 		Type        string `json:"type"`        // 'Point', 'Polygon', ...
 		Coordinates []any  `json:"coordinates"` // depending on type, can be float array, but also deep, multi-level float arrays

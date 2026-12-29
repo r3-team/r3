@@ -364,6 +364,12 @@ func dataToCsv(ctx context.Context, writer *csv.Writer, get types.DataGet, locUs
 					return 0, err
 				}
 				stringValues[pos] = tools.FormatFloatNumber(f.Float64, -1, opt.CharDec, opt.CharThou)
+			case map[string]any:
+				valueAsJson, err := json.Marshal(value)
+				if err != nil {
+					return 0, err
+				}
+				stringValues[pos] = string(valueAsJson)
 			default:
 				stringValues[pos] = fmt.Sprintf("%v", value)
 			}
