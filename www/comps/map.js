@@ -285,7 +285,7 @@ export default Vue.defineAsyncComponent(async () => {
 				return {
 					circle: { hint: `${s.capGen.draw}: ${s.capGen.circle}`, image: 'all.png' },
 					line: { hint: `${s.capGen.draw}: ${s.capGen.line}`, image: 'dotLine.png' },
-					measure: { hint: s.capApp.measureDistance, image: 'drag.png' },
+					measure: { hint: s.capApp.measureDistance, image: 'ruler.png' },
 					modify: { hint: s.capGen.button.edit, image: 'edit.png' },
 					point: { hint: `${s.capGen.draw}: ${s.capGen.point}`, image: 'dot.png' },
 					polygon: { hint: `${s.capGen.draw}: ${s.capGen.polygon}`, image: 'dotPolygon.png' },
@@ -612,22 +612,37 @@ export default Vue.defineAsyncComponent(async () => {
 					this.interaction.draw = new ol.interaction.Draw({
 						type: 'LineString', maxPoints: 2, style: feature => {
 							if (feature.getGeometry().getType() !== 'LineString')
-								return undefined; // hide endpoint of line
+								return undefined; // only style line itself
 
-							const length = ol.sphere.getLength(feature.getGeometry(), {
-								projection: this.map.getView().getProjection()
-							});
+							const geom = feature.getGeometry();
+							const length = ol.sphere.getLength(geom, { projection: this.map.getView().getProjection() });
+							const coords = geom.getCoordinates();
+							const coord0 = coords[0];
+							const coord1 = coords[coords.length - 1];
+							const angle = Math.atan2(coord1[1] - coord0[1], coord1[0] - coord0[0]);
 							return [
-								new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#fff', width: 10 }) }),
+								// line string (no geometry defined, used for line)
+								new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#fff', width: 4 }) }),
 								new ol.style.Style({
 									text: new ol.style.Text({
 										text: `${length.toFixed(2)}m`,
-										font: 'bold 17px Calibri,sans-serif',
+										font: 'bold 18px Calibri,sans-serif',
 										fill: new ol.style.Fill({ color: '#000' }),
 										overflow: true,
 										placement: 'line',
-										stroke: new ol.style.Stroke({ color: '#fff', width: 2 }),
+										stroke: new ol.style.Stroke({ color: '#fff', width: 4 }),
 									})
+								}),
+								// start/end points of line
+								new ol.style.Style({
+									geometry: _ => new ol.geom.MultiPoint([coord0, coord1]),
+									image: new ol.style.RegularShape({
+										points: 2, // 2 points make a line
+										radius: 8, // height of line
+										angle: angle * -1, // rotate line based on angle of feature
+										fill: new ol.style.Fill({ color: '#fff' }),
+										stroke: new ol.style.Stroke({ color: '#ffffff', width: 4 }),
+									}),
 								})
 							];
 						}
