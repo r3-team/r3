@@ -69,7 +69,7 @@ export default Vue.defineAsyncComponent(async () => {
 			/>
 
 			<div class="my-map-content" v-show="isWithLayersBase" ref="map" />
-			<div class="my-map-hover-label" v-show="labelHover !== null" :style="labelHoverStyle">{{ labelHover }}</div>
+			<div class="my-map-hover-label" v-show="labelHover !== null" v-html="labelHover" :style="labelHoverStyle" />
 			<div class="my-map-toolbox" v-if="isWithLayersBase && isWithLayersData">
 
 				<my-label image="drawing.png" :captionTitle="capApp.drawTools" />
@@ -421,6 +421,11 @@ export default Vue.defineAsyncComponent(async () => {
 			isAttributeGeometryPolygon,
 			openLinkAsDownload,
 
+			// presentation
+			getMetersReadable(v,) {
+				return v < 1000 ? `${v.toFixed(2)}m` : `${(v / 1000).toFixed(2)}km`;
+			},
+
 			// actions
 			downloadMap() {
 				const canvas = document.createElement('canvas');
@@ -771,15 +776,33 @@ export default Vue.defineAsyncComponent(async () => {
 					this.map.on('pointermove', e => {
 						if (e.dragging) return;
 
-						let labelSet = null;
+						let labelHoverNew = null;
 						this.map.forEachFeatureAtPixel(e.pixel, f => {
-							const label = f.get('label') ?? null;
-							if (label !== null)
-								labelSet = label;
-						});
-						this.labelHover = labelSet;
+							if (labelHoverNew !== null)
+								return; // skip if hover is already used
 
-						if (labelSet !== null) {
+							const labelFeature = f.get('label') ?? null;
+							let size;
+							switch (f.getGeometry().getType()) {
+								case 'LineString':
+									size = this.getMetersReadable(ol.sphere.getLength(f.getGeometry(), { projection: this.map.getView().getProjection() }));
+									labelHoverNew = labelFeature !== null ? `${size}<br />${labelFeature}` : size;
+									break;
+								case 'Point':
+									if (labelFeature !== null)
+										labelHoverNew = labelFeature;
+									break;
+								case 'Polygon':
+									size = this.getMetersReadable(ol.sphere.getArea(f.getGeometry(), { projection: this.map.getView().getProjection() }));
+									labelHoverNew = labelFeature !== null ? `${size}²<br />${labelFeature}` : `${size}²`;
+									break;
+							}
+						});
+
+						if (this.labelHover !== labelHoverNew)
+							this.labelHover = labelHoverNew;
+
+						if (this.labelHover !== null) {
 							this.labelHoverPosX = e.pixel[0] + 12;
 							this.labelHoverPosY = e.pixel[1] + 12;
 						}
