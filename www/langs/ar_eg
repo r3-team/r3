@@ -2957,6 +2957,7 @@
 		"size": "مقاس",
 		"sizeX": "Width",
 		"sizeY": "Height",
+		"skipWarningNextTime": "Skip warning next time",
 		"source": "Source",
 		"sources": "Sources",
 		"spacing": "Spacing",
@@ -3178,6 +3179,10 @@
 		"layerToggle": "Show/hide layer",
 		"measureDistance": "Measure distance",
 		"message": {
+			"deleteWarning": [
+				"Are you sure you want to delete this shape?",
+				"Though an undo option exists, it will only recover the shape, it WILL NOT recover data of the associated record."
+			],
 			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options.",
 			"layersBaseUndefined": "No base layers have been assigned to this map field. Please contact your administrator."
 		},

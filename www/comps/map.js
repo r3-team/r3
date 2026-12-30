@@ -21,22 +21,49 @@ export default Vue.defineAsyncComponent(async () => {
 	return {
 		name: "my-map",
 		components: { MyMapLayer, MyMapOptions },
-		template: `<div class="my-map" :class="{ isSingleField }">
+		template: `<div class="my-map clickable" :class="{ isSingleField }">
 
 			<!-- hover menus -->
 			<div class="app-sub-window"
-				v-if="optionsShow"
-				@click.self.stop="optionsShow = false"
+				v-if="isShowHover"
+				@click.self.stop="showOptions = false; showDeleteWarning = false"
 				:class="{'under-header':!isMobile}"
 			>
-				<div class="contentBox float scroll my-map-options">
+				<!-- delete warning -->
+				<div class="contentBox float my-map-delete-warning" v-if="showDeleteWarning">
+					<div class="top lower">
+						<div class="area">
+							<my-label image="warning.png" :caption="capGen.warning" />
+						</div>
+					</div>
+					<div class="content grow column gap">
+						<p v-html="capApp.message.deleteWarning.join('<br /><br />')"></p>
+						<my-button-check v-model="skipDeleteWarning" :caption="capGen.skipWarningNextTime" />
+						<div class="row centered space-between">
+							<my-button image="shred.png"
+								@trigger="delAskCont"
+								:blockBubble="true"
+								:cancel="true"
+								:caption="capGen.button.delete"
+							/>
+							<my-button image="cancel.png"
+								@trigger="showDeleteWarning = false"
+								:blockBubble="true"
+								:caption="capGen.button.cancel"
+							/>
+						</div>
+					</div>
+				</div>
+
+				<!-- map options -->
+				<div class="contentBox float scroll my-map-options" v-if="showOptions">
 					<div class="top lower">
 						<div class="area">
 							<img class="icon" src="images/mapCog.png" />
 							<div class="caption">{{ capGen.options }}</div>
 						</div>
 						<my-button image="cancel.png"
-							@trigger="optionsShow = false"
+							@trigger="showOptions = false"
 							:blockBubble="true"
 							:cancel="true"
 						/>
@@ -61,6 +88,7 @@ export default Vue.defineAsyncComponent(async () => {
 					</div>
 				</div>
 			</div>
+
 
 			<my-label v-if="!isWithLayersBase" image="warning.png"
 				:caption="capApp.message.layersBaseUndefined"
@@ -117,7 +145,7 @@ export default Vue.defineAsyncComponent(async () => {
 					<div class="my-map-tool clickable" @click.left.exact="downloadMap" :title="capGen.button.download">
 						<img src="images/download.png" />
 					</div>
-					<div class="my-map-tool clickable" @click.left.exact="optionsShow = true" :title="capGen.options">
+					<div class="my-map-tool clickable" @click.left.exact="showOptions = true" :title="capGen.options">
 						<img src="images/mapCog.png" />
 					</div>
 				</div>
@@ -203,6 +231,8 @@ export default Vue.defineAsyncComponent(async () => {
 		data() {
 			return {
 				coordinatesStart: [0, 0],
+				deleteWaitFeature: null,
+				deleteWaitLayerId: null,
 				historyFeaturesModifyBegin: [],
 				historyUndo: [],
 				interaction: {}, // current interactions (draw, modify, ...)
@@ -218,7 +248,9 @@ export default Vue.defineAsyncComponent(async () => {
 				layersData: [],
 				geoJsonFormatter: null,
 				map: null,
-				optionsShow: false,
+				showDeleteWarning: false,
+				showOptions: false,
+				skipDeleteWarning: false,
 				sridsDefault: [3857, 4326], // supported by openlayers by default
 				toolActive: null,
 				toolsDraw: ['point', 'line', 'polygon', 'circle', 'modify', 'measure'],
@@ -306,6 +338,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 			// simple
 			isMobile: s => s.$store.getters.isMobile,
+			isShowHover: s => s.showOptions || s.showDeleteWarning,
 			isWithLayersBase: s => s.layersBase.length !== 0,
 			isWithLayersData: s => s.layersData.length !== 0,
 			isWithHistoryUndo: s => s.historyUndo.length !== 0,
@@ -817,8 +850,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 							if (this.toolActive === 'delete') {
 								anyActionExecuted = true;
-								this.historyAdd('delete', this.layerDataEditActive.id, [f]);
-								return this.del(this.layerDataEditActive.id, f);
+								return this.delAsk(this.layerDataEditActive.id, f);
 							}
 
 							if (this.toolActive === null && this.toolUseable.select) {
@@ -962,7 +994,7 @@ export default Vue.defineAsyncComponent(async () => {
 				const entry = this.historyUndo.pop();
 				switch (entry.action) {
 					case 'create':
-						this.del(entry.layerId, entry.features[0]);
+						this.del(entry.layerId, entry.features[0], true);
 						break;
 					case 'delete':
 						{
@@ -986,7 +1018,19 @@ export default Vue.defineAsyncComponent(async () => {
 			},
 
 			// backend calls
-			del(layerId, feature) {
+			delAsk(layerId, feature) {
+				if (this.skipDeleteWarning)
+					return this.del(layerId, feature, false);
+
+				this.deleteWaitFeature = feature;
+				this.deleteWaitLayerId = layerId;
+				this.showDeleteWarning = true;
+			},
+			delAskCont() {
+				this.del(this.deleteWaitLayerId, this.deleteWaitFeature, false);
+				this.showDeleteWarning = false;
+			},
+			del(layerId, feature, isFromHistory) {
 				const layer = this.layerDataIdMap[layerId];
 				if (layer === undefined)
 					return;
@@ -1010,6 +1054,9 @@ export default Vue.defineAsyncComponent(async () => {
 					() => {
 						const f = layer.data.getFeatureById(featureId);
 						if (f) layer.data.removeFeature(f);
+
+						if (!isFromHistory)
+							this.historyAdd('delete', layerId, [feature]);
 					},
 					this.$root.genericError
 				);

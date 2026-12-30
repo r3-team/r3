@@ -2957,6 +2957,7 @@
 		"size": "Größe",
 		"sizeX": "Breite",
 		"sizeY": "Höhe",
+		"skipWarningNextTime": "Warnung nächstes Mal nicht anzeigen",
 		"source": "Quelle",
 		"sources": "Quellen",
 		"spacing": "Abstände",
@@ -3178,6 +3179,10 @@
 		"layerToggle": "Ebene anzeigen/verstecken",
 		"measureDistance": "Entfernung messen",
 		"message": {
+			"deleteWarning": [
+				"Bist du sicher, dass du dieses Shape löschen möchtest?",
+				"Obwohl die Option zum Rückgängig-machen existiert, stellt diese nur das Shape selbst wieder her - Daten des dazugehörigen Datensatzes werden NICHT wiederhergestellt."
+			],
 			"layerDataHiddenForZoom": "Diese Datenebene wird nur zwischen Zoom-Level {MIN} und {MAX} angezeigt. Level zur Anzeige können in den Karteneinstellungen verändert werden.",
 			"layersBaseUndefined": "Es wurden diesem Kartenfeld noch keine Basisebenen zugewiesen. Bitte den Administrator kontaktieren."
 		},

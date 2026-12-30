@@ -108,6 +108,11 @@
 	filter: var(--image-filter);
 	cursor: move;
 }
+.my-map-delete-warning {
+	width: 100%;
+	max-width: 440px;
+	min-width: 300px;
+}
 .my-map-hover-label {
 	padding: 2px;
 	position: absolute;
