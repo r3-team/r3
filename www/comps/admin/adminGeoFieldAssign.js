@@ -58,10 +58,6 @@ export default {
 							<td><my-button image="question.png" @trigger="showHelp(capApp.coordinatesHint)" /></td>
 						</tr>
 						<tr>
-							<td>{{ capGen.zoomDef }}*</td>
-							<td colspan="2"><my-input-decimal class="short" v-model="fieldAssign.zoom" :min="0" :allowNull="false" :lengthFract="1" /></td>
-						</tr>
-						<tr>
 							<td>{{ capGen.zoomMin }}*</td>
 							<td><my-input-decimal class="short" v-model="fieldAssign.zoomMin" :min="0" :allowNull="false" :lengthFract="1" /></td>
 							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMinHint)" /></td>
@@ -70,6 +66,20 @@ export default {
 							<td>{{ capGen.zoomMax }}*</td>
 							<td><my-input-decimal class="short" v-model="fieldAssign.zoomMax" :min="0" :allowNull="false" :lengthFract="1" /></td>
 							<td><my-button image="question.png" @trigger="showHelp(capApp.zoomMaxHint)" /></td>
+						</tr>
+						<tr>
+							<td>{{ capGen.zoomDef }}*</td>
+							<td colspan="2">
+								<div class="row gap centered">
+									<input class="short" type="range"
+										@input="fieldAssign.zoom = parseInt($event.target.value,10)"
+										:max="fieldAssign.zoomMax"
+										:min="fieldAssign.zoomMin"
+										:value="fieldAssign.zoom"
+									/>
+									<span>{{ fieldAssign.zoom }}</span>
+								</div>
+							</td>
 						</tr>
 						<tr>
 							<td>{{ capGen.layersBase }}</td>
@@ -134,24 +144,26 @@ export default {
 										<tr v-for="(l,i) in fieldOpen.layersData">
 											<td>{{ getCaption('fieldMapLayerDataTitle',moduleIdOpen,l.id,l.captions,capGen.layer + ' ' + (i+1)) }}</td>
 											<td>
-												<my-input-decimal class="short"
-													@update:modelValue="layerDataSet(l.id,'zoomMin',$event)"
-													:allowNull="false"
-													:max="fieldAssign.zoomMax"
-													:min="fieldAssign.zoomMin"
-													:lengthFract="1"
-													:modelValue="fieldAssign.layerDataIdMapOption[l.id]?.zoomMin ?? fieldAssign.zoomMin"
-												/>
+												<div class="row gap centered">
+													<input type="range"
+														@input="layerDataSet(l.id,'zoomMin',parseInt($event.target.value,10))"
+														:max="fieldAssign.zoomMax"
+														:min="fieldAssign.zoomMin"
+														:value="fieldAssign.layerDataIdMapOption[l.id]?.zoomMin ?? fieldAssign.zoomMin"
+													/>
+													<span>{{ fieldAssign.layerDataIdMapOption[l.id]?.zoomMin ?? fieldAssign.zoomMin }}</span>
+												</div>
 											</td>
 											<td>
-												<my-input-decimal class="short"
-													@update:modelValue="layerDataSet(l.id,'zoomMax',$event)"
-													:allowNull="false"
-													:max="fieldAssign.zoomMax"
-													:min="fieldAssign.zoomMin"
-													:lengthFract="1"
-													:modelValue="fieldAssign.layerDataIdMapOption[l.id]?.zoomMax ?? fieldAssign.zoomMax"
-												/>
+												<div class="row gap centered">
+													<input type="range"
+														@input="layerDataSet(l.id,'zoomMax',parseInt($event.target.value,10))"
+														:max="fieldAssign.zoomMax"
+														:min="fieldAssign.zoomMin"
+														:value="fieldAssign.layerDataIdMapOption[l.id]?.zoomMax ?? fieldAssign.zoomMax"
+													/>
+													<span>{{ fieldAssign.layerDataIdMapOption[l.id]?.zoomMax ?? fieldAssign.zoomMax }}</span>
+												</div>
 											</td>
 										</tr>
 									</tbody>

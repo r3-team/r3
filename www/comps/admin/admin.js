@@ -99,19 +99,11 @@ export default {
 				<span>{{ capApp.navigationScheduler }}</span>
 			</router-link>
 
-			<template v-if="isGeoEnabled">
-				<!-- Geo: Base layers -->
-				<router-link class="entry clickable" tag="div" to="/admin/geo-layers-base">
-					<img src="images/map.png" />
-					<span>{{ capApp.navigationGeoLayersBase }}</span>
-				</router-link>
-
-				<!-- Geo: Fields assign -->
-				<router-link class="entry clickable" tag="div" to="/admin/geo-fields-assign">
-					<img src="images/map.png" />
-					<span>{{ capApp.navigationGeoFieldsAssign }}</span>
-				</router-link>
-			</template>
+			<!-- Geo data -->
+			<router-link class="entry clickable" tag="div" to="/admin/geo">
+				<img src="images/map.png" />
+				<span>{{ capApp.navigationGeo }}</span>
+			</router-link>
 
 			<!-- caption map -->
 			<router-link class="entry clickable" tag="div" to="/admin/caption-map">
@@ -220,8 +212,7 @@ export default {
 			if (s.$route.path.includes('custom')) return s.capApp.navigationCustom;
 			if (s.$route.path.includes('db-sync')) return s.capApp.navigationDbSync;
 			if (s.$route.path.includes('files')) return s.capApp.navigationFiles;
-			if (s.$route.path.includes('geo-fields-assign')) return s.capApp.navigationGeoFieldsAssign;
-			if (s.$route.path.includes('geo-layers-base')) return s.capApp.navigationGeoLayersBase;
+			if (s.$route.path.includes('geo')) return s.capApp.navigationGeo;
 			if (s.$route.path.includes('invitation')) return s.capApp.navigationInvitation;
 			if (s.$route.path.includes('license')) return s.capApp.navigationActivation;
 			if (s.$route.path.includes('logins')) return s.capApp.navigationLogins;
@@ -250,7 +241,6 @@ export default {
 		capApp: s => s.$store.getters.captions.admin,
 		colorMenu: s => s.$store.getters.colorMenu,
 		isAdmin: s => s.$store.getters.isAdmin,
-		isGeoEnabled: s => s.$store.getters.isGeoEnabled,
 		license: s => s.$store.getters.license,
 		limitedFactor: s => s.$store.getters.constants.loginLimitedFactor
 	},

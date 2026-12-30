@@ -196,6 +196,9 @@
 			"titleConfig": "Configuración global",
 			"titleDeleted": "Archivos eliminados"
 		},
+		"geo": {
+			"fieldsAssign": "Configure map fields"
+		},
 		"geoFieldAssign": {
 			"coordinates": "Start coordinates",
 			"coordinatesHint": "latitude/longitude, in WGS 84 (EPSG:4326)",
@@ -577,8 +580,7 @@
 		"navigationCustom": "Personalización",
 		"navigationDbSync": "Database sync",
 		"navigationFiles": "Archivos",
-		"navigationGeoFieldsAssign": "Geo data: Configure map fields",
-		"navigationGeoLayersBase": "Geo data: Base layers",
+		"navigationGeo": "Geo data",
 		"navigationInvitation": "Mass user invitation",
 		"navigationLdaps": "Conectores LDAP",
 		"navigationLicense": "Profesional",

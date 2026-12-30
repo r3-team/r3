@@ -196,6 +196,9 @@
 			"titleConfig": "التكوين العالمي",
 			"titleDeleted": "الملفات المحذوفة"
 		},
+		"geo": {
+			"fieldsAssign": "Configure map fields"
+		},
 		"geoFieldAssign": {
 			"coordinates": "Start coordinates",
 			"coordinatesHint": "latitude/longitude, in WGS 84 (EPSG:4326)",
@@ -577,8 +580,7 @@
 		"navigationCustom": "تخصيص",
 		"navigationDbSync": "Database sync",
 		"navigationFiles": "ملفات",
-		"navigationGeoFieldsAssign": "Geo data: Configure map fields",
-		"navigationGeoLayersBase": "Geo data: Base layers",
+		"navigationGeo": "Geo data",
 		"navigationInvitation": "Mass user invitation",
 		"navigationLdaps": "LDAP-تسجيلات الدخول",
 		"navigationLicense": "احترافي",

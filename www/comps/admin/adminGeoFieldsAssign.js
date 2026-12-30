@@ -1,17 +1,68 @@
 import { getFieldMap } from '../shared/form.js';
+import { srcBase64 } from '../shared/image.js';
 import { getCaption } from '../shared/language.js';
 import MyAdminGeoFieldAssign from './adminGeoFieldAssign.js';
 
+const MyAdminGeoFieldsAssignEntry = {
+	name: 'my-admin-geo-fields-assign-entry',
+	template: `<div class="entry clickable"
+		@click="$emit('open')"
+		:key="field.id"
+		:title
+	>
+		<my-button
+			:active="false"
+			:image="module.iconId === null ? 'module.png' : ''"
+			:imageBase64="module.iconId !== null ? srcBase64(iconIdMap[module.iconId].file) : ''"
+			:naked="true"
+		/>
+		<div class="lines">
+			<span>{{ title }}</span>
+			<span class="subtitle" v-if="titleSub !== ''">{{ titleSub }}</span>
+		</div>
+	</div>`,
+	props: {
+		field: { type: Object, required: true },
+		formId: { type: String, required: true },
+	},
+	emits: ['open'],
+	computed: {
+		title: s => {
+			//	<img class="module-icon" :src="srcBase64Icon(module.iconId,'images/module.png')" />
+			const formTitle = s.getCaption('formTitle', s.form.moduleId, s.form.id, s.form.captions);
+			const moduleTitle = s.getCaption('moduleTitle', s.module.id, s.module.id, s.module.captions, s.module.name);
+			return `${moduleTitle}: ${formTitle}`;
+		},
+		titleSub: s => {
+			let fieldTitle = s.getCaption('fieldTitle', s.form.moduleId, s.field.id, s.field.captions);
+			if (fieldTitle === '' && s.field.content === 'data') {
+				const atr = s.attributeIdMap[s.field.attributeId];
+				fieldTitle = s.getCaption('attributeTitle', s.form.moduleId, s.field.attributeId, atr.captions, atr.name);
+			}
+			return fieldTitle;
+		},
+
+		// simple
+		form: s => s.formIdMap[s.formId],
+		module: s => s.moduleIdMap[s.form.moduleId],
+
+		// stores
+		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
+		formIdMap: s => s.$store.getters['schema/formIdMap'],
+		iconIdMap: s => s.$store.getters['schema/iconIdMap'],
+		moduleIdMap: s => s.$store.getters['schema/moduleIdMap'],
+	},
+	methods: {
+		// externals
+		getCaption,
+		srcBase64,
+	}
+};
+
 export default {
 	name: 'my-admin-geo-fields-assign',
-	components: { MyAdminGeoFieldAssign },
+	components: { MyAdminGeoFieldAssign, MyAdminGeoFieldsAssignEntry },
 	template: `<div class="admin-geo-fields-assign contentBox grow">
-		<div class="top">
-			<div class="area">
-				<img class="icon" src="images/map.png" />
-				<h1>{{ menuTitle }}</h1>
-			</div>
-		</div>
 		<div class="top lower">
 			<div class="area">
 				<my-button image="refresh.png"
@@ -20,20 +71,15 @@ export default {
 				/>
 			</div>
 		</div>
-
 		<div class="content grow">
 			<div class="generic-entry-list wide">
 				<template v-for="(fields,formId) in formIdMapFields">
-					<div class="entry clickable"
+					<my-admin-geo-fields-assign-entry
 						v-for="f in fields"
-						@click="open(formId,f.id)"
-						:key="f.id"
-						:title="getFieldTitle(formId,f)"
-					>
-						<div class="lines">
-							<span>{{ getFieldTitle(formId,f) }}</span>
-						</div>
-					</div>
+						@open="open(formId,f.id)"
+						:field=f
+						:formId
+					/>
 				</template>
 			</div>
 		</div>
@@ -46,9 +92,6 @@ export default {
 			:moduleIdOpen
 		/>
 	</div>`,
-	props: {
-		menuTitle: { type: String, required: true }
-	},
 	data() {
 		return {
 			fieldOpen: null,
@@ -62,15 +105,15 @@ export default {
 			const parseFields = (formId, fields) => {
 				for (const f of fields) {
 					switch (f.content) {
-						case "container":
+						case 'container':
 							parseFields(formId, f.fields);
 							continue;
-						case "tabs":
+						case 'tabs':
 							for (const t of f.tabs) {
 								parseFields(formId, t.fields);
 							}
 							continue;
-						case "map":
+						case 'map':
 							if (out[formId] === undefined)
 								out[formId] = [];
 
@@ -87,32 +130,16 @@ export default {
 		},
 
 		// stores
-		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
 		capGen: s => s.$store.getters.captions.generic,
 		formIdMap: s => s.$store.getters['schema/formIdMap'],
 		moduleIdMap: s => s.$store.getters['schema/moduleIdMap'],
 	},
 	mounted() {
 		this.get();
-		this.$store.commit('pageTitle', this.menuTitle);
 	},
 	methods: {
 		// externals
-		getCaption,
 		getFieldMap,
-
-		// presentation
-		getFieldTitle(formId, field) {
-			const form = this.formIdMap[formId];
-			const formTitle = this.getCaption('formTitle', form.moduleId, form.id, form.captions);
-			let fieldTitle = this.getCaption('fieldTitle', form.moduleId, field.id, field.captions);
-
-			if (fieldTitle === '' && field.content === 'data') {
-				const atr = this.attributeIdMap[field.attributeId];
-				fieldTitle = this.getCaption('attributeTitle', form.moduleId, field.attributeId, atr.captions, atr.name);
-			}
-			return `${formTitle} - ${fieldTitle}`;
-		},
 
 		// actions
 		close() {

@@ -5,12 +5,6 @@ export default {
 	name: 'my-admin-geo-layers-base',
 	components: { MyAdminGeoLayerBase },
 	template: `<div class="admin-geo-layers-base contentBox grow">
-		<div class="top">
-			<div class="area">
-				<img class="icon" src="images/map.png" />
-				<h1>{{ menuTitle }}</h1>
-			</div>
-		</div>
 		<div class="top lower">
 			<div class="area">
 				<my-button image="add.png"
@@ -49,9 +43,6 @@ export default {
 			:isNew
 		/>
 	</div>`,
-	props: {
-		menuTitle: { type: String, required: true }
-	},
 	data() {
 		return {
 			// data
@@ -68,7 +59,6 @@ export default {
 	},
 	mounted() {
 		this.get();
-		this.$store.commit('pageTitle', this.menuTitle);
 	},
 	methods: {
 		// externals

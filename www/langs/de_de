@@ -196,6 +196,9 @@
 			"titleConfig": "Globale Konfiguration",
 			"titleDeleted": "Gelöschte Dateien"
 		},
+		"geo": {
+			"fieldsAssign": "Kartenfelder konfigurieren"
+		},
 		"geoFieldAssign": {
 			"coordinates": "Startkoordinaten",
 			"coordinatesHint": "Breitengrad/Längengrad, in WGS 84 (EPSG:4326)",
@@ -577,8 +580,7 @@
 		"navigationCustom": "Anpassungen",
 		"navigationDbSync": "Datenbank-Sync",
 		"navigationFiles": "Dateien",
-		"navigationGeoFieldsAssign": "Geodaten: Kartenfelder konfigurieren",
-		"navigationGeoLayersBase": "Geodaten: Basisebenen",
+		"navigationGeo": "Geo data",
 		"navigationInvitation": "Massenbenutzereinladung",
 		"navigationLdaps": "LDAP-Verbindungen",
 		"navigationLicense": "Professional",

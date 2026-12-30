@@ -196,6 +196,9 @@
 			"titleConfig": "全局配置",
 			"titleDeleted": "已删除的文件"
 		},
+		"geo": {
+			"fieldsAssign": "Configure map fields"
+		},
 		"geoFieldAssign": {
 			"coordinates": "Start coordinates",
 			"coordinatesHint": "latitude/longitude, in WGS 84 (EPSG:4326)",
@@ -577,8 +580,7 @@
 		"navigationCustom": "定制",
 		"navigationDbSync": "Database sync",
 		"navigationFiles": "文件",
-		"navigationGeoFieldsAssign": "Geo data: Configure map fields",
-		"navigationGeoLayersBase": "Geo data: Base layers",
+		"navigationGeo": "Geo data",
 		"navigationInvitation": "Mass user invitation",
 		"navigationLdaps": "LDAP-Connectors",
 		"navigationLicense": "专业版",
