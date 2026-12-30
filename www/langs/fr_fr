@@ -214,7 +214,8 @@
 			"srid": "SRID",
 			"sridHint": "Identifiant du système de référence spatiale (SRID) utilisé pour cette couche de base.",
 			"title": "Couche de base '{NAME}'",
-			"titleNew": "Nouvelle couche de base"
+			"titleNew": "Nouvelle couche de base",
+			"urlHint": "When updating the URL of a base layer, users with open sessions must reload/reopen their browsers. This updates the content security policy (CSP), which then allows loading image data from the new URL. A browser cache reset is not required."
 		},
 		"invitation": {
 			"button": {

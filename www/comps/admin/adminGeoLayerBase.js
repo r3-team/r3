@@ -57,7 +57,12 @@ export default {
 						</tr>
 						<tr>
 							<td>{{ capGen.url }}*</td>
-							<td colspan="2"><input class="long" v-model="layerBase.url" /></td>
+							<td colspan="2">
+								<div class="column gap">
+									<input class="long" v-model="layerBase.url" />
+									<span>{{ capApp.urlHint }}</span>
+								</div>
+							</td>
 						</tr>
 						<tr>
 							<td>{{ capApp.srid }}*</td>

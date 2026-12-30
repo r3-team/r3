@@ -214,7 +214,8 @@
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID) used for this base layer.",
 			"title": "Base layer '{NAME}'",
-			"titleNew": "New base layer"
+			"titleNew": "New base layer",
+			"urlHint": "When updating the URL of a base layer, users with open sessions must reload/reopen their browsers. This updates the content security policy (CSP), which then allows loading image data from the new URL. A browser cache reset is not required."
 		},
 		"invitation": {
 			"button": {

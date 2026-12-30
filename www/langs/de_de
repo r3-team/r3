@@ -214,7 +214,8 @@
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID), welcher für diese Basisebene genutzt wird.",
 			"title": "Basisebene \"{NAME}\"",
-			"titleNew": "Neue Basisebene"
+			"titleNew": "Neue Basisebene",
+			"urlHint": "Nach Ändern der URL einer Basisebene, müssen Benutzer mit offenen Sitzungen ihre Browser neu laden oder neu öffnen. Dies aktualisiert die Content Security Policy (CSP), welche dann das Laden von Bilddaten von der neuen URL erlaubt. Ein Zurücksetzen des Browser-Caches ist nicht erforderlich."
 		},
 		"invitation": {
 			"button": {
