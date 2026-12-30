@@ -289,6 +289,11 @@ export default Vue.defineAsyncComponent(async () => {
 				s.layersBase.forEach(l => { if (s.layerBaseIdMapOptions[l.id]?.hidden ?? false) out.push(l.id) });
 				return out;
 			},
+			layerBaseIdsOrdered: s => {
+				const idsOrdered = JSON.parse(JSON.stringify(s.layerBaseIdsOrderedDefault));
+				const idsOrderedCustom = s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsOrdered', idsOrdered);
+				return idsOrdered.sort((a, b) => idsOrderedCustom.indexOf(a) - idsOrderedCustom.indexOf(b));
+			},
 			layerDataIdMap: s => {
 				const out = {};
 				s.layersData.forEach(l => { out[l.id] = l });
@@ -346,7 +351,6 @@ export default Vue.defineAsyncComponent(async () => {
 			layerDataEditActive: s => s.layerDataIdEdit !== null && !s.layerDataIdsHidden.includes(s.layerDataIdEdit) && !s.layerDataIdsHiddenByZoom.includes(s.layerDataIdEdit) ? s.layerDataIdMap[s.layerDataIdEdit] : false,
 			layerBaseIdMapOptions: s => { return { ...s.layerBaseIdMapOptionsInstance, ...s.layerBaseIdMapOptionsLogin }; },
 			layerBaseIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdMapOptions', {}),
-			layerBaseIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerBaseIdsOrdered', s.layerBaseIdsOrderedDefault).filter(id => s.layerBaseIdMap[id] !== undefined),
 			layerDataIdMapOptions: s => { return { ...s.layerDataIdMapOptionsInstance, ...s.layerDataIdMapOptionsLogin }; },
 			layerDataIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdMapOptions', {}),
 			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault).filter(id => s.layerDataIdMap[id] !== undefined),
