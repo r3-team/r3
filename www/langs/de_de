@@ -2755,6 +2755,7 @@
 		"geoData": "Geodaten",
 		"geometry": "Geometrie",
 		"geometryLineString": "Geometrie, einzelne Linie",
+		"geometryMixed": "Geometry (gemischt)",
 		"geometryPoint": "Geometrie, einzelner Punkt",
 		"geometryPolygon": "Geometre, einzelnes Polygon",
 		"global": "Global",

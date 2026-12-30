@@ -2755,6 +2755,7 @@
 		"geoData": "Geo data",
 		"geometry": "Geometry",
 		"geometryLineString": "Geometry, single line",
+		"geometryMixed": "Geometry (mixed)",
 		"geometryPoint": "Geometry, single point",
 		"geometryPolygon": "Geometry, single polygon",
 		"global": "Küresel",

@@ -140,8 +140,8 @@ export default {
 											<option value="barcode_upc_a" :disabled="!isNew && !isBarcode">UPC A</option>
 											<option value="barcode_upc_e" :disabled="!isNew && !isBarcode">UPC E</option>
 										</optgroup>
-										<optgroup :label="capGen.geoData" :disabled="!isNew" v-if="isGeoEnabled">
-											<option value="geometry"            :disabled="!isNew && !isGeometry">{{ capGen.geometry }}</option>
+										<optgroup :label="capGen.geoData" :disabled="!isNew">
+											<option value="geometry"            :disabled="!isNew && !isGeometry">{{ capGen.geometryMixed }}</option>
 											<option value="geometry_POINT"      :disabled="!isNew && !isGeometry">{{ capGen.geometryPoint }}</option>
 											<option value="geometry_LINESTRING" :disabled="!isNew && !isGeometry">{{ capGen.geometryLineString }}</option>
 											<option value="geometry_POLYGON"    :disabled="!isNew && !isGeometry">{{ capGen.geometryPolygon }}</option>
@@ -558,7 +558,6 @@ export default {
 		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
 		capApp: s => s.$store.getters.captions.builder.attribute,
 		capGen: s => s.$store.getters.captions.generic,
-		isGeoEnabled: s => s.$store.getters.isGeoEnabled,
 		module: s => s.moduleIdMap[s.relation.moduleId]
 	},
 	mounted() {
