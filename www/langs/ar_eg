@@ -3186,6 +3186,7 @@
 				"Are you sure you want to delete this shape?",
 				"Though an undo option exists, it will only recover the shape, it WILL NOT recover data of the associated record."
 			],
+			"geoFeaturesDisabled": "This system currently does not support geo data features. Please contact your administrator.",
 			"layerDataHiddenForZoom": "This data layer is only shown between zoom levels {MIN} and {MAX}. These levels can be adjusted in the map options.",
 			"layersBaseUndefined": "No base layers have been assigned to this map field. Please contact your administrator."
 		},

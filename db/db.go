@@ -91,8 +91,14 @@ func Open(config types.FileTypeDb) error {
 	return Pool.Ping(context.Background())
 }
 
-// set transaction config parameters
-// these are used by system functions, such as instance.get_login_id()
+// returns whether the PostGIS extension can be checked for its version
+// if yes, we assume PostGIS is properly installed and findable via search path
+func GetGeoEnabled(ctx context.Context) bool {
+	var version string
+	return Pool.QueryRow(ctx, `SELECT PostGIS_Version()`).Scan(&version) == nil
+}
+
+// session config parameters are used by system functions, such as instance.get_login_id()
 func SetSessionConfig_tx(ctx context.Context, tx pgx.Tx, loginId int64) error {
 	_, err := tx.Exec(ctx, `SELECT SET_CONFIG('r3.login_id',$1,TRUE)`, strconv.FormatInt(loginId, 10))
 	return err

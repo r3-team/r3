@@ -21,7 +21,7 @@ export default Vue.defineAsyncComponent(async () => {
 	return {
 		name: "my-map",
 		components: { MyMapLayer, MyMapOptions },
-		template: `<div class="my-map clickable" :class="{ isSingleField }">
+		template: `<div class="my-map" :class="{ clickable:isUsable, isSingleField }">
 
 			<!-- hover menus -->
 			<div class="app-sub-window"
@@ -89,16 +89,20 @@ export default Vue.defineAsyncComponent(async () => {
 				</div>
 			</div>
 
-
-			<my-label v-if="!isWithLayersBase" image="warning.png"
+			<my-label v-if="!isGeoEnabled" image="warning.png"
+				:caption="capApp.message.geoFeaturesDisabled"
+				:large="true"
+				:wrap="true"
+			/>
+			<my-label v-if="isGeoEnabled && !isWithLayersBase" image="warning.png"
 				:caption="capApp.message.layersBaseUndefined"
 				:large="true"
 				:wrap="true"
 			/>
 
-			<div class="my-map-content" v-show="isWithLayersBase" ref="map" />
+			<div class="my-map-content" v-show="isUsable" ref="map" />
 			<div class="my-map-hover-label" v-show="labelHover !== null" v-html="labelHover" :style="labelHoverStyle" />
-			<div class="my-map-toolbox" v-if="isWithLayersBase && isWithLayersData">
+			<div class="my-map-toolbox" v-if="isUsable && isWithLayersData">
 
 				<my-label image="drawing.png" :captionTitle="capApp.drawTools" />
 				<div class="my-map-action-set vertical">
@@ -151,7 +155,7 @@ export default Vue.defineAsyncComponent(async () => {
 				</div>
 			</div>
 
-			<div class="my-map-layers" v-if="isWithLayersBase">
+			<div class="my-map-layers" v-if="isUsable">
 				<!-- zoom level -->
 				<my-label image="search.png" :captionTitle="capGen.zoom" />
 				<div class="my-map-action-set">
@@ -342,8 +346,10 @@ export default Vue.defineAsyncComponent(async () => {
 			},
 
 			// simple
+			isGeoEnabled: s => s.$store.getters.isGeoEnabled,
 			isMobile: s => s.$store.getters.isMobile,
 			isShowHover: s => s.showOptions || s.showDeleteWarning,
+			isUsable: s => s.isGeoEnabled && s.isWithLayersBase,
 			isWithLayersBase: s => s.layersBase.length !== 0,
 			isWithLayersData: s => s.layersData.length !== 0,
 			isWithHistoryUndo: s => s.historyUndo.length !== 0,
@@ -771,7 +777,7 @@ export default Vue.defineAsyncComponent(async () => {
 
 			// system
 			reset() {
-				if (this.map === null && this.isWithLayersBase) {
+				if (this.map === null && this.isUsable) {
 					this.map = new ol.Map({
 						target: this.$refs.map,
 						layers: [],

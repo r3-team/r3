@@ -427,6 +427,7 @@ func (prg *program) execute(svc service.Service) {
 		prg.executeAborted(svc, fmt.Errorf("failed to initalize optional caches during startup, %v", err))
 		return
 	}
+	config.SetGeoEnabled(db.GetGeoEnabled(ctx))
 
 	// prepare image processing
 	data_image.PrepareProcessing(cli.imageMagick)

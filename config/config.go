@@ -39,6 +39,7 @@ var (
 	File types.FileType
 
 	// operation data
+	geoEnabled  bool // true if PostGIS is available
 	hostname    string
 	httpMode    bool
 	license     = types.License{}
@@ -82,6 +83,11 @@ func GetDbVersionCut() string {
 }
 func GetIsCredKeyEmpty() bool {
 	return File.CredentialsKey == ""
+}
+func GetGeoEnabled() bool {
+	access_mx.RLock()
+	defer access_mx.RUnlock()
+	return geoEnabled
 }
 func GetHostname() string {
 	access_mx.RLock()
@@ -171,6 +177,11 @@ func SetHttpMode(v bool) {
 	access_mx.Lock()
 	defer access_mx.Unlock()
 	httpMode = v
+}
+func SetGeoEnabled(v bool) {
+	access_mx.Lock()
+	defer access_mx.Unlock()
+	geoEnabled = v
 }
 func SetLicense(l types.License) {
 	access_mx.Lock()

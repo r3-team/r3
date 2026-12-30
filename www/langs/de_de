@@ -3186,6 +3186,7 @@
 				"Bist du sicher, dass du dieses Shape löschen möchtest?",
 				"Obwohl die Option zum Rückgängig-machen existiert, stellt diese nur das Shape selbst wieder her - Daten des dazugehörigen Datensatzes werden NICHT wiederhergestellt."
 			],
+			"geoFeaturesDisabled": "Dieses System unterstützt aktuell keine Geodaten-Features. Bitte den Administrator kontaktieren.",
 			"layerDataHiddenForZoom": "Diese Datenebene wird nur zwischen Zoom-Level {MIN} und {MAX} angezeigt. Level zur Anzeige können in den Karteneinstellungen verändert werden.",
 			"layersBaseUndefined": "Es wurden diesem Kartenfeld noch keine Basisebenen zugewiesen. Bitte den Administrator kontaktieren."
 		},
