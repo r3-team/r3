@@ -465,7 +465,7 @@ export default Vue.defineAsyncComponent(async () => {
 			openLinkAsDownload,
 
 			// presentation
-			getMetersReadable(v,) {
+			getMetersReadable(v) {
 				return v < 1000 ? `${v.toFixed(2)}m` : `${(v / 1000).toFixed(2)}km`;
 			},
 
@@ -673,7 +673,7 @@ export default Vue.defineAsyncComponent(async () => {
 								new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#fff', width: 4 }) }),
 								new ol.style.Style({
 									text: new ol.style.Text({
-										text: `${length.toFixed(2)}m`,
+										text: this.getMetersReadable(length),
 										font: 'bold 18px Calibri,sans-serif',
 										fill: new ol.style.Fill({ color: '#000' }),
 										overflow: true,
