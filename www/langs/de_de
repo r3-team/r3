@@ -197,7 +197,11 @@
 			"titleDeleted": "Gelöschte Dateien"
 		},
 		"geo": {
-			"fieldsAssign": "Kartenfelder konfigurieren"
+			"dialog": {
+				"geoFeaturesDisabled": "Dieses System unterstützt aktuell keine Geo-Features. Die <a href=\"https://rei3.de/de/docs/admin\" target=\"_blank\">Admindokumentation</a> zeigt, wie diese aktiviert werden können."
+			},
+			"fieldsAssign": "Kartenfelder konfigurieren",
+			"geoFeaturesDisabled": "Geo-Features deaktiviert"
 		},
 		"geoFieldAssign": {
 			"coordinates": "Startkoordinaten",

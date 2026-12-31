@@ -197,7 +197,11 @@
 			"titleDeleted": "Dzēstie faili"
 		},
 		"geo": {
-			"fieldsAssign": "Configure map fields"
+			"dialog": {
+				"geoFeaturesDisabled": "This system currently does not have support for geo features. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them."
+			},
+			"fieldsAssign": "Configure map fields",
+			"geoFeaturesDisabled": "Geo features disabled"
 		},
 		"geoFieldAssign": {
 			"coordinates": "Start coordinates",

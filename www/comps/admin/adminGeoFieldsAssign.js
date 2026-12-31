@@ -70,6 +70,13 @@ export default {
 					:caption="capGen.button.refresh"
 				/>
 			</div>
+			<my-button image="warning.png"
+				v-if="!isGeoEnabled"
+				@trigger="showHelp(capApp.dialog.geoFeaturesDisabled)"
+				:cancel="true"
+				:caption="capApp.geoFeaturesDisabled"
+			/>
+			<div class="area" />
 		</div>
 		<div class="content grow">
 			<div class="generic-entry-list wide">
@@ -130,8 +137,10 @@ export default {
 		},
 
 		// stores
+		capApp: s => s.$store.getters.captions.admin.geo,
 		capGen: s => s.$store.getters.captions.generic,
 		formIdMap: s => s.$store.getters['schema/formIdMap'],
+		isGeoEnabled: s => s.$store.getters.isGeoEnabled,
 		moduleIdMap: s => s.$store.getters['schema/moduleIdMap'],
 	},
 	mounted() {
@@ -152,6 +161,9 @@ export default {
 				this.fieldOpen = fieldsIdMap[fieldId];
 				this.moduleIdOpen = form.moduleId;
 			}
+		},
+		showHelp(msg) {
+			this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.information });
 		},
 
 		// backend calls

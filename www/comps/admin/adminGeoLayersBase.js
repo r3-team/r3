@@ -16,6 +16,13 @@ export default {
 					:caption="capGen.button.refresh"
 				/>
 			</div>
+			<my-button image="warning.png"
+				v-if="!isGeoEnabled"
+				@trigger="showHelp(capApp.dialog.geoFeaturesDisabled)"
+				:cancel="true"
+				:caption="capApp.geoFeaturesDisabled"
+			/>
+			<div class="area" />
 		</div>
 
 		<div class="content grow">
@@ -55,7 +62,9 @@ export default {
 	},
 	computed: {
 		// stores
-		capGen: s => s.$store.getters.captions.generic
+		capApp: s => s.$store.getters.captions.admin.geo,
+		capGen: s => s.$store.getters.captions.generic,
+		isGeoEnabled: s => s.$store.getters.isGeoEnabled,
 	},
 	mounted() {
 		this.get();
@@ -71,6 +80,9 @@ export default {
 		open(lb) {
 			this.isNew = lb === null;
 			this.layerBaseOpen = this.isNew ? this.getTemplateGeoLayerBase() : lb;
+		},
+		showHelp(msg) {
+			this.$store.commit('dialog', { captionBody: msg, captionTop: this.capGen.information });
 		},
 
 		// backend calls
