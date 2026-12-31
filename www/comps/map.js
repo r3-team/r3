@@ -81,7 +81,7 @@ export default Vue.defineAsyncComponent(async () => {
 							:layerDataIdMapOptions
 							:layerDataIdsOrdered
 							:moduleId
-							:zoom
+							:zoomLabel
 							:zoomMax
 							:zoomMin
 						/>
@@ -164,7 +164,7 @@ export default Vue.defineAsyncComponent(async () => {
 						@trigger-shift="mapZoomChange(true,true)"
 						:naked="true"
 					/>
-					<span class="my-map-zoom-label clickable" @click="mapZoomReset">{{ zoom }}</span>
+					<span class="my-map-zoom-label clickable" @click="mapZoomReset">{{ zoomLabel }}</span>
 					<my-button image="dash2.png"
 						@trigger="mapZoomChange(false,false)"
 						@trigger-shift="mapZoomChange(false,true)"
@@ -313,7 +313,7 @@ export default Vue.defineAsyncComponent(async () => {
 				const out = [];
 				s.layersData.forEach(l => {
 					const opt = s.layerDataIdMapOptions[l.id];
-					if (opt !== undefined && (opt.zoomMax <= s.zoom || opt.zoomMin > s.zoom))
+					if (opt !== undefined && (opt.zoomMax < s.zoom || opt.zoomMin > s.zoom))
 						out.push(l.id);
 				});
 				return out;
@@ -362,6 +362,7 @@ export default Vue.defineAsyncComponent(async () => {
 			layerDataIdMapOptionsLogin: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdMapOptions', {}),
 			layerDataIdsOrdered: s => s.$root.getOrFallback(s.loginOptions, 'layerDataIdsOrdered', s.layerDataIdsOrderedDefault).filter(id => s.layerDataIdMap[id] !== undefined),
 			toolHoverEnabled: s => s.layerDataEditActive !== false && (s.toolActive === null || s.toolActive === 'delete'),
+			zoomLabel: s => (Math.ceil(s.zoom * 10) / 10).toFixed(1), // 15.00003 is larger than 15, math ceil to 15.1 to make layer visibility clear
 
 			// stores
 			attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
@@ -646,7 +647,7 @@ export default Vue.defineAsyncComponent(async () => {
 				this.map.getView().setZoom(this.zoomDefault);
 			},
 			mapZoomUpdated() {
-				this.zoom = parseInt(this.map.getView().getZoom(), 10);
+				this.zoom = this.map.getView().getZoom();
 			},
 			reloadDataLayers() {
 				this.layersData.forEach(l => { l.data.refresh(); });

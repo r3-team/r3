@@ -94,12 +94,12 @@
 	display: flex;
 }
 .my-map-zoom-label {
-	width: 2ch;
+	width: 3.3ch; /* zoom label shows values such as 13.3 or 12.0 */
 	text-align: center;
 }
 .my-map-options {
 	width: 100%;
-	max-width: 660px;
+	max-width: 800px;
 	min-width: 300px;
 }
 .my-map-options .dragAnchor {

@@ -88,7 +88,7 @@ export default {
 					</table>
 				</td>
 			</tr>
-			<tr><td><my-label image="search.png" :caption="capApp.zoomMap.replace('{ZOOM}',zoom)" /></td></tr>
+			<tr><td><my-label image="search.png" :caption="capApp.zoomMap.replace('{ZOOM}',zoomLabel)" /></td></tr>
 		</tbody>
 	</table>`,
 	props: {
@@ -99,7 +99,7 @@ export default {
 		layerDataIdMapOptions: { type: Object, required: true }, // data layer options (combines login & instance options)
 		layerDataIdsOrdered: { type: Array, required: true },
 		moduleId: { type: String, required: true },
-		zoom: { type: Number, required: true },
+		zoomLabel: { type: String, required: true },
 		zoomMax: { type: Number, required: true },
 		zoomMin: { type: Number, required: true },
 	},
