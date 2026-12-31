@@ -1,5 +1,3 @@
-
-
 import { getIndexAttributeId, isAttributeRelationship, isAttributeRelationshipN1 } from '../shared/attribute.js';
 import { getDependentRelations, getFormEntityMapRef } from '../shared/builder.js';
 import {

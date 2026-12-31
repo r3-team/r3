@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "未选择“起始日期”或“截止日期”属性。这两者对于日历字段都是必需的。",
 				"columnNoSubQueryAttribute": "未为子查询列选择关系和属性。",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "在表单上连接关系用于同时更新多个相关记录。但是，表单每个关系只能处理单个记录。<br /><br />对于连接使用1:n关系可能导致单个关系上有多条记录可用。如果发生这种情况，表单将显示错误。<br /><br />如果表单内容被过滤，使得每个关系永远不会有多于1条记录，则使用1:n关系进行连接是有效的。",
 				"joinN1Hint": "警告！表单内容中检测到1:n连接",
 				"queryColumnsNotSet": "未显示任何列。添加任何列以显示数据。",

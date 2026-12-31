@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "Nincs kiválasztva 'Dátumtól' vagy 'Dátumig' attribútum. Mindkettőre szükség van ahhoz, hogy egy naptármező működjön.",
 				"columnNoSubQueryAttribute": "Nincs kapcsolat és attribútum kiválasztva egy alkérdezés oszlop számára.",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "A kapcsolatok összekapcsolása több, asszociált rekord egyidejű szerkesztésére szolgál. Egy űrlap azonban mindig csak egy rekordot kezelhet kapcsolatonként.<br /><br />Ha egy 1:n kapcsolatot használunk összekapcsoláshoz, több rekord is létezhet egy kapcsolaton belül. Ha ez megtörténik, az űrlap hibát mutat.<br /><br />A 1:n kapcsolatok használata érvényes, amíg az űrlap tartalma olyan módon van szűrve, hogy minden kapcsolatban legfeljebb 1 rekord lehet.",
 				"joinN1Hint": "Figyelem! 1:n kapcsolat az űrlaptartalomban észlelve",
 				"queryColumnsNotSet": "Nincsenek megjelenített oszlopok. Adatok megjelenítéséhez adj hozzá egy oszlopot.",

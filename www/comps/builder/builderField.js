@@ -499,6 +499,9 @@ export default {
 				if (s.field.attributeIdDate0 === null || s.field.attributeIdDate1 === null)
 					out.push(s.capApp.warning.calendarNoDateFromTo);
 			}
+			if (s.isMap && !s.isGeoEnabled) {
+				out.push(s.capApp.warning.geoFeaturesDisabled);
+			}
 			return out;
 		},
 
@@ -518,6 +521,7 @@ export default {
 		isIframe: s => s.isData && s.attribute.contentUse === 'iframe',
 		isKanban: s => s.field.content === 'kanban',
 		isList: s => s.field.content === 'list',
+		isMap: s => s.field.content === 'map',
 		isOptionsShow: s => s.fieldIdShow === s.field.id,
 		isRichtext: s => s.isData && s.attribute.contentUse === 'richtext',
 		isTabs: s => s.field.content === 'tabs',
@@ -540,7 +544,8 @@ export default {
 		attributeIdMap: s => s.$store.getters['schema/attributeIdMap'],
 		attribute: s => !s.isData ? false : s.attributeIdMap[s.field.attributeId],
 		capApp: s => s.$store.getters.captions.builder.form,
-		capGen: s => s.$store.getters.captions.generic
+		capGen: s => s.$store.getters.captions.generic,
+		isGeoEnabled: s => s.$store.getters.isGeoEnabled,
 	},
 	beforeCreate() {
 		// import at runtime due to circular dependencies

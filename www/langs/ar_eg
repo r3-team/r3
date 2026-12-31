@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "لم يتم تحديد سمة لـ \"تاريخ من\" أو \"تاريخ إلى\". ",
 				"columnNoSubQueryAttribute": "لم يتم اختيار أي علاقة أو سمة لعمود استعلام فرعي.",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "يعمل ضم العلاقات في نموذج على تحديث سجلات متعددة متصلة في نفس الوقت. <br /><br />يمكن أن يؤدي استخدام علاقة 1:n للانضمام إلى إتاحة سجلات متعددة في علاقة واحدة. <br /><br />يعد استخدام العلاقات 1:n للصلات صالحًا، إذا تمت تصفية محتوى النموذج بحيث لا يمكن أن تحتوي كل علاقة على أكثر من سجل واحد.",
 				"joinN1Hint": "تحذير! ",
 				"queryColumnsNotSet": "لا توجد أعمدة معروضة. ",

@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "Aucun attribut sélectionné pour 'date de' ou 'date à'. Les deux sont nécessaires pour qu'un champ de calendrier fonctionne.",
 				"columnNoSubQueryAttribute": "Aucune relation et aucun attribut choisi pour une colonne de sous-requête.",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "La jointure de relations sur un formulaire sert à mettre à jour plusieurs enregistrements connectés en même temps. Cependant, un formulaire ne peut gérer qu'un seul enregistrement par relation. Utiliser une relation 1:n pour une jointure peut entraîner la disponibilité de plusieurs enregistrements sur une seule relation. Si cela se produit, le formulaire affichera une erreur. L'utilisation de relations 1:n pour les jointures est valide si le contenu du formulaire est filtré de manière à ce que chaque relation ne puisse jamais avoir plus d'un enregistrement.",
 				"joinN1Hint": "Attention ! Jointure 1:n détectée dans le contenu du formulaire",
 				"queryColumnsNotSet": "Aucune colonne affichée. Ajoutez une colonne pour afficher des données.",

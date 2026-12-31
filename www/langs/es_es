@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "No se ha seleccionado atributo para 'fecha desde' o 'fecha hasta'. Ambos son necesarios para que un campo de calendario funcione.",
 				"columnNoSubQueryAttribute": "No se ha elegido relación y atributo para una columna de subconsulta.",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "Unir relaciones en un formulario sirve para actualizar múltiples registros conectados al mismo tiempo. Sin embargo, un formulario solo puede manejar un único registro por relación.<br /><br />Usar una relación 1:n para una unión puede llevar a que múltiples registros estén disponibles en una sola relación. Si esto ocurre, el formulario mostrará un error.<br /><br />Usar relaciones 1:n para uniones es válido, si el contenido del formulario está siendo filtrado de modo que cada relación nunca pueda tener más de 1 registro.",
 				"joinN1Hint": "¡Advertencia! Unión 1:n detectada en contenido del formulario",
 				"queryColumnsNotSet": "No hay columnas mostradas. Añade cualquier columna para mostrar datos.",

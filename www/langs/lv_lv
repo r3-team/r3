@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "Nav atlasīts atribūts 'datums no' vai 'datums līdz'. Abiem ir nepieciešami, lai kalendāra laukam darbotos.",
 				"columnNoSubQueryAttribute": "Nav izvēlēts attiecību un atribūts apakšvaicājuma kolonnai.",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "Attiecību pievienošana formai kalpo, lai vienlaicīgi atjaunotu vairākus savstarpēji saistītus ierakstus. Tomēr forma var apstrādāt tikai vienu ierakstu attiecībā.<br /><br />Izmantojot 1:n attiecības pievienošanai, var rasties situācija, kad uz vienas attiecības ir pieejami vairāki ieraksti. Ja tas notiek, forma parādīs kļūdu.<br /><br />1:n attiecību izmantošana pievienošanai ir derīga, ja formas saturs tiek filtrēts tā, ka katrā attiecībā nekad nevar būt vairāk kā 1 ieraksts.",
 				"joinN1Hint": "Brīdinājums! Atrasta 1:n pievienošana formas saturā",
 				"queryColumnsNotSet": "Nav attēlotu kolonnu. Pievienojiet jebkuru kolonnu, lai rādītu datus.",

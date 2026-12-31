@@ -1264,6 +1264,7 @@
 			"warning": {
 				"calendarNoDateFromTo": "'Başlangıç ​​tarihi' veya 'tarih bitişi' için hiçbir özellik seçilmedi. Bir takvim alanının çalışması için her ikisi de gereklidir.",
 				"columnNoSubQueryAttribute": "Bir alt sorgu sütunu için ilişki ve özellik seçilmedi.",
+				"geoFeaturesDisabled": "Geo data features are currently not supported on this system. Please visit the <a href=\"https://rei3.de/en/docs/admin\" target=\"_blank\">admin documentation</a> to learn how to enable them.",
 				"joinN1": "İlişkilerin bir form üzerinde birleştirilmesi, birden fazla bağlantılı kaydın aynı anda güncellenmesine hizmet eder. Ancak bir form, ilişki başına yalnızca tek bir kaydı işleyebilir.<br /><br />Birleştirme için 1:n ilişkisinin kullanılması, tek bir ilişkide birden fazla kaydın bulunmasına yol açabilir. Böyle bir durumda form bir hata gösterecektir.<br /><br />Form içeriği, her ilişkinin hiçbir zaman 1'den fazla kayda sahip olamayacak şekilde filtrelenmesi durumunda, birleşimler için 1:n ilişkilerinin kullanılması geçerlidir.",
 				"joinN1Hint": "Uyarı! Form içeriğinde 1:n birleşimi algılandı",
 				"queryColumnsNotSet": "Görüntülenen sütun yok. Verileri göstermek için herhangi bir sütun ekleyin.",
