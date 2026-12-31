@@ -252,6 +252,7 @@ export default {
 					@closeInline="closeInline"
 					@openForm="(...args) => openForm(...args)"
 					@setLoginOption="setLoginOption"
+					:coords="fieldIdMapOverwrite.mapCoords[field.id] ?? null"
 					:fieldId="field.id"
 					:formLoading
 					:isHidden
@@ -747,13 +748,13 @@ export default {
 		fieldIdsChanged: { type: Array, required: false, default: () => { return [] } },
 		fieldIdsInvalid: { type: Array, required: false, default: () => { return [] } },
 		fieldIdsTouched: { type: Array, required: false, default: () => { return [] } },
-		fieldIdMapOverwrite: { type: Object, required: true }, // overwrites for field meta (title, order in parent, error message, ...)
-		fieldIdMapOptions: { type: Object, required: true }, // field options
+		fieldIdMapOverwrite: { type: Object, required: true }, // overwrites for field meta (title, order in parent, error message, map coordinates, ...)
+		fieldIdMapOptions: { type: Object, required: true }, // login field options (list column sort order, file input view mode, Gantt view, ...)
 		fieldIdMapProcessed: { type: Object, required: true }, // processed data (choices, columns, filters, map data layers)
 		formBadSave: { type: Boolean, required: true }, // attempted save with invalid inputs
 		formBlockInputs: { type: Boolean, required: true },
 		formIsEmbedded: { type: Boolean, required: true }, // parent form is embedded (pop-up, inline, widget)
-		formLoading: { type: Boolean, required: true },
+		formLoading: { type: Boolean, required: true }, // form is currently loading
 		flexDirParent: { type: String, required: true }, // flex direction (row/column) of parent
 		isAloneInForm: { type: Boolean, required: true }, // parent form contains only this field
 		isAloneInTab: { type: Boolean, required: false, default: false }, // parent tab only contains this field
@@ -1168,9 +1169,8 @@ export default {
 		content: s => s.isVariable ? 'data' : s.field.content,
 		contentData: s => s.isData && !s.isVariable ? s.attribute.content : s.variable.content,
 		contentUse: s => s.isData && !s.isVariable ? s.attribute.contentUse : s.variable.contentUse,
-		customErr: s => s.fieldIdMapOverwrite.error[s.field.id] !== undefined
-			&& s.fieldIdMapOverwrite.error[s.field.id] !== null ? s.fieldIdMapOverwrite.error[s.field.id] : null,
-		dataOptions: s => s.entityIdMapEffect.field[s.field.id] === undefined ? 0 : s.entityIdMapEffect.field[s.field.id].data,
+		customErr: s => s.fieldIdMapOverwrite.error[s.field.id] ?? null,
+		dataOptions: s => s.entityIdMapEffect.field[s.field.id] ?? 0,
 		dateTimeUseMonthView: s => s.isDatetime && s.$root.getOrFallback(s.loginOptions, 'dateTimeUseMonthView', false),
 		inputRegex: s => !s.isData || s.isVariable || s.field.regexCheck === null ? null : new RegExp(s.field.regexCheck),
 		link: s => !s.isData ? false : s.getLinkMeta(s.field.display, s.value),

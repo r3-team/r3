@@ -201,7 +201,7 @@
 		},
 		"geoFieldAssign": {
 			"coordinates": "Start coordinates",
-			"coordinatesHint": "latitude/longitude, in WGS 84 (EPSG:4326)",
+			"coordinatesHint": "latitude/longitude in the SRID defined for this map field",
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID) used to store data in this map field.",
 			"title": "Configure map field",
@@ -1733,6 +1733,7 @@
 				"fieldSetChart": "ECharts seçenek nesnesini yaz",
 				"fieldSetError": "Hata mesajı yaz",
 				"fieldSetFocus": "Alan girişine atla",
+				"fieldSetMapCoords": "Move map to",
 				"fieldSetOrder": "Üst öğede alan sırasını ayarla"
 			},
 			"placeholderDoc": "PDF'ler",
@@ -1764,6 +1765,7 @@
 			"titlePgOne": "Arka uç işlevi '{NAME}'",
 			"triggers": "Tetikleyiciler",
 			"value": "DEĞER",
+			"valueCoords": "LONGITUDE, LATITUDE, SRID",
 			"valueInit": "IS_CHANGED_TRUE_FALSE",
 			"volatility": "Volatilite",
 			"volatilityHelp": "<b>EUzman ayarı</b><p>Volatility, işlev sonuçlarının nasıl/önbelleğe alınıp alınamayacağını tanımlamak için kullanılır.</p><ul><li>'VOLATILE', işlevin önbelleğe almayı devre dışı bırakarak veritabanında değişiklikler yapabileceğini söyleyen en güvenli seçenektir.</li><li>'STABLE' işlevleri önbelleğe alınabilir veritabanında değişiklik yapmadıkları için bir işlem içinde. Bu, özellikle ilişki politikaları için çok daha iyi bir performansla sonuçlanır. </li><li>'IMMUTABLE' işlevleri, aynı girdi için aynı sonucu sağlamak üzere gereklidir. Veri tabanı durumundan bağımsız olarak herhangi bir girdinin sonucunun aynı olmasını sağlamak için veritabanında değişiklik yapmalarına izin verilmez ve hatta veri okumamalıdırlar.</li></ul><p>Resmi <a target=\"_blank\" href=\"https://www.postgresql.org/docs/current/xfunc-volatility.html\">docs</a>.</p>'de daha fazla bilgi bulunmaktadır."

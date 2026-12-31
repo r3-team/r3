@@ -372,7 +372,7 @@ export default {
 			fieldIdsTouched: [],           // field IDs that were touched (changed their value in some way)
 			fieldIdMapIndexMapRecordIds: {}, // record IDs for data fields (lists mainly), mapped by their join index on the field query
 			fieldIdMapOverwrite: {         // overwrites for fields
-				caption: {}, chart: {}, error: {}, order: {}
+				caption: {}, chart: {}, error: {}, mapCoords: {}, order: {}
 			},
 			indexMapRecordId: {},          // record IDs for form, key: relation index
 			indexMapRecordKey: {},         // record en-/decryption keys, key: relation index
@@ -643,6 +643,7 @@ export default {
 				set_field_chart: (fieldId, option) => s.fieldIdMapOverwrite.chart[fieldId] = option,
 				set_field_error: (fieldId, errorMsg) => s.fieldIdMapOverwrite.error[fieldId] = errorMsg,
 				set_field_focus: (fieldId) => s.fieldSetFocus(fieldId, false),
+				set_field_map_coords: (fieldId, longitude, latitude, srid) => s.fieldIdMapOverwrite.mapCoords[fieldId] = [longitude, latitude, srid],
 				set_field_order: (fieldId, order) => s.fieldIdMapOverwrite.order[fieldId] = order,
 				set_field_value: (fieldId, value, isChg) => {
 					// use common return codes: 0 = success, 1 = error
@@ -784,7 +785,7 @@ export default {
 			if (s.favoriteId === null)
 				return base.fieldIdMap;
 
-			return base.favoriteIdMap[s.favoriteId]?.fieldIdMap === undefined ? {} : base.favoriteIdMap[s.favoriteId].fieldIdMap;
+			return base.favoriteIdMap[s.favoriteId]?.fieldIdMap ?? {};
 		},
 		fieldIdMapProcessed: s => {
 			const out = s.getFieldProcessedDefault();

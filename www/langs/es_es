@@ -201,7 +201,7 @@
 		},
 		"geoFieldAssign": {
 			"coordinates": "Start coordinates",
-			"coordinatesHint": "latitude/longitude, in WGS 84 (EPSG:4326)",
+			"coordinatesHint": "latitude/longitude in the SRID defined for this map field",
 			"srid": "SRID",
 			"sridHint": "Spatial Reference System Identifier (SRID) used to store data in this map field.",
 			"title": "Configure map field",
@@ -1733,6 +1733,7 @@
 				"fieldSetChart": "Escribir objeto de opciones de ECharts",
 				"fieldSetError": "Escribir mensaje de error",
 				"fieldSetFocus": "Saltar a la entrada del campo",
+				"fieldSetMapCoords": "Move map to",
 				"fieldSetOrder": "Establecer orden del campo en el padre"
 			},
 			"placeholderDoc": "PDFs",
@@ -1764,6 +1765,7 @@
 			"titlePgOne": "Función backend '{NAME}'",
 			"triggers": "Disparadores",
 			"value": "VALOR",
+			"valueCoords": "LONGITUDE, LATITUDE, SRID",
 			"valueInit": "IS_CHANGED_TRUE_FALSE",
 			"volatility": "Volatilidad",
 			"volatilityHelp": "<b>Configuración experta</b><p>La volatilidad se usa para definir cómo/si los resultados de la función pueden ser almacenados en caché.</p><ul><li>'VOLATILE' es la opción más segura, indicando que la función puede hacer cambios en la base de datos, deshabilitando el almacenamiento en caché.</li><li>Las funciones 'STABLE' pueden ser almacenadas en caché dentro de una transacción ya que no hacen cambios en la base de datos. Esto resulta en un mejor rendimiento, especialmente para políticas de relaciones.</li><li>Las funciones 'IMMUTABLE' deben entregar el mismo resultado para la misma entrada. No se les permite hacer cambios en la base de datos y no deberían ni siquiera leer de ella, para asegurar que el retorno para cualquier entrada dada sea idéntico, independientemente del estado de la base de datos.</li></ul><p>Más información en la <a target=\"_blank\" href=\"https://www.postgresql.org/docs/current/xfunc-volatility.html\">documentación oficial</a>.</p>"

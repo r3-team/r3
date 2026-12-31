@@ -220,6 +220,7 @@ export default Vue.defineAsyncComponent(async () => {
 			</div>
 		</div>`,
 		props: {
+			coords: { type: [Array, null], required: true }, // coordinates to move map to, applied on change
 			fieldId: { type: String, required: true },
 			formLoading: { type: Boolean, required: true },
 			isHidden: { type: Boolean, required: false, default: false },
@@ -376,6 +377,10 @@ export default Vue.defineAsyncComponent(async () => {
 		mounted() {
 			this.geoJsonFormatter = new ol.format.GeoJSON();
 
+			this.$watch('coords', v => {
+				if (v !== null && v.length === 3 && this.map !== null)
+					this.map.getView().setCenter(ol.proj.fromLonLat([v[0], v[1]], `EPSG:${v[2]}`));
+			});
 			this.$watch('formLoading', v => {
 				if (!v) this.reloadDataLayers();
 			});

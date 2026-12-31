@@ -46,7 +46,7 @@ export function getFieldTitle(field) {
 };
 
 export function getFieldOverwriteDefault() {
-	return { caption: {}, chart: {}, error: {}, order: {} };
+	return { caption: {}, chart: {}, error: {}, mapCoords: {}, order: {} };
 };
 
 export function getFieldProcessedDefault() {

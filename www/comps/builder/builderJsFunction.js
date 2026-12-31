@@ -223,6 +223,13 @@ export default {
 										:naked="true"
 									/>
 									<my-button
+										v-if="field.isMap"
+										@trigger="selectEntity('field_map_coords_set',field.id)"
+										:caption="capApp.option.fieldSetMapCoords"
+										:image="radioIcon('field_map_coords_set',field.id)"
+										:naked="true"
+									/>
+									<my-button
 										@trigger="selectEntity('field_order_set',field.id)"
 										:caption="capApp.option.fieldSetOrder"
 										:image="radioIcon('field_order_set',field.id)"
@@ -689,6 +696,7 @@ export default {
 					isChart: f.content === 'chart',
 					isData: f.content === 'data',
 					isDataFile: f.content === 'data' && s.isAttributeFiles(s.attributeIdMap[f.attributeId].content),
+					isMap: f.content === 'map',
 					isVariable: f.content === 'variable',
 					name: s.displayFieldName(id),
 					ref: s.entityIdMapRef.field[id]
@@ -759,6 +767,7 @@ export default {
 				case 'field_chart_set': text = `${prefix}.set_field_chart({${s.displayFieldName(s.entityId)}}, ${s.capApp.value})`; break;
 				case 'field_error_set': text = `${prefix}.set_field_error({${s.displayFieldName(s.entityId)}}, ${s.capApp.value})`; break;
 				case 'field_focus_set': text = `${prefix}.set_field_focus({${s.displayFieldName(s.entityId)}})`; break;
+				case 'field_map_coords_set': text = `${prefix}.set_field_map_coords({${s.displayFieldName(s.entityId)}}, ${s.capApp.valueCoords})`; break;
 				case 'field_order_set': text = `${prefix}.set_field_order({${s.displayFieldName(s.entityId)}}, ${s.capApp.value})`; break;
 				case 'form':
 					frm = s.formIdMap[s.entityId];
@@ -951,7 +960,7 @@ export default {
 			});
 
 			// replace field IDs with placeholders
-			pat = new RegExp(`${prefix}\.(get|set)_field_(value|value_changed|caption|chart|error|focus|order|file_links|id)\\('(${uuid})'`, 'g');
+			pat = new RegExp(`${prefix}\.(get|set)_field_(value|value_changed|caption|chart|map_coords|error|focus|order|file_links|id)\\('(${uuid})'`, 'g');
 			body = body.replace(pat, (match, mode, part, id) => this.fieldIdMap[id] !== undefined
 				? `${prefix}.${mode}_field_${part}({${this.displayFieldName(id)}}` : match
 			);
@@ -1030,7 +1039,7 @@ export default {
 					return false;
 
 				if (mode === 'update')
-					return `${prefix}\.collection_update('${col.id}'`;
+					return `${prefix}.collection_update('${col.id}'`;
 
 				const columnIds = [];
 				const columns = columnArray.split(',');
@@ -1043,16 +1052,16 @@ export default {
 
 					columnIds.push(`'${col.columns[columnIndex].id}'`);
 				}
-				return `${prefix}\.collection_read('${col.id}',[${columnIds.join(',')}]`;
+				return `${prefix}.collection_read('${col.id}',[${columnIds.join(',')}]`;
 			});
 
 			// replace field get/set value/caption/error/focus/etc. placeholders
 			// stored as: app.get_field_value({F12::0 display_name... or app.get_field_value({F13::Container...
-			pat = new RegExp(`${prefix}\.(get|set)_field_(value|value_changed|caption|chart|error|focus|order|file_links|id)\\(\{F(\\d+)\\:\\:.*?\}`, 'g');
+			pat = new RegExp(`${prefix}\.(get|set)_field_(value|value_changed|caption|chart|map_coords|error|focus|order|file_links|id)\\(\{F(\\d+)\\:\\:.*?\}`, 'g');
 			body = body.replace(pat, (match, mode, part, ref) => {
 				for (const fieldId in this.entityIdMapRef.field) {
 					if (this.entityIdMapRef.field[fieldId] === parseInt(ref, 10))
-						return `${prefix}\.${mode}_field_${part}('${fieldId}'`;
+						return `${prefix}.${mode}_field_${part}('${fieldId}'`;
 				}
 				return match;
 			});
@@ -1078,7 +1087,7 @@ export default {
 				if (fnc === false)
 					return match;
 
-				return `${prefix}\.call_backend('${fnc.id}'`;
+				return `${prefix}.call_backend('${fnc.id}'`;
 			});
 
 			// replace global frontend function placeholders
@@ -1092,7 +1101,7 @@ export default {
 
 				for (const f of mod.jsFunctions) {
 					if (f.formId === null && f.name === fncName)
-						return `${prefix}\.call_frontend('${f.id}'`;
+						return `${prefix}.call_frontend('${f.id}'`;
 				}
 				return match;
 			});
@@ -1108,7 +1117,7 @@ export default {
 
 				for (const f of mod.jsFunctions) {
 					if (f.formId !== null && f.formId === this.form.id && frmName === this.form.name && f.name === fncName)
-						return `${prefix}\.call_frontend('${f.id}'`;
+						return `${prefix}.call_frontend('${f.id}'`;
 				}
 				return match;
 			});
@@ -1121,7 +1130,7 @@ export default {
 					const mod = this.moduleNameMap[modName];
 					for (const k in this.variableIdMap) {
 						if (this.variableIdMap[k].moduleId === mod.id && this.variableIdMap[k].name === vaName) {
-							return `${prefix}\.${mode}_variable('${k}'`;
+							return `${prefix}.${mode}_variable('${k}'`;
 						}
 					}
 				}
@@ -1137,7 +1146,7 @@ export default {
 					for (const k in this.variableIdMap) {
 						const va = this.variableIdMap[k];
 						if (va.formId !== null && va.formId === this.form.id && frmName === this.form.name && va.moduleId === mod.id && va.name === vaName) {
-							return `${prefix}\.${mode}_variable('${k}'`;
+							return `${prefix}.${mode}_variable('${k}'`;
 						}
 					}
 				}
@@ -1156,7 +1165,7 @@ export default {
 
 						for (const p of r.presets) {
 							if (p.name === presetName)
-								return `${prefix}\.get_preset_record_id('${p.id}')`;
+								return `${prefix}.get_preset_record_id('${p.id}')`;
 						}
 					}
 				}
